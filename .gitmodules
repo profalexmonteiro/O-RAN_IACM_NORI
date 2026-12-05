@@ -1,0 +1,3 @@
+[submodule "ric-plt-conflictmgr-iacm"]
+	path = ric-plt-conflictmgr-iacm
+	url = https://github.com/profalexmonteiro/ric-plt-conflictmgr-iacm.git
