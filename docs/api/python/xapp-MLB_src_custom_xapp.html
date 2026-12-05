@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo Python xapp-MLB/src/custom_xapp.py · O-RAN_CMF_NORI</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><a href="../index.html">O-RAN_CMF_NORI · documentação de referência</a></header>
+<main>
+<h1 id="topo">Módulo Python xapp-MLB/src/custom_xapp.py</h1>
+<p>Arquivo <code>xapp-MLB/src/custom_xapp.py</code>.</p>
+<p><strong>Sumário:</strong> [XappMlb](#XappMlb) · [load_to_cio](#load_to_cio) · [cmf_timestamp](#cmf_timestamp) · [cmf_control_message](#cmf_control_message) · [_parse_cell_id](#_parse_cell_id)</p>
+<h2 id="constantes">Constantes</h2>
+<h3 id="RAN_PARAM_CIO">RAN_PARAM_CIO</h3>
+<pre><code class="python">RAN_PARAM_CIO = 1  # HOMeasurementOffset, escrito por este xApp</code></pre>
+<p>IDs de parâmetro RAN, na convenção de RicControlCallback() em nori-cmf.cc.</p>
+<h3 id="RAN_PARAM_HYSTERESIS">RAN_PARAM_HYSTERESIS</h3>
+<pre><code class="python">RAN_PARAM_HYSTERESIS = 2  # HOHysteresis, escrito pelo xApp MRO (só leitura aqui)</code></pre>
+<h3 id="RAN_PARAM_TTT">RAN_PARAM_TTT</h3>
+<pre><code class="python">RAN_PARAM_TTT = 3  # HOTimeToTrigger, escrito pelo xApp MRO (só leitura aqui)</code></pre>
+<h3 id="MLB_REQUESTOR_ID">MLB_REQUESTOR_ID</h3>
+<pre><code class="python">MLB_REQUESTOR_ID = 1005</code></pre>
+<p>ricRequestorID das requisições de controle emitidas por este xApp. Difere dos IDs de TS/QoS/RAN_SLICING (1001/1002/1003) e do 1004 do xApp MRO; o nori-cmf.cc não o interpreta, pois decodifica o conteúdo da mensagem de controle seja qual for esse valor.</p>
+<h3 id="DECISION_EPSILON">DECISION_EPSILON</h3>
+<pre><code class="python">DECISION_EPSILON = 1e-6</code></pre>
+<p>Uma decisão só é reenviada quando difere do último valor informado pela célula por mais que esta tolerância, para não inundar o RMR com requisições de controle inócuas a cada período de relatório.</p>
+<h3 id="CMF_EVALUATE_URL">CMF_EVALUATE_URL</h3>
+<pre><code class="python">CMF_EVALUATE_URL = os.environ.get(
+    &quot;CMF_EVALUATE_URL&quot;, &quot;http://service-ricplt-conflictmgr-http.ricplt:8080/ric/v1/cmf/evaluate&quot;
+)</code></pre>
+<p>Componente CM da Near-RT RIC (ric-plt-conflictmgr, o Conflict Mitigation Framework de Adamczyk &amp; Kliks): toda decisão abaixo é submetida a ele *antes* de ir para a RAN e só segue se for permitida. Um timeout curto com comportamento fail-open impede que um CMF ausente ou caído bloqueie em silêncio todas as decisões de controle para sempre: o sistema apenas degrada para "sem mitigação de conflitos".</p>
+<p>O corpo da requisição é a mensagem de controle RAN do Conflict Mitigation Framework (Adamczyk &amp; Kliks, IEEE ComMag 2023, template "DCD 1 E2 control message.json": source, command, targetParameter, targetValue, targetCell, timestamp, controlTimespan), mais os campos legados cellId/parameterId/value entendidos pelo Conflict Manager (ric-plt-conflictmgr, /ric/v1/cmf/evaluate ou /ric/v1/cmf/control), componente de plataforma da Near-RT RIC no namespace ricplt (ric-plt-conflictmgr/deploy/deploy.sh).</p>
+<h3 id="CMF_TIMEOUT_S">CMF_TIMEOUT_S</h3>
+<pre><code class="python">CMF_TIMEOUT_S = 2</code></pre>
+<h3 id="CMF_CONTROL_TIMESPAN_MS">CMF_CONTROL_TIMESPAN_MS</h3>
+<pre><code class="python">CMF_CONTROL_TIMESPAN_MS = int(os.environ.get(&quot;CMF_CONTROL_TIMESPAN_MS&quot;, &quot;500&quot;))</code></pre>
+<p>Duração do controle esperada por este xApp para cada decisão ("controlTimespan", em ms; 500 ms como nos templates de referência).</p>
+<h3 id="CMF_PARAMETER_NAMES">CMF_PARAMETER_NAMES</h3>
+<pre><code class="python">CMF_PARAMETER_NAMES = {
+    RAN_PARAM_CIO: &quot;HOMeasurementOffset&quot;,
+    RAN_PARAM_HYSTERESIS: &quot;HOHysteresis&quot;,
+    RAN_PARAM_TTT: &quot;HOTimeToTrigger&quot;,
+}</code></pre>
+<p>Nomes de parâmetro do CMF para os IDs de parâmetro RAN acima.</p>
+<h3 id="_WEEKDAYS">_WEEKDAYS</h3>
+<pre><code class="python">_WEEKDAYS = (&quot;Mon&quot;, &quot;Tue&quot;, &quot;Wed&quot;, &quot;Thu&quot;, &quot;Fri&quot;, &quot;Sat&quot;, &quot;Sun&quot;)</code></pre>
+<h3 id="_MONTHS">_MONTHS</h3>
+<pre><code class="python">_MONTHS = (&quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;, &quot;May&quot;, &quot;Jun&quot;, &quot;Jul&quot;, &quot;Aug&quot;, &quot;Sep&quot;, &quot;Oct&quot;, &quot;Nov&quot;, &quot;Dec&quot;)</code></pre>
+<h2 id="classes">Classes</h2>
+<h3 id="XappMlb">class XappMlb</h3>
+<p>xApp de MLB (Mobility Load Balancing) para o módulo ns-3 NORI.</p>
+<p>Assina a função RAN KPM (200) de todo nó E2 registrado. A cada RIC Indication, lê a utilização de PRBs da célula exposta pelo cenário nori-cmf.cc, calcula a mesma decisão de Cell Individual Offset (CIO) que a emulação de MLB embutida no cenário calcularia e, quando ela difere do valor atual da célula, envia-a de volta como RIC Control Request na função RAN Control (300).</p>
+<p>Este xApp só mexe em HOMeasurementOffset (CIO). Nunca escreve HOHysteresis nem HOTimeToTrigger: esses parâmetros são responsabilidade do xApp MRO. Como os três pertencem ao mesmo grupo "CellAffectHandoverBoundary", rodar este xApp junto com um xApp MRO contra o nori-cmf.cc exercita o Conflict Mitigation Framework (CMF) exatamente como descrito em <a href="https://github.com/czezy/O-RAN_CMF_CM2023">https://github.com/czezy/O-RAN_CMF_CM2023</a> e em contrib/nori/docs/nori-cmf.md.</p>
+<h5 id="XappMlb.__init__">XappMlb.__init__()</h5>
+<pre><code class="python">    def __init__(self):</code></pre>
+<p>Inicializa a instância do xApp e cria o objeto do xapp-frame (RMRXapp).</p>
+<h4 id="XappMlb-INICIO-E-PARADA">Início e parada</h4>
+<h5 id="XappMlb.start">XappMlb.start()</h5>
+<pre><code class="python">    def start(self):</code></pre>
+<p>Inicia o laço do xApp: registra os gNBs, assina os nós E2 em segundo plano e entrega o controle ao laço RMR do xapp-frame.</p>
+<h5 id="XappMlb.stop">XappMlb.stop()</h5>
+<pre><code class="python">    def stop(self):</code></pre>
+<p>Encerra o xApp. Só pode ser chamado com o xApp rodando em modo threaded.</p>
+<h4 id="XappMlb-FUNCOES-INTERNAS-DO-RMRXAPP">Funções internas do rmrxapp</h4>
+<h5 id="XappMlb.config_change_handler">XappMlb.config_change_handler()</h5>
+<pre><code class="python">    def config_change_handler(self, rmrxapp: RMRXapp, json: dict):</code></pre>
+<p>Handler do evento de mudança de configuração.</p>
+<h5 id="XappMlb.post_init">XappMlb.post_init()</h5>
+<pre><code class="python">    def post_init(self, rmrxapp: RMRXapp):</code></pre>
+<p>Função de pós-inicialização.</p>
+<h4 id="XappMlb-NOS-E2">Nós e2</h4>
+<h5 id="XappMlb.log_gnbs">XappMlb.log_gnbs()</h5>
+<pre><code class="python">    def log_gnbs(self):</code></pre>
+<p>Registra no log os gNBs atualmente cadastrados na Near-RT RIC.</p>
+<h5 id="XappMlb.subscribe_to_e2_nodes">XappMlb.subscribe_to_e2_nodes()</h5>
+<pre><code class="python">    def subscribe_to_e2_nodes(self):</code></pre>
+<p>Assina todos os nós E2 disponíveis via Subscription Manager (submgr).</p>
+<h5 id="XappMlb.unsubscribe_from_e2_nodes">XappMlb.unsubscribe_from_e2_nodes()</h5>
+<pre><code class="python">    def unsubscribe_from_e2_nodes(self):</code></pre>
+<p>Cancela as assinaturas de todos os nós E2 assinados (guardados em self.subscription_responses).</p>
+<h5 id="XappMlb.resubscribe_to_e2_nodes">XappMlb.resubscribe_to_e2_nodes()</h5>
+<pre><code class="python">    def resubscribe_to_e2_nodes(self):</code></pre>
+<p>Refaz as assinaturas de todos os nós E2.</p>
+<h4 id="XappMlb-HANDLERS-DE-SINAIS">Handlers de sinais</h4>
+<h5 id="XappMlb._handle_signal">XappMlb._handle_signal()</h5>
+<pre><code class="python">    def _handle_signal(self, signum: int, frame):</code></pre>
+<p>Chamada quando o Kubernetes envia um sinal para encerrar o xApp.</p>
+<h4 id="XappMlb-HANDLERS-DE-MENSAGENS-RMR">Handlers de mensagens rmr</h4>
+<h5 id="XappMlb.default_rmr_handler">XappMlb.default_rmr_handler()</h5>
+<pre><code class="python">    def default_rmr_handler(self, rmrxapp: RMRXapp, summary: dict, sbuf):</code></pre>
+<p>Handler padrão de mensagens RMR.</p>
+<h5 id="XappMlb.ric_indication_handler">XappMlb.ric_indication_handler()</h5>
+<pre><code class="python">    def ric_indication_handler(self, rmrxapp: RMRXapp, summary: dict, sbuf):</code></pre>
+<p>Handler das mensagens RIC Indication. Executa o laço de decisão do MLB para a célula que enviou a indicação e, se o resultado diferir do CIO atual da célula, responde com um RIC Control Request pela mesma rota (rmr_rts), para essa mesma célula.</p>
+<h4 id="XappMlb-LACO-DE-DECISAO-DO-MLB">Laço de decisão do mlb</h4>
+<h5 id="XappMlb._extract_cell_pm">XappMlb._extract_cell_pm()</h5>
+<pre><code class="python">    def _extract_cell_pm(self, ric_indication_data: dict) -&gt; Tuple[str, Dict[str, object]]:</code></pre>
+<p>Devolve (cellObjectID, {pmType: pmVal}) a partir de uma indicação KPM já decodificada.</p>
+<h5 id="XappMlb.run_mlb_step">XappMlb.run_mlb_step()</h5>
+<pre><code class="python">    def run_mlb_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf):</code></pre>
+<p>Lê a utilização de PRBs e o CIO ativo informados pela célula, calcula a decisão do MLB para este período de controle e envia um RIC Control Request de volta à mesma célula só quando a decisão difere do que já está ativo (e o CMF a permite).</p>
+<h5 id="XappMlb._filter_through_cmf">XappMlb._filter_through_cmf()</h5>
+<pre><code class="python">    def _filter_through_cmf(
+        self, cell_id: Optional[int], decisions: List[Tuple[int, float]]
+    ) -&gt; List[Tuple[int, float]]:</code></pre>
+<p>Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Se cell_id não pôde ser extraído, as decisões passam sem filtro (não há chave para o banco do CMF). Se o CMF estiver inalcançável, a decisão é permitida (fail-open).</p>
+<h5 id="XappMlb.build_ric_control_pdu">XappMlb.build_ric_control_pdu()</h5>
+<pre><code class="python">    def build_ric_control_pdu(self, decisions: List[Tuple[int, float]]) -&gt; bytes:</code></pre>
+<p>Codifica uma PDU E2AP RIC Control Request com uma E2SM-RC-ControlMessage-Format1 cuja ranParameters-List traz um RANParameter-Item por decisão (parameter_id, value). Os valores vão em mili-unidades (mili-dB para o CIO), na convenção decodificada por RicControlCallback() em nori-cmf.cc.</p>
+<h4 id="XappMlb-INFLUXDB">Influxdb</h4>
+<h5 id="XappMlb.send_influxdb_data">XappMlb.send_influxdb_data()</h5>
+<pre><code class="python">    def send_influxdb_data(self, data: dict):</code></pre>
+<p>Grava no InfluxDB (medida cell_metrics) todas as métricas de PM da célula contidas na indicação KPM decodificada.</p>
+<h5 id="XappMlb.send_mlb_influxdb_point">XappMlb.send_mlb_influxdb_point()</h5>
+<pre><code class="python">    def send_mlb_influxdb_point(
+        self,
+        cell_object_id: str,
+        prb_used: float,
+        prb_avail: float,
+        load: float,
+        current_cio: Optional[float],
+        new_cio: float,
+        current_hyst: Optional[float],
+        current_ttt: Optional[float],
+    ):</code></pre>
+<p>Registra uma amostra do laço de decisão do MLB por célula e por indicação, para que o laço de controle possa ser inspecionado no Grafana independentemente do despejo bruto de KPM feito por send_influxdb_data().</p>
+<h4 id="XappMlb-HANDLERS-HTTP">Handlers http</h4>
+<h5 id="XappMlb.resubscribe_handler">XappMlb.resubscribe_handler()</h5>
+<pre><code class="python">    def resubscribe_handler(self, name: str, path: str, data: bytes, ctype: str):</code></pre>
+<p>Handler da requisição HTTP GET /ric/v1/resubscribe.</p>
+<h5 id="XappMlb.subscription_response_handler">XappMlb.subscription_response_handler()</h5>
+<pre><code class="python">    def subscription_response_handler(
+        self, name: str, path: str, data: bytes, ctype: str
+    ):</code></pre>
+<p>Handler da requisição HTTP POST /ric/v1/subscriptions/response.</p>
+<h5 id="XappMlb.config_handler">XappMlb.config_handler()</h5>
+<pre><code class="python">    def config_handler(self, name: str, path: str, data: bytes, ctype: str):</code></pre>
+<p>Handler da requisição HTTP GET /ric/v1/config.</p>
+<h5 id="XappMlb.liveness_handler">XappMlb.liveness_handler()</h5>
+<pre><code class="python">    def liveness_handler(self, name: str, path: str, data: bytes, ctype: str):</code></pre>
+<p>Handler da requisição HTTP GET /ric/v1/health/alive (liveness probe).</p>
+<h5 id="XappMlb.readiness_handler">XappMlb.readiness_handler()</h5>
+<pre><code class="python">    def readiness_handler(self, name: str, path: str, data: bytes, ctype: str):</code></pre>
+<p>Handler da requisição HTTP GET /ric/v1/health/ready (readiness probe).</p>
+<h5 id="XappMlb.generate_subscription_request">XappMlb.generate_subscription_request()</h5>
+<pre><code class="python">    def generate_subscription_request(
+        self, inventory_name, subscription_transaction_id
+    ):</code></pre>
+<p>Montado à mão para contornar as chaves erradas do objeto SubscriptionParams do xapp-frame Python.</p>
+<h2 id="funcoes">Funções</h2>
+<h3 id="load_to_cio">load_to_cio()</h3>
+<pre><code class="python">def load_to_cio(load: float) -&gt; float:</code></pre>
+<p>Converte a carga da célula (0..1) em Cell Individual Offset (CIO) [dB].</p>
+<p>0,00% a 45,45% -&gt; 0 dB; depois +0,5 dB a cada 9,09% (1/11), até 3,5 dB em 100%. Quanto mais carregada a célula, maior o CIO enviado, o que empurra a fronteira de handover e tira usuários dela.</p>
+<h3 id="cmf_timestamp">cmf_timestamp()</h3>
+<pre><code class="python">def cmf_timestamp(now: Optional[datetime.datetime] = None) -&gt; str:</code></pre>
+<p>Carimbo de data/hora UTC no formato dos templates do CMF, p.ex. 'Wed Jan 01 00:00:00.000 2020' (independente do locale do sistema).</p>
+<h3 id="cmf_control_message">cmf_control_message()</h3>
+<pre><code class="python">def cmf_control_message(
+    source: str, cell_id: int, parameter_id: int, value: float,
+    now: Optional[datetime.datetime] = None,
+) -&gt; dict:</code></pre>
+<p>Monta a mensagem de controle RAN do CMF (passo DCD1/ICD1) para uma decisão, incluindo os campos legados.</p>
+<h3 id="_parse_cell_id">_parse_cell_id()</h3>
+<pre><code class="python">def _parse_cell_id(cell_object_id: str) -&gt; Optional[int]:</code></pre>
+<p>Extrai o ID numérico da célula; o nori-cmf.cc nomeia as células "NRCellDU_&lt;id&gt;". Devolve None se o nome não seguir esse formato.</p>
+</main>
+<footer>Gerado por <code>docs/generate_docs.sh</code> a partir dos comentários do código. Não edite à mão.</footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índice · O-RAN_CMF_NORI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="index.html">O-RAN_CMF_NORI · documentação de referência</a></header>
+<main>
+<h1 id="topo">O-RAN_CMF_NORI — documentação de referência</h1>
+<p>Referência gerada a partir dos comentários do código (em PT-BR). Para instalar e rodar o experimento, comece pelo <code>README.md</code> da raiz; para o cenário de rede, <code>nori-cmf/docs/nori-cmf.md</code>; para a API REST e os CSVs do Conflict Manager, <code>ric-plt-conflictmgr/README.md</code>.</p>
+<p>Para regenerar depois de mudar o código: <code>docs/generate_docs.sh</code>.</p>
+<h2 id="Conflict-Manager-Go-ric-plt-conflictmgr">Conflict Manager (Go, ric-plt-conflictmgr)</h2>
+<p>Componente CM da Near-RT RIC: o CMF de Adamczyk &amp; Kliks.</p>
+<table><thead><tr><th>Fonte</th><th>Resumo</th></tr></thead><tbody><tr><td><a href="go/cmf.html">conflict-manager/cmf</a></td><td>Package cmf implementa o Conflict Mitigation Framework (CMF), o componente CM (Conflict Management) da Near-RT RIC descrito por C. Adamczyk e A. Kliks, "Conflict Mitigation Framework and Conflict Detection in O-RAN Near-RT RIC", IEEE Communications Magazine, dez. 2023 (DOI 10.1109/MCOM.018.2200752).</td></tr><tr><td><a href="go/config.html">conflict-manager/config</a></td><td>Package config lê a configuração do Conflict Manager, que fica na seção "controls" do arquivo de configuração do xapp-frame (ver config/config-file.json e helm/conflictmgr/values.yaml).</td></tr><tr><td><a href="go/constants.html">conflict-manager/constants</a></td><td>Package constants reúne as constantes compartilhadas pelos pacotes do Conflict Manager: as rotas da API REST, os tipos de recurso das requisições de E2 guidance (herdadas da Fase 1 do Conflict Manager da O-RAN SC) e o controlTimespan padrão dessas requisições.</td></tr><tr><td><a href="go/csvresults.html">conflict-manager/csvresults</a></td><td>Package csvresults grava os arquivos CSV de resultados da avaliação do CMF de Adamczyk &amp; Kliks, exatamente no layout do diretório "simulation_results" do repositório suplementar (<a href="https://github.com/czezy/O-RAN_CMF_CM2023">https://github.com/czezy/O-RAN_CMF_CM2023</a>):</td></tr><tr><td><a href="go/main.html">conflict-manager/main</a></td><td>Comando conflictmgr: o Conflict Manager, componente CM da Near-RT RIC.</td></tr><tr><td><a href="go/procedures.html">conflict-manager/procedures</a></td><td>Package procedures expõe a API REST do Conflict Manager (componente CM da Near-RT RIC). As rotas são registradas no servidor HTTP do xapp-frame (porta 8080, Service service-ricplt-conflictmgr-http.ricplt):</td></tr><tr><td><a href="go/sdlstore.html">conflict-manager/sdlstore</a></td><td>Package sdlstore implementa o banco de dados do CMF ([cmf.Database]) sobre a Shared Data Layer (SDL) da Near-RT RIC, isto é, sobre o Redis do dbaas.</td></tr></tbody></table>
+<h2 id="xApps-e-analise-Python">xApps e análise (Python)</h2>
+<p>xApps MLB e MRO e o cálculo dos resultados da Fig. 6.</p>
+<table><thead><tr><th>Fonte</th><th>Resumo</th></tr></thead><tbody><tr><td><a href="python/compute_results.html">compute_results.py</a></td><td>Calcula os resultados de avaliação de Adamczyk &amp; Kliks, "Conflict Mitigation Framework and Conflict Detection in O-RAN Near-RT RIC" (IEEE ComMag 2023), seção "Evaluation results" e Fig. 6, a partir dos arquivos CSV gravados pelo Conflict Manager (ric-plt-conflictmgr) ou publicados pelos autores (<a href="https://github.com/czezy/O-RAN_CMF_CM2023">https://github.com/czezy/O-RAN_CMF_CM2023</a>, simulation_results/).</td></tr><tr><td><a href="python/xapp-MLB_src_custom_xapp.html">xapp-MLB/src/custom_xapp.py</a></td><td>Converte a carga da célula (0..1) em Cell Individual Offset (CIO) [dB].</td></tr><tr><td><a href="python/xapp-MLB_src_main.html">xapp-MLB/src/main.py</a></td><td>Ponto de entrada chamado pelo Dockerfile do xApp.</td></tr><tr><td><a href="python/xapp-MRO_src_custom_xapp.html">xapp-MRO/src/custom_xapp.py</a></td><td>Converte a razão ping-pong/handover em Time-To-Trigger (TTT) [s].</td></tr><tr><td><a href="python/xapp-MRO_src_main.html">xapp-MRO/src/main.py</a></td><td>Ponto de entrada chamado pelo Dockerfile do xApp.</td></tr></tbody></table>
+<h2 id="Cenario-ns-3-C">Cenário ns-3 (C++)</h2>
+<p>RAN simulada com 19 estações base, ligada à RIC pela interface E2.</p>
+<table><thead><tr><th>Fonte</th><th>Resumo</th></tr></thead><tbody><tr><td><a href="cpp/nori-cmf_cc.html">nori-cmf/examples/nori-cmf.cc</a></td><td>Cenário de rede O-RAN com controle de handover MRO/MLB em conflito.</td></tr></tbody></table>
+</main>
+<footer>Gerado por <code>docs/generate_docs.sh</code> a partir dos comentários do código. Não edite à mão.</footer>
+</body>
+</html>

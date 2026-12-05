@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonte C++ nori-cmf/examples/nori-cmf.cc · O-RAN_CMF_NORI</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><a href="../index.html">O-RAN_CMF_NORI · documentação de referência</a></header>
+<main>
+<h1 id="topo">Fonte C++ nori-cmf/examples/nori-cmf.cc</h1>
+<p>Arquivo <code>nori-cmf/examples/nori-cmf.cc</code>.</p>
+<h2 id="visao-geral">Visão geral</h2>
+<p>Cenário de rede O-RAN com controle de handover MRO/MLB em conflito.</p>
+<p>Reimplementação em nível de sistema do *cenário* documentado em <a href="https://github.com/czezy/O-RAN_CMF_CM2023">https://github.com/czezy/O-RAN_CMF_CM2023</a> (Conflict Mitigation Framework and Conflict Detection in O-RAN nRT-RIC, IEEE ComMag 2023). Aquele repositório traz a descrição do cenário e os arquivos de resultados brutos, mas nenhum código-fonte; por isso o modelo abaixo foi reconstruído a partir da especificação escrita e calibrado contra os CSVs publicados (veja as notas de "Calibração" junto de cada constante).</p>
+<p>Este arquivo é, de propósito, *apenas* o lado RAN + E2 do experimento do artigo. O Conflict Mitigation Framework (CD Agent / CR Agent / PMon) <strong>não</strong> é implementado aqui: ele vive no Conflict Manager (<code>ric-plt-conflictmgr</code>), componente de plataforma da Near-RT RIC, exatamente onde o artigo o coloca. Este exemplo não tem noção alguma de "conflito": é um simulador fiel de RAN + nós E2 que aplica incondicionalmente qualquer RIC Control Request que receber, venha do xApp que vier.</p>
+<p>Dois xApps normalmente rodam contra este cenário e disputam a fronteira de handover de cada célula:</p>
+<ul><li>MRO (Mobility Robustness Optimization) escreve histerese e Time-To-Trigger, guiado pelas razões de ping-pong e de falha de enlace de rádio (RLF);</li><li>MLB (Mobility Load Balancing) escreve o Cell Individual Offset, guiado pela utilização de PRBs da célula.</li></ul>
+<p>Como HOMeasurementOffset (CIO), HOHysteresis e HOTimeToTrigger pertencem ao grupo de parâmetros "CellAffectHandoverBoundary", decisões simultâneas dos dois xApps são um conflito *indireto* na taxonomia do CMF — detectá-lo e mitigá-lo é papel do Conflict Manager, não deste arquivo.</p>
+<p>Cada célula é um nó E2 real: cria-se uma ns3::E2Termination por estação base, que se conecta à Near-RT RIC indicada por --ipE2TermRic e registra os service models KPM (função RAN 200) e RIC Control (função RAN 300). Os KPIs da célula vão para a RIC como indicações KPM, e as RIC Control Requests vindas de xApps reais são decodificadas e aplicadas à célula como chegam. Quando nenhum xApp da RIC controla um dado parâmetro, uma *emulação* MRO/MLB embutida (não é mecanismo de mitigação de conflitos — só um substituto dos xApps reais) mantém o laço de controle rodando para que o cenário seja reprodutível offline (--useE2=0), que é também como os CSVs de resultado são gerados. Como aqui não há CMF, rodar com --useE2=0 sempre se comporta como a linha de base "CM disabled" do artigo.</p>
+<p>Com --cmUrl (endereço REST do Conflict Manager, ric-plt-conflictmgr) a simulação também informa ao CM o que só a RAN sabe: eventos de handover, RLF e bloqueio de chamada e as amostras por célula de disponibilidade / satisfação dos usuários (/ric/v1/cmf/results/events e /samples, gravados pelo CM no formato CSV do repositório de referência) e os dados de PM por célula (/ric/v1/cmf/pmdata, ImCD1). Para o experimento com os xApps reais use --emulateXapps=0, para que toda mudança de parâmetro passe pelo CM.</p>
+<p>Uso:</p>
+<pre>  ./ns3 run &quot;nori-cmf -- --ipE2TermRic=10.244.0.108&quot;
+  ./ns3 run &quot;nori-cmf -- --ipE2TermRic=10.244.0.108 --emulateXapps=0 --cmUrl=http://10.96.0.10:8080&quot;
+  ./ns3 run &quot;nori-cmf -- --useE2=0 --simTime=1000&quot;</pre>
+<h2 id="opcoes">Opções de linha de comando</h2>
+<p>Extraídas das chamadas <code>cmd.AddValue</code> de <code>main()</code>; as descrições são as do <code>--help</code>. Os valores padrão estão em <code>CmfConfig</code>.</p>
+<table><thead><tr><th>Opção</th><th>Descrição</th><th>Campo</th></tr></thead><tbody><tr><td><code>--simTime</code></td><td>Total simulated time in seconds</td><td><code>cfg.simTime</code></td></tr><tr><td><code>--stepTime</code></td><td>UE position and measurement update period in seconds</td><td><code>cfg.stepTime</code></td></tr><tr><td><code>--kpiPeriod</code></td><td>KPI polling period in seconds</td><td><code>cfg.kpiPeriod</code></td></tr><tr><td><code>--controlPeriod</code></td><td>xApp decision period in seconds</td><td><code>cfg.controlPeriod</code></td></tr><tr><td><code>--warmupTime</code></td><td>Initial time discarded from the averages</td><td><code>cfg.warmupTime</code></td></tr><tr><td><code>--nUe</code></td><td>Number of user equipments</td><td><code>cfg.nUe</code></td></tr><tr><td><code>--isd</code></td><td>Inter-site distance in meters</td><td><code>cfg.isd</code></td></tr><tr><td><code>--rxSensitivity</code></td><td>UE receiver sensitivity in dBm</td><td><code>cfg.rxSensitivityDbm</code></td></tr><tr><td><code>--rlfSinrThreshold</code></td><td>SINR below which the link fails, in dB</td><td><code>cfg.rlfSinrThresholdDb</code></td></tr><tr><td><code>--pingPongPeriod</code></td><td>Ping-pong handover detection window in seconds</td><td><code>cfg.pingPongPeriod</code></td></tr><tr><td><code>--mroWindow</code></td><td>Statistics window of the MRO xApp in seconds</td><td><code>cfg.mroWindow</code></td></tr><tr><td><code>--outputDir</code></td><td>Directory receiving the CSV and JSON traces</td><td><code>cfg.outputDir</code></td></tr><tr><td><code>--rngSeed</code></td><td>RNG seed</td><td><code>cfg.rngSeed</code></td></tr><tr><td><code>--rngRun</code></td><td>RNG run number</td><td><code>cfg.rngRun</code></td></tr><tr><td><code>--useE2</code></td><td>Connect every cell to the Near-RT RIC over E2</td><td><code>cfg.useE2</code></td></tr><tr><td><code>--ipE2TermRic</code></td><td>IP address of the RIC E2 termination</td><td><code>cfg.ricIp</code></td></tr><tr><td><code>--e2Periodicity</code></td><td>KPM indication period in seconds</td><td><code>cfg.e2Periodicity</code></td></tr><tr><td><code>--e2StartSpacing</code></td><td>Interval in ms between the E2 connections of consecutive cells (the e2term accepts only some of simultaneous SCTP associations)</td><td><code>cfg.e2StartSpacingMs</code></td></tr><tr><td><code>--emulateXapps</code></td><td>Run the built-in MRO/MLB emulation for parameters no real xApp drives (disable it in the experiment with the real xApps)</td><td><code>cfg.emulateXapps</code></td></tr><tr><td><code>--cmUrl</code></td><td>REST address of the Conflict Manager (<a href="http://host:port">http://host:port</a>) receiving the RAN events, KPI samples and PM data; empty: no reporting</td><td><code>cfg.cmUrl</code></td></tr><tr><td><code>--cmPmData</code></td><td>Also send per-cell PM data (ImCD1) to the Conflict Manager</td><td><code>cfg.cmPmData</code></td></tr></tbody></table>
+<h2 id="declaracoes">Declarações</h2>
+<h3 id="Constantes-do-cenario">Constantes do cenário</h3>
+<h4 id="N_BS">N_BS</h4>
+<p>Número de estações base da implantação hexagonal (fileiras de 3-4-5-4-3).</p>
+<pre><code class="cpp">constexpr uint32_t N_BS = 19;</code></pre>
+<h4 id="PRB_PER_CELL">PRB_PER_CELL</h4>
+<p>PRBs por célula. Calibração: os traces publicados de "availability" por célula assumem exatamente 101 valores distintos em [0, 1], ou seja, uma grade de 100 PRBs.</p>
+<pre><code class="cpp">constexpr uint32_t PRB_PER_CELL = 100;</code></pre>
+<h4 id="PRB_BANDWIDTH_HZ">PRB_BANDWIDTH_HZ</h4>
+<p>Largura de banda do PRB: 12 subportadoras x 15 kHz.</p>
+<pre><code class="cpp">constexpr double PRB_BANDWIDTH_HZ = 12 * 15e3;</code></pre>
+<h4 id="PLMN_ID">PLMN_ID</h4>
+<p>Identidade PLMN usada em todo nó E2, como nos outros exemplos do nori.</p>
+<pre><code class="cpp">const std::string PLMN_ID = &quot;111&quot;;</code></pre>
+<h4 id="RAN_FUNCTION_KPM">RAN_FUNCTION_KPM</h4>
+<p>IDs das funções RAN registradas na RIC.</p>
+<pre><code class="cpp">constexpr long RAN_FUNCTION_KPM = 200;</code></pre>
+<h4 id="RAN_FUNCTION_RC">RAN_FUNCTION_RC</h4>
+<pre><code class="cpp">constexpr long RAN_FUNCTION_RC = 300;</code></pre>
+<h3 id="Configuracao">Configuração</h3>
+<h4 id="RanParameter">enum class RanParameter</h4>
+<p>Parâmetros RAN disputados pelos dois xApps.</p>
+<pre><code class="cpp">enum class RanParameter
+{
+    Cio,          //!&lt; HOMeasurementOffset, escrito pelo MLB
+    Hysteresis,   //!&lt; HOHysteresis, escrito pelo MRO
+    TimeToTrigger //!&lt; HOTimeToTrigger, escrito pelo MRO
+};</code></pre>
+<h4 id="CmfConfig">struct CmfConfig</h4>
+<p>Todos os parâmetros do cenário. Os valores padrão reproduzem o experimento do artigo; quase todos podem ser alterados pela linha de comando (ver main()).</p>
+<pre><code class="cpp">struct CmfConfig
+{
+    // --- controle da simulação ---
+    double simTime{1000.0};  //!&lt; tempo total simulado [s]
+    double stepTime{0.05};   //!&lt; período de atualização de posição/medidas dos UEs [s]
+    double kpiPeriod{1.0};   //!&lt; período de coleta de KPIs [s]
+    double controlPeriod{1.0}; //!&lt; período de decisão dos xApps [s]
+    double warmupTime{150.0};  //!&lt; descartado das médias finais [s]
+    uint32_t rngSeed{1};
+    uint32_t rngRun{1};
+    std::string outputDir{&quot;cmf-output&quot;};
+
+    // --- implantação ---
+    uint32_t nUe{380};       //!&lt; 20 UEs por estação base
+    double isd{1200.0};      //!&lt; distância entre sítios [m], ver BuildBaseStations()
+    Vector gridCentre{1000.0, 1000.0, 0.0}; //!&lt; referencial das figuras do artigo
+
+    // --- rádio da estação base ---
+    /// Potência de transmissão por PRB [dBm]. O README de referência cita
+    /// 28 dBm; tomada como referência de densidade espectral de potência (isto
+    /// é, a potência que define o RSRP, 48 dBm sobre toda a portadora de 20 MHz)
+    /// ela produz um link budget de macro que fecha, ao passo que 28 dBm
+    /// espalhados por 20 MHz deixam toda a implantação abaixo do ruído térmico.
+    double bsTxPowerDbm{28.0};
+    double bsAntennaGainDb{2.0};
+    double bsCableLossDb{2.0};
+    double bsHeight{10.0};
+    double centreFrequencyHz{2100e6};
+    double bandwidthHz{20e6};
+
+    // --- rádio do equipamento de usuário ---
+    double ueAntennaGainDb{0.0};
+    double ueCableLossDb{0.0};
+    double ueHeight{1.6};
+    uint32_t mimoStreams{2};      //!&lt; 2x2 MIMO
+    double mimoSinrThresholdDb{6.0}; //!&lt; o rank 2 só é usado acima desta SINR
+    double noiseFigureDb{7.0};
+    /// Sensibilidade do receptor, por PRB. NOTA: o README de referência diz
+    /// -80 dBm, o que no modelo 38.901 UMa a 2,1 GHz deixa toda a implantação
+    /// sem cobertura; o padrão utilizável é a sensibilidade de referência de um
+    /// receptor macro de 2,1 GHz sobre um PRB. Fica configurável.
+    double rxSensitivityDbm{-120.0};
+
+    // --- margens do 38.901 UMa, conforme o README de referência ---
+    double bodyLossDb{1.0};
+    double slowFadingMarginDb{4.0};
+    double foliageLossDb{4.0};
+    double interferenceMarginDb{2.0};
+    double rainMarginDb{0.0};
+    /// Distância de correlação espacial do estado LOS/NLOS [m] (38.901: 50 m).
+    double losCorrelationDistance{50.0};
+    /// Limite superior da eficiência espectral por fluxo (tabela 2 de CQI do 3GPP).
+    double maxSpectralEfficiency{5.5547};
+
+    // --- mobilidade ---
+    double pedestrianShare{0.8};
+    double pedestrianSpeed{5.0};
+    double vehicleSpeed{25.0};
+    double directionChangeProb{0.0006}; //!&lt; 0,06 % por atualização de posição
+
+    // --- tráfego ---
+    double attemptIntervalMean{20.0};
+    double attemptIntervalStd{3.0};
+    double connectionDurationMean{60.0};
+    double connectionDurationStd{15.0};
+    /// Perfis de usuário: taxa demandada [bps] e probabilidade de atribuição.
+    double profileLowBps{96e3};
+    double profileMediumBps{5000e3};
+    double profileHighBps{24000e3};
+    double profileLowProb{0.6};
+    double profileMediumProb{0.3};
+
+    // --- handover / robustez de mobilidade ---
+    double defaultCio{0.0};
+    double defaultHysteresis{1.0};    //!&lt; menor valor que a tabela do MRO pode emitir
+    double defaultTtt{0.08};          //!&lt; menor valor que a tabela do MRO pode emitir
+    double pingPongPeriod{10.0};      //!&lt; [s]
+    double mroWindow{240.0};          //!&lt; janela estatística do xApp MRO [s]
+    /// Limiar semelhante ao Qout. A implantação usa reúso total de frequência
+    /// sem setorização, então a SINR na borda da célula é bem negativa; o
+    /// valor foi calibrado nos traces de rlf publicados, cuja mediana de
+    /// conn_sinr é -17,4 dB.
+    double rlfSinrThresholdDb{-18.0};
+    double rlfTimer{1.0};             //!&lt; tempo abaixo do limiar antes de um RLF [s]
+    uint32_t admissionCandidates{3};  //!&lt; células tentadas antes de declarar um bloqueio
+
+    // --- E2 / Near-RT RIC ---
+    bool useE2{true};
+    std::string ricIp{&quot;10.244.0.108&quot;};
+    uint16_t ricPort{36422};
+    uint16_t e2LocalPort{38470};
+    /// Intervalo entre as conexões E2 de células consecutivas [ms]. O e2term do
+    /// O-RAN SC aceita uma associação SCTP por evento do epoll: quando as 19
+    /// células se conectam no mesmo instante, só algumas são aceitas e as
+    /// demais nunca recebem a resposta de E2 setup.
+    uint32_t e2StartSpacingMs{500};
+    double e2Periodicity{1.0}; //!&lt; período das indicações KPM [s]
+    /// Emulação MRO/MLB embutida para os parâmetros que nenhum xApp real
+    /// controla. Desative-a no experimento com os xApps reais.
+    bool emulateXapps{true};
+
+    // --- Conflict Manager (ric-plt-conflictmgr) ---
+    std::string cmUrl;  //!&lt; p.ex. http://10.96.0.10:8080; vazio: sem relatórios
+    bool cmPmData{true}; //!&lt; também envia ao CM os dados de PM por célula (ImCD1)
+};</code></pre>
+<h3 id="Modelo-de-radio-3GPP-TR-38.901-macro-urbano">Modelo de rádio (3GPP TR 38.901, macro urbano)</h3>
+<h4 id="UmaLosProbability">UmaLosProbability()</h4>
+<p>TR 38.901 Tabela 7.4.2-1, probabilidade de LOS no UMa para hUT &lt; 13 m.</p>
+<pre><code class="cpp">double
+UmaLosProbability(double d2d)</code></pre>
+<h4 id="UmaPathloss">UmaPathloss()</h4>
+<p>TR 38.901 Tabela 7.4.1-1, perda de percurso no UMa [dB].</p>
+<pre><code class="cpp">double
+UmaPathloss(double d2d, double hBs, double hUt, double fcGhz, bool los)</code></pre>
+<h4 id="DbToLin">DbToLin()</h4>
+<p>Converte dB (ou dBm) para escala linear (ou mW).</p>
+<pre><code class="cpp">double
+DbToLin(double db)</code></pre>
+<h4 id="LinToDb">LinToDb()</h4>
+<p>Converte escala linear (ou mW) para dB (ou dBm).</p>
+<pre><code class="cpp">double
+LinToDb(double lin)</code></pre>
+<h3 id="Tabelas-de-decisao-dos-xApps">Tabelas de decisão dos xApps</h3>
+<p>As três tabelas abaixo são as publicadas no README de referência. Cada uma ganha um degrau extra, usado quando a razão satura em exatamente 100 %: os traces publicados por célula contêm CIO de 3,5 dB, histerese de 10 dB e TTT de 5,12 s, valores que não aparecem nas tabelas em si.</p>
+<h4 id="PingPongRatioToTtt">PingPongRatioToTtt()</h4>
+<p>MRO: razão ping-pong/handover -&gt; Time-To-Trigger [s].</p>
+<pre><code class="cpp">double
+PingPongRatioToTtt(double ratio)</code></pre>
+<h4 id="RlfRatioToHysteresis">RlfRatioToHysteresis()</h4>
+<p>MRO: razão RLF/handover -&gt; histerese [dB].</p>
+<pre><code class="cpp">double
+RlfRatioToHysteresis(double ratio)</code></pre>
+<h4 id="LoadToCio">LoadToCio()</h4>
+<p>MLB: carga da célula -&gt; Cell Individual Offset [dB].</p>
+<pre><code class="cpp">double
+LoadToCio(double load)</code></pre>
+<h3 id="Decisao-de-controle">Decisão de controle</h3>
+<h4 id="ControlDecision">struct ControlDecision</h4>
+<p>Uma decisão de controle de um xApp, isto é, o conteúdo de uma mensagem E2 Control. Detectar/mitigar conflitos não é papel deste arquivo (ver o Conflict Manager, ric-plt-conflictmgr); aqui a decisão é aplicada incondicionalmente, venha de quem vier.</p>
+<pre><code class="cpp">struct ControlDecision
+{
+    uint32_t cellId{0}; //!&lt; célula alvo
+    RanParameter parameter{RanParameter::Cio};
+    double value{0.0};
+};</code></pre>
+<h3 id="Funcoes-auxiliares-de-geometria">Funções auxiliares de geometria</h3>
+<h4 id="InsidePolygon">InsidePolygon()</h4>
+<p>Teste de ponto no polígono por ray casting.</p>
+<pre><code class="cpp">bool
+InsidePolygon(const std::vector&lt;Vector&gt;&amp; poly, const Vector&amp; p)</code></pre>
+<h4 id="JainFairness">JainFairness()</h4>
+<p>Índice de justiça de Jain; NaN quando todas as amostras são zero.</p>
+<pre><code class="cpp">double
+JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
+<h3 id="Relatorios-ao-Conflict-Manager">Relatórios ao Conflict Manager</h3>
+<h4 id="CmReporter">class CmReporter</h4>
+<p>Envia documentos JSON (POST) à interface REST do Conflict Manager (ric-plt-conflictmgr). As requisições são enfileiradas e enviadas em ordem por uma thread de trabalho, para que a rede nunca bloqueie o simulador de tempo real.</p>
+<pre><code class="cpp">class CmReporter
+{
+  public:
+    ~CmReporter()
+    {
+        Stop();
+    }
+
+    /// Interpreta http://host:port[/] e inicia a thread de trabalho.
+    bool Start(const std::string&amp; url)
+    {
+        const std::string scheme = &quot;http://&quot;;
+        if (url.compare(0, scheme.size(), scheme) != 0)
+        {
+            return false;
+        }
+        std::string hostPort = url.substr(scheme.size());
+        while (!hostPort.empty() &amp;&amp; hostPort.back() == &#x27;/&#x27;)
+        {
+            hostPort.pop_back();
+        }
+        if (hostPort.find(&#x27;/&#x27;) != std::string::npos)
+        {
+            return false;
+        }
+        const size_t colon = hostPort.rfind(&#x27;:&#x27;);
+        m_host = (colon == std::string::npos) ? hostPort : hostPort.substr(0, colon);
+        m_port = (colon == std::string::npos) ? &quot;80&quot; : hostPort.substr(colon + 1);
+        if (m_host.empty() || m_port.empty())
+        {
+            return false;
+        }
+        m_running = true;
+        m_worker = std::thread(&amp;CmReporter::Worker, this);
+        return true;
+    }
+
+    bool Enabled() const
+    {
+        return m_running;
+    }
+
+    void Post(const std::string&amp; path, std::string body)
+    {
+        if (!m_running)
+        {
+            return;
+        }
+        std::lock_guard&lt;std::mutex&gt; lock(m_mutex);
+        if (m_queue.size() &gt;= MAX_QUEUE)
+        {
+            m_dropped++;
+            return;
+        }
+        m_queue.emplace_back(path, std::move(body));
+        m_cv.notify_one();
+    }
+
+    /// Envia o que está na fila e depois encerra a thread de trabalho.
+    void Stop()
+    {
+        if (!m_running)
+        {
+            return;
+        }
+        {
+            std::lock_guard&lt;std::mutex&gt; lock(m_mutex);
+            m_stopping = true;
+            m_cv.notify_one();
+        }
+        m_worker.join();
+        m_running = false;
+    }
+
+    uint64_t Sent() const
+    {
+        return m_sent;
+    }
+
+    uint64_t Failed() const
+    {
+        return m_failed + m_dropped;
+    }
+
+  private:
+    static constexpr size_t MAX_QUEUE = 100000;
+
+    void Worker()
+    {
+        for (;;)
+        {
+            std::pair&lt;std::string, std::string&gt; req;
+            {
+                std::unique_lock&lt;std::mutex&gt; lock(m_mutex);
+                m_cv.wait(lock, [this] { return m_stopping || !m_queue.empty(); });
+                if (m_queue.empty())
+                {
+                    return;
+                }
+                req = std::move(m_queue.front());
+                m_queue.pop_front();
+            }
+            bool ok = false;
+            for (int attempt = 0; attempt &lt; 3 &amp;&amp; !ok; ++attempt)
+            {
+                int status = 0;
+                std::string error;
+                if (Send(req.first, req.second, status, error) &amp;&amp; status == 200)
+                {
+                    ok = true;
+                }
+                else if (status &gt;= 400 &amp;&amp; status &lt; 500)
+                {
+                    std::cerr &lt;&lt; &quot;CM rejected &quot; &lt;&lt; req.first &lt;&lt; &quot; (HTTP &quot; &lt;&lt; status &lt;&lt; &quot;): &quot; &lt;&lt; error
+                              &lt;&lt; &quot;\n&quot;;
+                    break; // a própria requisição está errada: sem nova tentativa
+                }
+                else
+                {
+                    if (attempt == 2)
+                    {
+                        std::cerr &lt;&lt; &quot;CM unreachable for &quot; &lt;&lt; req.first &lt;&lt; &quot;: &quot; &lt;&lt; error &lt;&lt; &quot;\n&quot;;
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(200 * (attempt + 1)));
+                }
+            }
+            ok ? m_sent++ : m_failed++;
+        }
+    }
+
+    /// Um POST HTTP/1.1; preenche o código de status (0 quando não há resposta).
+    bool Send(const std::string&amp; path, const std::string&amp; body, int&amp; status, std::string&amp; error)
+    {
+        addrinfo hints{};
+        hints.ai_family = AF_UNSPEC;
+        hints.ai_socktype = SOCK_STREAM;
+        addrinfo* res = nullptr;
+        if (getaddrinfo(m_host.c_str(), m_port.c_str(), &amp;hints, &amp;res) != 0 || res == nullptr)
+        {
+            error = &quot;cannot resolve &quot; + m_host;
+            return false;
+        }
+        int fd = -1;
+        for (addrinfo* ai = res; ai != nullptr; ai = ai-&gt;ai_next)
+        {
+            fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+            if (fd &lt; 0)
+            {
+                continue;
+            }
+            timeval tv{5, 0};
+            setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, sizeof(tv));
+            setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &amp;tv, sizeof(tv));
+            if (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0)
+            {
+                break;
+            }
+            close(fd);
+            fd = -1;
+        }
+        freeaddrinfo(res);
+        if (fd &lt; 0)
+        {
+            error = &quot;cannot connect to &quot; + m_host + &quot;:&quot; + m_port;
+            return false;
+        }
+
+        std::ostringstream req;
+        req &lt;&lt; &quot;POST &quot; &lt;&lt; path &lt;&lt; &quot; HTTP/1.1\r\n&quot;
+            &lt;&lt; &quot;Host: &quot; &lt;&lt; m_host &lt;&lt; &quot;:&quot; &lt;&lt; m_port &lt;&lt; &quot;\r\n&quot;
+            &lt;&lt; &quot;Content-Type: application/json\r\n&quot;
+            &lt;&lt; &quot;Content-Length: &quot; &lt;&lt; body.size() &lt;&lt; &quot;\r\n&quot;
+            &lt;&lt; &quot;Connection: close\r\n\r\n&quot;
+            &lt;&lt; body;
+        const std::string data = req.str();
+        size_t off = 0;
+        while (off &lt; data.size())
+        {
+            const ssize_t n = send(fd, data.data() + off, data.size() - off, MSG_NOSIGNAL);
+            if (n &lt;= 0)
+            {
+                close(fd);
+                error = &quot;send failed&quot;;
+                return false;
+            }
+            off += static_cast&lt;size_t&gt;(n);
+        }
+
+        std::string resp;
+        char buf[2048];
+        ssize_t n;
+        while ((n = recv(fd, buf, sizeof(buf), 0)) &gt; 0 &amp;&amp; resp.size() &lt; 65536)
+        {
+            resp.append(buf, static_cast&lt;size_t&gt;(n));
+        }
+        close(fd);
+        // &quot;HTTP/1.1 200 OK&quot;
+        if (resp.size() &lt; 12 || resp.compare(0, 5, &quot;HTTP/&quot;) != 0)
+        {
+            error = &quot;no HTTP answer&quot;;
+            return false;
+        }
+        status = std::atoi(resp.c_str() + resp.find(&#x27; &#x27;) + 1);
+        const size_t bodyStart = resp.find(&quot;\r\n\r\n&quot;);
+        error = (bodyStart == std::string::npos) ? &quot;&quot; : resp.substr(bodyStart + 4, 300);
+        return true;
+    }
+
+    std::string m_host;
+    std::string m_port;
+    std::thread m_worker;
+    std::mutex m_mutex;
+    std::condition_variable m_cv;
+    std::deque&lt;std::pair&lt;std::string, std::string&gt;&gt; m_queue;
+    bool m_stopping{false};
+    bool m_running{false};
+    std::atomic&lt;uint64_t&gt; m_sent{0};
+    std::atomic&lt;uint64_t&gt; m_failed{0};
+    std::atomic&lt;uint64_t&gt; m_dropped{0};
+};</code></pre>
+<h4 id="JsonNum">JsonNum()</h4>
+<p>Número JSON com precisão de ida e volta (o CM o reescreve com a representação mais curta, como o repr() do Python).</p>
+<pre><code class="cpp">std::string
+JsonNum(double v)</code></pre>
+<h4 id="WallClockRfc3339">WallClockRfc3339()</h4>
+<p>Hora de relógio UTC, RFC 3339 com milissegundos (timestamp dos dados de PM).</p>
+<pre><code class="cpp">std::string
+WallClockRfc3339()</code></pre>
+<h3 id="Entidades-da-simulacao">Entidades da simulação</h3>
+<h4 id="BaseStation">struct BaseStation</h4>
+<p>Uma célula (estação base): posição, ocupação de PRBs, parâmetros de handover disputados pelos xApps, janelas de eventos do MRO e estado E2.</p>
+<pre><code class="cpp">struct BaseStation
+{
+    uint32_t id{0}; //!&lt; id da célula, a partir de 1
+    Vector pos;
+
+    double cio{0.0};
+    double hysteresis{1.0};
+    double ttt{0.08};
+
+    uint32_t prbUsed{0};
+    double loadPrevStep{0.0}; //!&lt; usado para ponderar a interferência entre células
+
+    // Janelas deslizantes de eventos que alimentam o xApp MRO.
+    std::deque&lt;double&gt; hoWindow;
+    std::deque&lt;double&gt; ppWindow;
+    std::deque&lt;double&gt; rlfWindow;
+
+    // Contadores acumulados.
+    uint64_t hoTotal{0};
+    uint64_t ppTotal{0};
+    uint64_t rlfTotal{0};
+
+    // Estado E2.
+    Ptr&lt;E2Termination&gt; e2Term;
+    bool e2Subscribed{false};
+    E2Termination::RicSubscriptionRequest_rval_s e2SubParams{};
+    /// Parâmetros que hoje pertencem a um xApp real na RIC; a emulação MRO/MLB
+    /// embutida deixa de escrevê-los.
+    std::set&lt;RanParameter&gt; ricOwned;
+
+    double Load() const
+    {
+        return static_cast&lt;double&gt;(prbUsed) / PRB_PER_CELL;
+    }
+
+    double Availability() const
+    {
+        return 1.0 - Load();
+    }
+
+    uint32_t FreePrbs() const
+    {
+        return PRB_PER_CELL - std::min(prbUsed, PRB_PER_CELL);
+    }
+};</code></pre>
+<h4 id="UserEquipment">struct UserEquipment</h4>
+<p>Um usuário: mobilidade, perfil de tráfego, conexão atual e estado dos temporizadores de handover (A3/TTT) e de RLF.</p>
+<pre><code class="cpp">struct UserEquipment
+{
+    uint32_t id{0};
+    Vector pos;
+    double direction{0.0}; //!&lt; [rad]
+    double speed{0.0};
+    uint8_t profile{0}; //!&lt; 0 baixo, 1 médio, 2 alto
+    double demandBps{0.0};
+
+    int32_t servingBs{-1}; //!&lt; índice no vetor de BSs, -1 quando ocioso
+    int32_t previousBs{-1};
+    double lastHoTime{-1e9};
+
+    double connectionEnd{0.0};
+    double nextAttempt{0.0};
+
+    uint32_t prbNeeded{0};
+    uint32_t prbAllocated{0};
+    double satisfaction{0.0};
+    double connSinrDb{-1e9};
+
+    int32_t a3Target{-1}; //!&lt; célula que atende hoje à condição de entrada do evento A3
+    double a3Since{0.0};
+    double lowSinrSince{-1.0}; //!&lt; início do período atual abaixo do limiar
+
+    // Estado LOS por BS, sorteado de novo quando o UE passa da distância de correlação.
+    std::vector&lt;char&gt; los;
+    Vector losRefPos;
+};</code></pre>
+<h3 id="O-cenario">O cenário</h3>
+<h4 id="CmfSimulation">class CmfSimulation</h4>
+<p>O cenário completo: constrói a rede, executa os laços de mobilidade/rádio, de controle e de KPIs, fala E2 com a RIC e relata ao Conflict Manager.</p>
+<pre><code class="cpp">class CmfSimulation
+{
+  public:
+    /// Guarda a configuração e cria as variáveis aleatórias de chegada e de
+    /// duração das conexões.
+    explicit CmfSimulation(const CmfConfig&amp; cfg);
+
+    /// Monta o cenário (estações base, borda, UEs, traces, terminações E2,
+    /// relatório ao CM) e agenda os laços periódicos: Step(), CollectKpis() e,
+    /// se --emulateXapps, RunXapps().
+    void Setup();
+    /// Roda a simulação até simTime, esvazia a fila de eventos do CM e grava o
+    /// resumo.
+    void Run();
+
+  private:
+    // --- construção ---
+    /// Cria as 19 estações base em fileiras de 3-4-5-4-3, espaçadas de uma ISD.
+    void BuildBaseStations();
+    /// Define o hexágono de cobertura em que os UEs nascem e se movem.
+    void BuildBoundary();
+    /// Sorteia posição, direção, velocidade, perfil de tráfego e estado LOS de
+    /// cada UE dentro da área de cobertura.
+    void BuildUsers();
+    /// Abre os CSVs de trace (avail, satis, lb, cb, rlf, ho, pp e bs-&lt;id&gt;) no
+    /// formato do repositório de referência.
+    void OpenTraceFiles();
+    /// Cria uma ns3::E2Termination por célula, registra as funções KPM (200) e
+    /// RC (300) e conecta à RIC, espaçando as conexões (--e2StartSpacing).
+    void SetupE2Terminations();
+
+    // --- laço principal ---
+    /// Um passo de simulação (stepTime): mobilidade, rádio, fim de conexões,
+    /// RLF, handover, admissão e alocação de PRBs, nesta ordem.
+    void Step();
+    /// Move os UEs em linha reta; ao bater na borda, escolhem nova direção.
+    void UpdateMobility();
+    /// Recalcula a potência recebida e a SINR de cada par UE/célula, com a
+    /// interferência ponderada pela carga do passo anterior.
+    void UpdateRadio();
+    /// Encerra as conexões cuja duração acabou e agenda a próxima tentativa.
+    void ReleaseExpiredConnections();
+    /// Derruba (RLF) as conexões que ficaram rlfTimer segundos abaixo do limiar
+    /// de SINR ou da sensibilidade do receptor.
+    void DetectRadioLinkFailures();
+    /// Avalia o evento A3 (com CIO e histerese da célula servidora) e executa o
+    /// handover depois de TTT segundos, se o destino tiver PRBs livres.
+    void EvaluateHandovers();
+    /// Admite os UEs ociosos na melhor de admissionCandidates células ou
+    /// registra um bloqueio de chamada.
+    void HandleConnectionAttempts();
+    /// Recalcula a demanda de PRBs de cada UE e reparte proporcionalmente os
+    /// PRBs das células sobrecarregadas; atualiza a satisfação dos usuários.
+    void AllocateResources();
+
+    // --- laço de controle ---
+    /// Emulação MRO/MLB: a cada controlPeriod calcula histerese, TTT e CIO de
+    /// cada célula pelas tabelas de decisão, só para os parâmetros que nenhum
+    /// xApp real controla.
+    void RunXapps();
+    /// Aplica uma decisão de controle à célula alvo, sem arbitragem.
+    void ApplyDecision(const ControlDecision&amp; d);
+
+    // --- relatórios ---
+    /// A cada kpiPeriod grava disponibilidade média, satisfação média, índice
+    /// de Jain e os parâmetros de cada célula, e informa o CM.
+    void CollectKpis();
+    /// Imprime e grava em summary.txt as médias e contagens pós-aquecimento.
+    void WriteSummary();
+
+    // --- Conflict Manager ---
+    /// Acumula um evento (handover, RLF, bloqueio) para o próximo envio ao CM.
+    void AddCmEvent(const std::string&amp; json);
+    /// Envia os eventos acumulados para /ric/v1/cmf/results/events.
+    void FlushCmEvents();
+    /// Envia ao CM os eventos pendentes, a amostra deste instante
+    /// (/ric/v1/cmf/results/samples) e, com cmPmData, os dados de PM de cada
+    /// célula com usuários (/ric/v1/cmf/pmdata, passo ImCD1).
+    void ReportToCm();
+
+    // --- E2 ---
+    /// Trata a RIC Subscription Request da função KPM (thread do e2sim) e
+    /// agenda o envio periódico das indicações na thread do simulador.
+    void KpmSubscriptionCallback(uint32_t bsIdx, E2AP_PDU_t* pdu);
+    /// Decodifica uma RIC Control Request (E2SM-RC) e agenda a aplicação de
+    /// cada RANParameter-Item (1 = CIO, 2 = histerese, 3 = TTT, em mili-unidades).
+    void RicControlCallback(uint32_t bsIdx, E2AP_PDU_t* pdu);
+    /// Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de
+    /// HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.
+    void SendKpmIndication(uint32_t bsIdx);
+    /// Marca o parâmetro como controlado por um xApp real (a emulação deixa de
+    /// escrevê-lo) e aplica a decisão.
+    void ApplyRicDecision(ControlDecision d);
+
+    // --- auxiliares ---
+    double Now() const
+    {
+        return Simulator::Now().GetSeconds();
+    }
+
+    void PruneWindow(std::deque&lt;double&gt;&amp; w, double now) const
+    {
+        while (!w.empty() &amp;&amp; w.front() &lt; now - m_cfg.mroWindow)
+        {
+            w.pop_front();
+        }
+    }
+
+    /// Potência recebida por PRB [dBm] da célula bsIdx no UE ue, com todas as margens.
+    double RxPowerDbm(const UserEquipment&amp; ue, uint32_t bsIdx) const;
+    /// Número de PRBs de que ue precisa para atingir a taxa demandada com sinrDb.
+    uint32_t PrbsNeeded(double demandBps, double sinrDb) const;
+    /// Eficiência espectral [bit/s/Hz] para sinrDb: Shannon limitado pela
+    /// tabela de CQI, com 2 fluxos MIMO acima de mimoSinrThresholdDb.
+    double SpectralEfficiency(double sinrDb) const;
+    /// Registra um handover (e, se for o caso, um ping-pong) na célula de
+    /// origem e move os PRBs do UE para a célula de destino.
+    void RecordHandover(UserEquipment&amp; ue, int32_t fromBs, int32_t toBs);
+
+    CmfConfig m_cfg;
+    std::vector&lt;BaseStation&gt; m_bs;
+    std::vector&lt;UserEquipment&gt; m_ue;
+    std::vector&lt;Vector&gt; m_boundary;
+
+    // Buffers de trabalho de cada passo: potência recebida e SINR de cada par UE/BS.
+    std::vector&lt;double&gt; m_rxPowerDbm; //!&lt; size nUe * N_BS
+    std::vector&lt;double&gt; m_sinrDb;     //!&lt; size nUe * N_BS
+
+    // Variáveis aleatórias.
+    Ptr&lt;UniformRandomVariable&gt; m_uniform;
+    Ptr&lt;NormalRandomVariable&gt; m_attemptRv;
+    Ptr&lt;NormalRandomVariable&gt; m_durationRv;
+
+    // Arquivos de trace.
+    std::ofstream m_availFile;
+    std::ofstream m_satisFile;
+    std::ofstream m_lbFile;
+    std::ofstream m_cbFile;
+    std::ofstream m_rlfFile;
+    std::ofstream m_hoFile;
+    std::ofstream m_ppFile;
+    std::vector&lt;std::ofstream&gt; m_bsFiles;
+
+    // Contadores agregados.
+    uint64_t m_callBlockades{0};
+    uint64_t m_handovers{0};
+    uint64_t m_pingPongs{0};
+    uint64_t m_rlfs{0};
+
+    // Acumuladores pós-aquecimento.
+    double m_availAcc{0.0};
+    double m_satisAcc{0.0};
+    double m_lbAcc{0.0};
+    uint64_t m_availSamples{0};
+    uint64_t m_satisSamples{0};
+    uint64_t m_lbSamples{0};
+    uint64_t m_cbAfterWarmup{0};
+    uint64_t m_hoAfterWarmup{0};
+    uint64_t m_ppAfterWarmup{0};
+    uint64_t m_rlfAfterWarmup{0};
+
+    // Relatórios ao Conflict Manager.
+    CmReporter m_cm;
+    std::string m_cmEvents; //!&lt; eventos pendentes, objetos JSON separados por vírgula
+    uint64_t m_pmEventId{0};
+};</code></pre>
+<h4 id="CmfSimulation::CmfSimulation">CmfSimulation::CmfSimulation()</h4>
+<p>Guarda a configuração e cria as variáveis aleatórias de chegada e de duração das conexões.</p>
+<pre><code class="cpp">CmfSimulation::CmfSimulation(const CmfConfig&amp; cfg)</code></pre>
+<h3 id="Construcao">Construção</h3>
+<h4 id="CmfSimulation::BuildBaseStations">CmfSimulation::BuildBaseStations()</h4>
+<p>Cria as 19 estações base em fileiras de 3-4-5-4-3, espaçadas de uma ISD.</p>
+<pre><code class="cpp">void
+CmfSimulation::BuildBaseStations()</code></pre>
+<h4 id="CmfSimulation::BuildBoundary">CmfSimulation::BuildBoundary()</h4>
+<p>Define o hexágono de cobertura em que os UEs nascem e se movem.</p>
+<pre><code class="cpp">void
+CmfSimulation::BuildBoundary()</code></pre>
+<h4 id="CmfSimulation::BuildUsers">CmfSimulation::BuildUsers()</h4>
+<p>Sorteia posição, direção, velocidade, perfil de tráfego e estado LOS de cada UE dentro da área de cobertura.</p>
+<pre><code class="cpp">void
+CmfSimulation::BuildUsers()</code></pre>
+<h4 id="CmfSimulation::OpenTraceFiles">CmfSimulation::OpenTraceFiles()</h4>
+<p>Abre os CSVs de trace (avail, satis, lb, cb, rlf, ho, pp e bs-&lt;id&gt;) no formato do repositório de referência.</p>
+<pre><code class="cpp">void
+CmfSimulation::OpenTraceFiles()</code></pre>
+<h4 id="CmfSimulation::SetupE2Terminations">CmfSimulation::SetupE2Terminations()</h4>
+<p>Cria uma ns3::E2Termination por célula, registra as funções KPM (200) e RC (300) e conecta à RIC, espaçando as conexões (--e2StartSpacing).</p>
+<pre><code class="cpp">void
+CmfSimulation::SetupE2Terminations()</code></pre>
+<h4 id="CmfSimulation::Setup">CmfSimulation::Setup()</h4>
+<p>Monta o cenário (estações base, borda, UEs, traces, terminações E2, relatório ao CM) e agenda os laços periódicos: Step(), CollectKpis() e, se --emulateXapps, RunXapps().</p>
+<pre><code class="cpp">void
+CmfSimulation::Setup()</code></pre>
+<h3 id="Radio">Rádio</h3>
+<h4 id="CmfSimulation::RxPowerDbm">CmfSimulation::RxPowerDbm()</h4>
+<p>Potência recebida por PRB [dBm] da célula bsIdx no UE ue, com todas as margens.</p>
+<pre><code class="cpp">double
+CmfSimulation::RxPowerDbm(const UserEquipment&amp; ue, uint32_t bsIdx) const</code></pre>
+<h4 id="CmfSimulation::SpectralEfficiency">CmfSimulation::SpectralEfficiency()</h4>
+<p>Eficiência espectral [bit/s/Hz] para sinrDb: Shannon limitado pela tabela de CQI, com 2 fluxos MIMO acima de mimoSinrThresholdDb.</p>
+<pre><code class="cpp">double
+CmfSimulation::SpectralEfficiency(double sinrDb) const</code></pre>
+<h4 id="CmfSimulation::PrbsNeeded">CmfSimulation::PrbsNeeded()</h4>
+<p>Número de PRBs de que ue precisa para atingir a taxa demandada com sinrDb.</p>
+<pre><code class="cpp">uint32_t
+CmfSimulation::PrbsNeeded(double demandBps, double sinrDb) const</code></pre>
+<h4 id="CmfSimulation::UpdateRadio">CmfSimulation::UpdateRadio()</h4>
+<p>Recalcula a potência recebida e a SINR de cada par UE/célula, com a interferência ponderada pela carga do passo anterior.</p>
+<pre><code class="cpp">void
+CmfSimulation::UpdateRadio()</code></pre>
+<h3 id="Mobilidade">Mobilidade</h3>
+<h4 id="CmfSimulation::UpdateMobility">CmfSimulation::UpdateMobility()</h4>
+<p>Move os UEs em linha reta; ao bater na borda, escolhem nova direção.</p>
+<pre><code class="cpp">void
+CmfSimulation::UpdateMobility()</code></pre>
+<h3 id="Tratamento-de-conexoes">Tratamento de conexões</h3>
+<h4 id="CmfSimulation::ReleaseExpiredConnections">CmfSimulation::ReleaseExpiredConnections()</h4>
+<p>Encerra as conexões cuja duração acabou e agenda a próxima tentativa.</p>
+<pre><code class="cpp">void
+CmfSimulation::ReleaseExpiredConnections()</code></pre>
+<h4 id="CmfSimulation::DetectRadioLinkFailures">CmfSimulation::DetectRadioLinkFailures()</h4>
+<p>Derruba (RLF) as conexões que ficaram rlfTimer segundos abaixo do limiar de SINR ou da sensibilidade do receptor.</p>
+<pre><code class="cpp">void
+CmfSimulation::DetectRadioLinkFailures()</code></pre>
+<h4 id="CmfSimulation::RecordHandover">CmfSimulation::RecordHandover()</h4>
+<p>Registra um handover (e, se for o caso, um ping-pong) na célula de origem e move os PRBs do UE para a célula de destino.</p>
+<pre><code class="cpp">void
+CmfSimulation::RecordHandover(UserEquipment&amp; ue, int32_t fromBs, int32_t toBs)</code></pre>
+<h4 id="CmfSimulation::EvaluateHandovers">CmfSimulation::EvaluateHandovers()</h4>
+<p>Avalia o evento A3 (com CIO e histerese da célula servidora) e executa o handover depois de TTT segundos, se o destino tiver PRBs livres.</p>
+<pre><code class="cpp">void
+CmfSimulation::EvaluateHandovers()</code></pre>
+<h4 id="CmfSimulation::HandleConnectionAttempts">CmfSimulation::HandleConnectionAttempts()</h4>
+<p>Admite os UEs ociosos na melhor de admissionCandidates células ou registra um bloqueio de chamada.</p>
+<pre><code class="cpp">void
+CmfSimulation::HandleConnectionAttempts()</code></pre>
+<h4 id="CmfSimulation::AllocateResources">CmfSimulation::AllocateResources()</h4>
+<p>Recalcula a demanda de PRBs de cada UE e reparte proporcionalmente os PRBs das células sobrecarregadas; atualiza a satisfação dos usuários.</p>
+<pre><code class="cpp">void
+CmfSimulation::AllocateResources()</code></pre>
+<h4 id="CmfSimulation::Step">CmfSimulation::Step()</h4>
+<p>Um passo de simulação (stepTime): mobilidade, rádio, fim de conexões, RLF, handover, admissão e alocação de PRBs, nesta ordem.</p>
+<pre><code class="cpp">void
+CmfSimulation::Step()</code></pre>
+<h3 id="Emulacao-dos-xApps-substitui-os-xApps-MRO-MLB-reais-nas-execucoes-offline">Emulação dos xApps (substitui os xApps MRO/MLB reais nas execuções offline)</h3>
+<h4 id="CmfSimulation::RunXapps">CmfSimulation::RunXapps()</h4>
+<p>Emulação MRO/MLB: a cada controlPeriod calcula histerese, TTT e CIO de cada célula pelas tabelas de decisão, só para os parâmetros que nenhum xApp real controla.</p>
+<pre><code class="cpp">void
+CmfSimulation::RunXapps()</code></pre>
+<h4 id="CmfSimulation::ApplyDecision">CmfSimulation::ApplyDecision()</h4>
+<p>Aplica uma decisão de controle à célula alvo, sem arbitragem.</p>
+<pre><code class="cpp">void
+CmfSimulation::ApplyDecision(const ControlDecision&amp; d)</code></pre>
+<h3 id="KPIs">KPIs</h3>
+<h4 id="CmfSimulation::CollectKpis">CmfSimulation::CollectKpis()</h4>
+<p>A cada kpiPeriod grava disponibilidade média, satisfação média, índice de Jain e os parâmetros de cada célula, e informa o CM.</p>
+<pre><code class="cpp">void
+CmfSimulation::CollectKpis()</code></pre>
+<h3 id="Relatorios-ao-Conflict-Manager">Relatórios ao Conflict Manager</h3>
+<h4 id="CmfSimulation::AddCmEvent">CmfSimulation::AddCmEvent()</h4>
+<p>Acumula um evento (handover, RLF, bloqueio) para o próximo envio ao CM.</p>
+<pre><code class="cpp">void
+CmfSimulation::AddCmEvent(const std::string&amp; json)</code></pre>
+<h4 id="CmfSimulation::FlushCmEvents">CmfSimulation::FlushCmEvents()</h4>
+<p>Envia os eventos acumulados para /ric/v1/cmf/results/events.</p>
+<pre><code class="cpp">void
+CmfSimulation::FlushCmEvents()</code></pre>
+<h4 id="CmfSimulation::ReportToCm">CmfSimulation::ReportToCm()</h4>
+<p>Envia ao CM os eventos pendentes, a amostra deste instante (/ric/v1/cmf/results/samples) e, com cmPmData, os dados de PM de cada célula com usuários (/ric/v1/cmf/pmdata, passo ImCD1).</p>
+<pre><code class="cpp">void
+CmfSimulation::ReportToCm()</code></pre>
+<h4 id="CmfSimulation::WriteSummary">CmfSimulation::WriteSummary()</h4>
+<p>Imprime e grava em summary.txt as médias e contagens pós-aquecimento.</p>
+<pre><code class="cpp">void
+CmfSimulation::WriteSummary()</code></pre>
+<h3 id="Interface-E2-com-a-Near-RT-RIC">Interface E2 com a Near-RT RIC</h3>
+<h4 id="CmfSimulation::KpmSubscriptionCallback">CmfSimulation::KpmSubscriptionCallback()</h4>
+<p>Trata a RIC Subscription Request da função KPM (thread do e2sim) e agenda o envio periódico das indicações na thread do simulador.</p>
+<pre><code class="cpp">void
+CmfSimulation::KpmSubscriptionCallback(uint32_t bsIdx, E2AP_PDU_t* pdu)</code></pre>
+<h4 id="CmfSimulation::SendKpmIndication">CmfSimulation::SendKpmIndication()</h4>
+<p>Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.</p>
+<pre><code class="cpp">void
+CmfSimulation::SendKpmIndication(uint32_t bsIdx)</code></pre>
+<h4 id="CmfSimulation::RicControlCallback">CmfSimulation::RicControlCallback()</h4>
+<p>Decodifica uma RIC Control Request (E2SM-RC) e agenda a aplicação de cada RANParameter-Item (1 = CIO, 2 = histerese, 3 = TTT, em mili-unidades).</p>
+<pre><code class="cpp">void
+CmfSimulation::RicControlCallback(uint32_t bsIdx, E2AP_PDU_t* pdu)</code></pre>
+<h4 id="CmfSimulation::ApplyRicDecision">CmfSimulation::ApplyRicDecision()</h4>
+<p>Marca o parâmetro como controlado por um xApp real (a emulação deixa de escrevê-lo) e aplica a decisão.</p>
+<pre><code class="cpp">void
+CmfSimulation::ApplyRicDecision(ControlDecision d)</code></pre>
+<h4 id="CmfSimulation::Run">CmfSimulation::Run()</h4>
+<p>Roda a simulação até simTime, esvazia a fila de eventos do CM e grava o resumo.</p>
+<pre><code class="cpp">void
+CmfSimulation::Run()</code></pre>
+<h4 id="main">main()</h4>
+<p>Lê as opções de linha de comando, zera o aquecimento se ele cobrir a execução inteira, fixa a semente, ativa o tempo real quando o E2 está ligado e executa o cenário.</p>
+<pre><code class="cpp">int
+main(int argc, char* argv[])</code></pre>
+</main>
+<footer>Gerado por <code>docs/generate_docs.sh</code> a partir dos comentários do código. Não edite à mão.</footer>
+</body>
+</html>

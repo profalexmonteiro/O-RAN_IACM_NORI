@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo Python compute_results.py · O-RAN_CMF_NORI</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><a href="../index.html">O-RAN_CMF_NORI · documentação de referência</a></header>
+<main>
+<h1 id="topo">Módulo Python compute_results.py</h1>
+<p>Arquivo <code>compute_results.py</code>.</p>
+<h2 id="visao-geral">Visão geral</h2>
+<p>Calcula os resultados de avaliação de Adamczyk &amp; Kliks, "Conflict Mitigation Framework and Conflict Detection in O-RAN Near-RT RIC" (IEEE ComMag 2023), seção "Evaluation results" e Fig. 6, a partir dos arquivos CSV gravados pelo Conflict Manager (ric-plt-conflictmgr) ou publicados pelos autores (<a href="https://github.com/czezy/O-RAN_CMF_CM2023">https://github.com/czezy/O-RAN_CMF_CM2023</a>, simulation_results/).</p>
+<pre>  results/
+    no_CM/     avail_*.csv satis_*.csv cb_*.csv rlf_*.csv ho_*.csv pp_*.csv lb_*.csv bs-&lt;id&gt;_*.csv
+    prio_MRO/  ...
+    prio_MLB/  ...</pre>
+<p>Indicadores acompanhados (os primeiros 150 s dos 1000 s são descartados como aquecimento da simulação):</p>
+<ul><li>carga média das BSs          1 - média(avail)</li><li>satisfação média do usuário  média(satis), sem as amostras sem usuários (nan)</li><li>número de bloqueios de chamada (CB), RLFs, handovers e handovers ping-pong</li></ul>
+<p>e, como referência, a razão média de balanceamento de carga (lb, índice de Jain) e os valores médios de cio / hyst / ttt das estações base.</p>
+<p>A Fig. 6 mostra, para "prioritize MRO" e "prioritize MLB", a variação de cada indicador em relação à rede sem mitigação de conflitos ("no_CM").</p>
+<p>Quando um diretório de cenário contém várias execuções, usa-se o arquivo mais recente de cada tipo (pelo carimbo de data/hora no nome do arquivo).</p>
+<p>Uso:</p>
+<pre>  python3 compute_results.py [dir_resultados] [--warmup 150] [--csv saida.csv]</pre>
+<p>Só a biblioteca padrão do Python é necessária.</p>
+<p><strong>Sumário:</strong> [file_time](#file_time) · [newest_files](#newest_files) · [read_rows](#read_rows) · [after_warmup](#after_warmup) · [mean](#mean) · [indicators](#indicators) · [change](#change) · [fmt](#fmt) · [main](#main)</p>
+<h2 id="constantes">Constantes</h2>
+<h3 id="SCENARIOS">SCENARIOS</h3>
+<pre><code class="python">SCENARIOS = [(&quot;no_CM&quot;, &quot;CMF disabled&quot;), (&quot;prio_MRO&quot;, &quot;prioritize MRO&quot;), (&quot;prio_MLB&quot;, &quot;prioritize MLB&quot;)]</code></pre>
+<p>Cenários da avaliação: (subdiretório em results/, rótulo na tabela).</p>
+<h3 id="INDICATORS">INDICATORS</h3>
+<pre><code class="python">INDICATORS = [
+    (&quot;mean_bs_load&quot;, &quot;Mean BS load&quot;),
+    (&quot;mean_user_satisfaction&quot;, &quot;Mean user satisfaction&quot;),
+    (&quot;call_blockades&quot;, &quot;Number of CBs&quot;),
+    (&quot;rlfs&quot;, &quot;Number of RLFs&quot;),
+    (&quot;handovers&quot;, &quot;Number of handovers&quot;),
+    (&quot;ping_pong_handovers&quot;, &quot;Number of ping-pong handovers&quot;),
+]</code></pre>
+<p>Indicadores da Fig. 6: (chave, rótulo). A variação percentual em relação a no_CM só é calculada para estes.</p>
+<h3 id="EXTRA">EXTRA</h3>
+<pre><code class="python">EXTRA = [
+    (&quot;mean_lb_ratio&quot;, &quot;Mean load-balancing ratio (Jain)&quot;),
+    (&quot;mean_cio&quot;, &quot;Mean CIO [dB]&quot;),
+    (&quot;mean_hyst&quot;, &quot;Mean hysteresis [dB]&quot;),
+    (&quot;mean_ttt&quot;, &quot;Mean TTT [s]&quot;),
+]</code></pre>
+<p>Indicadores complementares, só informativos (sem variação percentual).</p>
+<h3 id="FILE_RE">FILE_RE</h3>
+<pre><code class="python">FILE_RE = re.compile(
+    r&quot;^(avail|cb|ho|lb|pp|rlf|satis|bs-\d+)_([A-Za-z]{3})_([A-Za-z]{3})_(\d+)_(\d\d)-(\d\d)-(\d\d)_(\d{4})_\d+_[A-Za-z]+\.csv$&quot;
+)</code></pre>
+<p>Nome dos arquivos CSV: &lt;tipo&gt;_&lt;data no formato de time.ctime()&gt;_&lt;n&gt;_&lt;sufixo&gt;.csv, p.ex. avail_Wed_Aug_3_16-34-11_2022_1_prioMRO.csv. O grupo 1 é o tipo do arquivo; os grupos 2 a 8 formam o carimbo de data/hora.</p>
+<h2 id="funcoes">Funções</h2>
+<h3 id="file_time">file_time()</h3>
+<pre><code class="python">def file_time(m):</code></pre>
+<p>Converte o carimbo do nome do arquivo (p.ex. Wed_Aug_3_16-34-11_2022) em segundos desde a época, para comparar execuções.</p>
+<h3 id="newest_files">newest_files()</h3>
+<pre><code class="python">def newest_files(directory):</code></pre>
+<p>Devolve um dicionário tipo -&gt; caminho do arquivo mais recente desse tipo.</p>
+<p>Arquivos cujo nome não segue FILE_RE são ignorados.</p>
+<h3 id="read_rows">read_rows()</h3>
+<pre><code class="python">def read_rows(path):</code></pre>
+<p>Lê um CSV e devolve (cabeçalho, linhas de dados).</p>
+<h3 id="after_warmup">after_warmup()</h3>
+<pre><code class="python">def after_warmup(rows, warmup):</code></pre>
+<p>Mantém só as linhas cujo instante (coluna 0, em s) é &gt;= warmup.</p>
+<h3 id="mean">mean()</h3>
+<pre><code class="python">def mean(values):</code></pre>
+<p>Média que ignora NaN; devolve NaN se não sobrar nenhum valor.</p>
+<h3 id="indicators">indicators()</h3>
+<pre><code class="python">def indicators(directory, warmup):</code></pre>
+<p>Calcula todos os indicadores de um diretório de cenário.</p>
+<p>Encerra o programa se faltar algum dos arquivos obrigatórios. Eventos (cb, rlf, ho, pp) são contados como linhas; séries (avail, satis, lb, bs-*) são promediadas.</p>
+<h3 id="change">change()</h3>
+<pre><code class="python">def change(value, base):</code></pre>
+<p>Variação percentual de value em relação a base (NaN se indefinida).</p>
+<h3 id="fmt">fmt()</h3>
+<pre><code class="python">def fmt(v, key):</code></pre>
+<p>Formata um valor para a tabela: inteiros como estão, médias com 4 casas.</p>
+<h3 id="main">main()</h3>
+<pre><code class="python">def main():</code></pre>
+<p>Lê os cenários, imprime as tabelas e grava o resumo em CSV.</p>
+</main>
+<footer>Gerado por <code>docs/generate_docs.sh</code> a partir dos comentários do código. Não edite à mão.</footer>
+</body>
+</html>

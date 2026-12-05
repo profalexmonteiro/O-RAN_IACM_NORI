@@ -1,0 +1,2 @@
+scenario,mean_bs_load,mean_user_satisfaction,call_blockades,rlfs,handovers,ping_pong_handovers,mean_lb_ratio,mean_cio,mean_hyst,mean_ttt,change_mean_bs_load_pct,change_mean_user_satisfaction_pct,change_call_blockades_pct,change_rlfs_pct,change_handovers_pct,change_ping_pong_handovers_pct
+prio_MRO,0.7671,0.9522,754,87,960,177,0.8997,0.1023,1.0344,0.0804,nan,nan,nan,nan,nan,nan

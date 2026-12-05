@@ -1,0 +1,1984 @@
+diff --git a/README.md b/README.md
+index 503d61c..0e2192c 100644
+--- a/README.md
++++ b/README.md
+@@ -1,51 +1,204 @@
+-# xapp-nori
+-The xApp-NORI is an OSC xApp for interacting with gNBs simulated by the NORI NS-3 module.
++# xapp-MRO
+ 
+-This xApp sends a subscription request for the RAN Function ID 200 to all E2 nodes registered at the Near-RT RIC. The E2 Nodes should then start sending RIC Indication messages containing information about the RAN. The xApp responds to each message with a XXXXXXXXXXXX message.
++O xApp-MRO é um xApp OSC que implementa a **Mobility Robustness Optimization (MRO)** para os gNBs simulados pelo módulo NORI do NS-3, em particular o cenário [`nori-cmf.cc`](../ns-3-dev/contrib/nori/examples/nori-cmf.cc) (veja [`contrib/nori/docs/nori-cmf.md`](../ns-3-dev/contrib/nori/docs/nori-cmf.md) para a descrição completa do cenário).
+ 
+-All commands assume:
+-- You are running an [OpenRAN@Brasil Blueprint v1](https://github.com/LABORA-INF-UFG/openran-br-blueprint/wiki/OpenRAN@Brasil-Blueprint-v1) VM
+-- NORI is already installed, configured, running and registered at the Near-RT RIC
+-- You are inside the repository folder `xapp-nori/`
++Ele é construído sobre a mesma base do [`xapp-nori`](../xapp-nori), removendo a lógica de RL/network slicing e substituindo-a por um controlador MRO em malha fechada.
+ 
+-## How to use
++> Implante o Conflict Manager [`ric-plt-conflictmgr`](../ric-plt-conflictmgr) (componente da plataforma, namespace `ricplt`) junto com este xApp e o [`xapp-MLB`](../xapp-MLB) se quiser que os conflitos entre os dois sejam de fato mitigados, e não apenas detectados/registrados depois do fato — veja [Conflitos com o MLB, e o CMF](#conflitos-com-o-mlb-e-o-cmf) abaixo.
+ 
+-Install the xApp:
++## O que ele faz
++
++O xApp se inscreve na RAN Function ID 200 (KPM) em todo nó E2 registrado. Cada RIC Indication recebida de uma célula traz, entre outras medições:
++
++- `HO.TotNbrOut` — handovers originados por esta célula na última janela de estatísticas;
++- `HO.PingPongNbrOut` — desses, quantos foram ping-pongs;
++- `RRC.ReEstabAtt.RLF` — quantas falhas de enlace de rádio (RLF) ocorreram nesta célula na mesma janela;
++- `MRO.HysteresisMilliDb` / `MRO.TimeToTriggerMs` — o Hysteresis e o Time-To-Trigger de handover **atualmente ativos** na célula;
++- `MLB.CioMilliDb` — o Cell Individual Offset atualmente ativo (aqui apenas leitura — esse parâmetro pertence ao xApp MLB).
++
++A cada indicação, o xApp:
++
++1. Calcula a taxa de ping-pong (`HO.PingPongNbrOut / HO.TotNbrOut`) e a taxa de RLF (`RRC.ReEstabAtt.RLF / HO.TotNbrOut`).
++2. Mapeia cada taxa para um valor alvo usando as mesmas tabelas de degraus publicadas em [`czezy/O-RAN_CMF_CM2023`](https://github.com/czezy/O-RAN_CMF_CM2023) e reproduzidas no `nori-cmf.cc`:
++   - taxa de ping-pong → Time-To-Trigger (menos ping-pongs exigem menos paciência; mais ping-pongs exigem um TTT maior, para que um handover só dispare diante de uma vantagem sustentada);
++   - taxa de RLF → Hysteresis (mais falhas de enlace de rádio exigem uma margem *menor*, para que um handover possa disparar mais cedo, antes que o enlace se degrade ainda mais).
++3. Compara o resultado com os valores atualmente ativos na célula (também lidos da mesma indicação).
++4. Se algum diferir, envia de volta uma RIC Control Request para essa mesma célula — e somente essa célula — carregando o(s) novo(s) valor(es).
++
++O xApp é puramente reativo e sem estado entre indicações: toda decisão é recalculada do zero a partir do que a célula reporta *neste exato momento*. Isso significa que ele se autocorrige automaticamente caso uma decisão anterior tenha sido sobrescrita ou descartada em outro ponto da malha (veja "Conflitos com o MLB" abaixo) — ele simplesmente continuará propondo o mesmo valor a cada período até que seja aceito.
++
++**O xApp nunca escreve `HOMeasurementOffset` (CIO)** — esse parâmetro é responsabilidade de um xApp MLB (Mobility Load Balancing) separado. Executar os dois sobre as mesmas células é o que exercita o Conflict Mitigation Framework descrito a seguir.
++
++## Conflitos com o MLB, e o CMF
++
++`HOMeasurementOffset` (CIO), `HOHysteresis` e `HOTimeToTrigger` decidem conjuntamente quando um handover é disparado (todos entram na mesma inequação do evento A3). Se um xApp MLB também estiver ajustando o CIO nas mesmas células em que este xApp ajusta Hysteresis/TTT, os dois estão estruturalmente em **conflito indireto**, conforme a taxonomia do [`czezy/O-RAN_CMF_CM2023`](https://github.com/czezy/O-RAN_CMF_CM2023): parâmetros diferentes, mesmo grupo funcional (`CellAffectHandoverBoundary`).
++
++A detecção e a resolução de conflitos **não** são feitas por este xApp, nem pelo `nori-cmf.cc`: são responsabilidade do componente CM da Near-RT RIC, o Conflict Manager [`ric-plt-conflictmgr`](../ric-plt-conflictmgr) (componente da plataforma no namespace `ricplt`), que implementa os agentes de Conflict Detection (DCD/ICD/ImCD) e de Conflict Resolution de [Adamczyk & Kliks, IEEE ComMag 2023](https://arxiv.org/abs/2305.07117). Antes de enviar uma RIC Control Request para um novo valor de Hysteresis/TTT, este xApp primeiro submete a proposta ao `POST /ric/v1/cmf/evaluate` do Conflict Manager e só prossegue se a resposta for `{"allowed": true}` — veja o [README do `ric-plt-conflictmgr`](../ric-plt-conflictmgr/README.md). Se o Conflict Manager estiver inacessível, essa chamada falha aberta (*fails open*) (um aviso é registrado em log, e a decisão prossegue sem mitigação), em vez de travar o controle da RAN por causa de uma dependência ausente.
++
++Todo conflito detectado fica disponível em `GET /ric/v1/cmf/conflicts` do Conflict Manager, no formato JSON dos templates do repositório de referência, e as decisões permitidas entram nos CSVs de resultados (`bs-<id>`, colunas `cio`/`hyst`/`ttt`).
++
++### Mensagem enviada ao CM (formato do artigo)
++
++Cada decisão é submetida ao componente CM como a **mensagem de controle de RAN do CMF** — o template `DCD 1 E2 control message.json` do material suplementar de Adamczyk & Kliks ([`czezy/O-RAN_CMF_CM2023`](https://github.com/czezy/O-RAN_CMF_CM2023)) — acrescida dos campos legados `cellId`/`parameterId`/`value`, de modo que o mesmo pedido é entendido tanto pelo Conflict Manager em Go ([`ric-plt-conflictmgr`](../ric-plt-conflictmgr), `/ric/v1/cmf/evaluate` ou `/ric/v1/cmf/control`) quanto pelo `xapp-CMF` em Python (legado):
++
++```json
++{"source": "MRO", "command": "Modify", "targetParameter": "HOTimeToTrigger", "targetValue": "0.256",
++ "targetCell": "12", "timestamp": "Thu Dec 03 23:47:38.610 2026", "controlTimespan": "500",
++ "cellId": 12, "parameterId": 3, "value": 0.256}
++```
++
++| Variável de ambiente | Padrão | Significado |
++|---|---|---|
++| `CMF_EVALUATE_URL` | `http://service-ricplt-conflictmgr-http.ricplt:8080/ric/v1/cmf/evaluate` | endpoint do componente CM (Service da plataforma no namespace `ricplt`, instalado por `ric-plt-conflictmgr/deploy/deploy.sh`) |
++| `CMF_CONTROL_TIMESPAN_MS` | `500` | `controlTimespan`: por quanto tempo a decisão é considerada em vigor pelo CMF (500 ms, como nos templates do artigo) |
++
++## Formato de mensagem (wire format)
++
++Não existe um payload E2SM-RC padronizado para parâmetros de limite de handover, então este xApp usa a mesma convenção que o `RicControlCallback()` do `nori-cmf.cc` decodifica:
++
++- A RIC Control Request tem como alvo a **RAN Function ID 300** (RIC Control), a function ID que o `nori-cmf.cc` registra para mensagens de controle.
++- A mensagem de controle é um `E2SM-RC-ControlMessage-Format1` padrão, cuja `ranParameters-List` carrega um `RANParameter-Item` por parâmetro alterado:
++
++  | `ranParameterItem-ID` | Parâmetro | Escrito por |
++  |---|---|---|
++  | 1 | `HOMeasurementOffset` (CIO) | xApp MLB (não este) |
++  | 2 | `HOHysteresis` | **este xApp** |
++  | 3 | `HOTimeToTrigger` | **este xApp** |
++
++- O valor de cada item é um `INTEGER` (`valueInt`) em **mili-unidades** — milidecibéis para CIO/Hysteresis, milissegundos para TTT — já que o tipo ASN.1 subjacente não tem representação decimal nativa.
++- O RIC Control Header (`E2SM-RC-ControlHeader-Format1`) é preenchido com valores de `ueId`/estilo/ação de preenchimento (esse controle é por célula, não por UE) e omite o campo opcional `rrmPolicyList`, específico do controle de RAN slicing e sem relação com o MRO.
++
++Veja `build_ric_control_pdu()` em [`src/custom_xapp.py`](src/custom_xapp.py) para a codificação exata.
++
++> **Nota sobre o módulo nori subjacente**: fazer esse caminho de controle funcionar de ponta a ponta exigiu três pequenas correções em `contrib/nori/model/{asn1c-types,ric-control-message}.cc`, no módulo `nori` do ns-3 — o decodificador genérico de `ranParameters-List` estava anteriormente stubado para sempre retornar uma lista vazia, `RANParameterItem` tinha um bug de double-free ao ser copiado (por consequência, o ID do parâmetro ficava inacessível fora da classe), e o campo opcional `rrmPolicyList` do cabeçalho de controle era desreferenciado incondicionalmente. As três correções estão presentes no módulo `nori` contra o qual este xApp foi desenvolvido; se você observar mensagens de controle decodificadas retornando vazias, ou um crash ao chegar uma requisição de controle sem políticas de slicing, verifique se o seu checkout do `nori` inclui essas correções.
++
++## Requisitos
++
++Todos os comandos assumem que:
++
++- Você está executando uma VM [OpenRAN@Brasil Blueprint v1](https://github.com/LABORA-INF-UFG/openran-br-blueprint/wiki/OpenRAN@Brasil-Blueprint-v1), com `kubectl`, `docker` e `dms_cli` disponíveis e um registro local de imagens acessível em `127.0.0.1:5001`
++- Uma plataforma Near-RT RIC (namespace `ricplt`) está implantada e saudável
++- Você está dentro da pasta do repositório `xapp-MRO/`
++
++## Embarcando no Near-RT RIC, passo a passo
++
++Este passo a passo cobre tudo, desde "o RIC está no ar" até "ver a malha de controle do MRO de fato mover o Hysteresis/TTT de uma célula". Foi escrito a partir de, e verificado contra, uma sessão real de onboarding em um cluster ativo — incluindo as arestas mais ásperas.
++
++### 1. Confirme que a plataforma RIC está saudável
++
++```bash
++kubectl get pods -n ricplt
++```
++
++Todo pod deve mostrar `1/1` ou `2/2` em `READY`. Se não, veja [Solução de problemas da plataforma](#solução-de-problemas-da-plataforma) abaixo antes de continuar — embarcar um xApp contra um RIC parcialmente iniciado até funciona, mas as inscrições (subscriptions) vão falhar.
++
++### 2. Compile, publique e instale o xApp
+ 
+ ```bash
+ bash update_xapp.sh
+ ```
+ 
+-Get the xApp logs:
++Este único script faz tudo: (a) embarca o chart do xApp (`dms_cli onboard init/config-file.json init/schema.json`), (b) remove qualquer instalação/imagem anterior do `xappmro`, (c) faz o `docker build` da imagem e a publica em `127.0.0.1:5001/xappmro:1.0.0`, e (d) faz o `dms_cli install` no namespace `ricxapp`. Um primeiro build baixa e compila o `rmr`, clona o `ric-plt-xapp-frame-py` e instala as dependências Python — espere que leve vários minutos na primeira vez; execuções posteriores reaproveitam o cache de camadas do Docker e são bem mais rápidas (o código do xApp em si é só as últimas camadas).
++
++O script aguarda o pod atingir `1/1` sozinho e exibe (tail) suas primeiras linhas de log. Se em vez disso você ver `CrashLoopBackOff`, vá direto para [Solução de problemas do xApp](#solução-de-problemas-do-xapp).
++
++### 3. Confirme que o pod está em execução
++
++```bash
++kubectl get pods -n ricxapp
++```
++
++Você deve ver `ricxapp-xappmro-...` em `1/1 Running`. Nesse ponto, o xApp já tentou, uma vez, se inscrever em todo nó E2 que o RIC conhecia até então (`RANFunctionID: 200`, ou seja, KPM). Verifique o que aconteceu:
+ 
+ ```bash
+ bash log_xapp.sh
+ ```
+ 
+-If you want to test how NORI handles deleting subscriptions and accepting new ones:
++Procure linhas como `Subscription response from <gNB>: status = 201, reason = Created` (sucesso) em contraste com `Failed to subscribe to node <gNB>. Status code: 503` (o nó E2 não está de fato acessível, ou o `submgr` ainda não estava pronto — muito comum logo após o RIC ou o xApp terem acabado de subir, veja abaixo).
++
++### 4. Inicie (ou confirme) a conexão do `nori-cmf`
++
++Se ainda não estiver em execução, descubra o IP do pod `e2term` e inicie o cenário em modo E2 a partir da árvore `ns-3-dev`:
++
++```bash
++E2TERM_IP=$(kubectl get pods -n ricplt -o wide | grep e2term-alpha | awk '{print $6}')
++cd ~/ns-3-dev
++./ns3 run "nori-cmf --useE2=1 --ipE2TermRic=$E2TERM_IP"
++```
++
++Observe a mensagem `[INFO ] [SCTP] Sent E2-SETUP-REQUEST` para as 19 células na saída do próprio simulador, e confirme cruzando com o lado do RIC:
++
++```bash
++kubectl logs deployment-ricplt-e2mgr-* -n ricplt --tail=50 | grep CONNECTED
++```
++
++### 5. Reinscreva-se (resubscribe)
++
++Como o `nori-cmf` registra suas 19 células *depois* que o pod do xApp já foi iniciado (os passos 2/3 aconteceram primeiro), a tentativa inicial de inscrição do xApp no passo 3 quase certamente não as alcançou. Dispare uma reinscrição:
+ 
+ ```bash
+ bash resubscribe.sh
+ ```
+ 
+-Uninstall the xApp:
++Essa chamada retorna imediatamente (`xApp ACKs resubscription request, resubscribing in the background`) — o ciclo real de cancelar-e-reinscrever roda em uma thread de segundo plano dentro do pod, não na própria requisição HTTP. Isso importa porque **um cluster que acumulou muitos registros de nós E2 obsoletos ao longo do tempo pode demorar um pouco para percorrer todos eles** (cada nó obsoleto/inacessível ainda custa até ~10 s até sua tentativa de inscrição desistir) — não assuma que "nenhuma linha de log imediata" significa falha; acompanhe os logs (tail) e dê um ou dois minutos em um cluster antigo/muito usado:
+ 
+ ```bash
+-dms_cli uninstall xappnori ricxapp
++bash log_xapp.sh
+ ```
+ 
+-## Troubleshoot
++Você quer ver `201, reason = Created` para os gNBs que sua execução atual do `nori-cmf` de fato registrou (os nomes têm o formato `gnb_<mcc>_<mnc>_<...>`; confirme cruzando com `kubectl get pods -n ricplt` → logs do e2mgr, ou simplesmente tente o próximo passo e veja se os dados aparecem).
++
++### 6. Verifique se a malha de controle está de fato fechando
+ 
+-If the xApp says no gNBs are registered, try redeploying the Near-RT RIC:
++Uma vez inscrito em uma célula ativa, o xApp registra uma linha por célula por indicação *somente quando decide enviar um novo Hysteresis/TTT* (fica em silêncio quando sua decisão coincide com o que já está ativo — o que é a maioria das vezes depois que a malha se estabiliza):
++
++```bash
++bash log_xapp.sh | grep "Cell NRCellDU"
++```
++
++Uma malha saudável se parece com isto — note como o `(was hysteresis=... ttt=...)` de cada nova linha corresponde ao `-> hysteresis=... ttt=...` que a linha *anterior* daquela mesma célula enviou, confirmando que o simulador de fato aplicou o valor:
++
++```text
++Cell NRCellDU_12: ho=11 pp_ratio=27.3% rlf_ratio=9.1% -> hysteresis=1.0dB ttt=0.1s (was hysteresis=1.0 ttt=0.08)
++Cell NRCellDU_12: ho=12 pp_ratio=25.0% rlf_ratio=8.3% -> hysteresis=1.0dB ttt=0.08s (was hysteresis=1.0 ttt=0.1)
++```
++
++Você pode conferir os mesmos valores diretamente na saída do próprio simulador, em `<outputDir>/bs-12.csv` (as colunas `hyst`/`ttt`) — eles devem coincidir exatamente.
++
++### 7. Encerre
++
++```bash
++dms_cli uninstall xappmro ricxapp
++```
++
++---
++
++### Solução de problemas da plataforma
++
++Se o xApp reportar que nenhum gNB está registrado e o `kubectl get pods -n ricplt` mostrar algo não saudável, tente reimplantar o Near-RT RIC:
+ 
+ ```bash
+ bash redeploy_ric.sh
++watch kubectl get pods -n ricplt   # aguarde todo pod atingir 1/1 ou 2/2
+ ```
+ 
+-Then, wait for all `ricplt` pods to be ready (with `1/1` or `2/2` on the `READY` column). You can check this with:
++**Problema conhecido — o `e2term` pode travar (crash) ao encerrar a simulação.** Quando o `nori-cmf` é finalizado, as 19 conexões SCTP com o `e2term` se fecham em rápida sucessão; isso pode disparar um crash pré-existente no próprio `e2term` do RIC (`free(): invalid pointer`), sem relação com este xApp ou com o `nori-cmf.cc`. Ocorre de forma intermitente (observado em aproximadamente 2 a cada 3 encerramentos durante o desenvolvimento), e o Kubernetes reinicia o pod automaticamente — leva cerca de 1 a 2 minutos (a readiness probe tem um atraso de inicialização) para voltar a `1/1`:
+ 
+ ```bash
+-watch kubectl get pods -n ricplt
++watch kubectl get pods -n ricplt deployment-ricplt-e2term-alpha-*
+ ```
+ 
+-After the Near-RT RIC is ready, you can start NORI. Still, sometimes the gNBs do not register. This can happen because some Near-RT RIC components are still executing starting routines. As a workaround, stop and restart NORI again until it registers.
+\ No newline at end of file
++Não inicie uma nova execução do `nori-cmf` contra ele antes de voltar a `1/1`.
++
++### Solução de problemas do xApp
++
++- **`CrashLoopBackOff` logo após a instalação**: `kubectl logs -n ricxapp <pod> --previous` quase sempre mostra o traceback Python. Se for um `ImportError`, o build da imagem provavelmente falhou no meio do caminho (verifique `docker images | grep xappmro` e rode `update_xapp.sh` novamente).
++- **Pod reinicia com código de saída 137 (`kubectl describe pod ... | grep -A3 "Last State"`)**: isso é um `SIGKILL` emitido pelo Kubernetes, quase sempre porque a liveness probe (`GET /ric/v1/health/alive`, timeout de 1 s) ficou sem resposta por tempo demais. Os caminhos de subscribe/unsubscribe/resubscribe usam um timeout por requisição e despacham o ciclo de reinscrição para uma thread de segundo plano justamente para evitar isso; se você ainda assim observar o problema, provavelmente o pod está sob pressão real de recursos (verifique `kubectl top pod -n ricxapp`, e a memória geral do nó com `free -h` — uma VM pequena construindo imagens Docker e rodando a plataforma RIC ao mesmo tempo pode ficar apertada).
++- **Às vezes os gNBs simplesmente não se registram mesmo com a plataforma parecendo saudável**: isso pode acontecer enquanto alguns componentes do Near-RT RIC ainda estão terminando suas próprias rotinas de inicialização logo após o `redeploy_ric.sh`. Pare e reinicie o `nori-cmf`, ou chame `bash resubscribe.sh` novamente assim que os nós E2 aparecerem nos logs do `kubectl logs` no `e2mgr`.
++
++## Observabilidade
++
++Se `self.save_influx = True` (padrão, ver `src/custom_xapp.py`), cada indicação é gravada no InfluxDB em duas medições:
++
++- `cell_metrics` — o dump bruto de KPM (mesmo formato do `xapp-nori`), um campo por `pmType` reportado pela célula;
++- `mro_control` — um ponto por célula por indicação com `ho_total`, `pp_total`, `rlf_total`, `pp_ratio`, `rlf_ratio`, `current_hysteresis_db`, `current_ttt_s`, `new_hysteresis_db`, `new_ttt_s` e (quando reportado) `current_cio_db` — tudo o que é necessário para plotar a malha de controle do MRO ao longo do tempo no Grafana.
+diff --git a/init/config-file.json b/init/config-file.json
+index d5c8ade..f4292f3 100644
+--- a/init/config-file.json
++++ b/init/config-file.json
+@@ -1,12 +1,12 @@
+ {
+-    "name": "xappnori",
++    "name": "xappmro",
+     "version": "1.0.0",
+     "containers": [
+         {
+-            "name": "xappnoricontainer",
++            "name": "xappmrocontainer",
+             "image": {
+                 "registry": "127.0.0.1:5001",
+-                "name": "xappnori",
++                "name": "xappmro",
+                 "tag": "1.0.0"
+             }
+         }
+@@ -15,22 +15,22 @@
+         "ports": [
+             {
+                 "name": "http",
+-                "container": "xappnoricontainer",
++                "container": "xappmrocontainer",
+                 "port": 8080,
+                 "description": "http service"
+             },
+             {
+                 "name": "rmrroute",
+-                "container": "xappnoricontainer",
++                "container": "xappmrocontainer",
+                 "port": 4561,
+                 "description": "rmr route port for bouncer xapp"
+             },
+             {
+                 "name": "rmrdata",
+-                "container": "xappnoricontainer",
++                "container": "xappmrocontainer",
+                 "port": 4560,
+-                "rxMessages": ["RIC_SUB_RESP","RIC_SUB_DEL_RESP", "RIC_INDICATION", "TS_UE_LIST"],
+-                "txMessages": ["RIC_SUB_REQ","RIC_SUB_DEL_REQ", "RIC_CONTROL_REQ", "TS_QOE_PRED_REQ"],
++                "rxMessages": ["RIC_SUB_RESP","RIC_SUB_DEL_RESP", "RIC_INDICATION"],
++                "txMessages": ["RIC_SUB_REQ","RIC_SUB_DEL_REQ", "RIC_CONTROL_REQ"],
+                 "policies": [1],
+                 "description": "rmr data port"
+             }
+diff --git a/install_influx_grafana.sh b/install_influx_grafana.sh
+old mode 100644
+new mode 100755
+diff --git a/log_xapp.sh b/log_xapp.sh
+old mode 100644
+new mode 100755
+index 61f0f77..1ab210c
+--- a/log_xapp.sh
++++ b/log_xapp.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ 
+ namespace="ricxapp"
+-xapp_name="xappnori"
++xapp_name="xappmro"
+ 
+ echo "namespace=$namespace"
+ echo "xapp_name=$xapp_name"
+diff --git a/redeploy_ric.sh b/redeploy_ric.sh
+old mode 100644
+new mode 100755
+diff --git a/resubscribe.sh b/resubscribe.sh
+old mode 100644
+new mode 100755
+index f42f4b8..0e8cbf6
+--- a/resubscribe.sh
++++ b/resubscribe.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ 
+ namespace="ricxapp"
+-xapp_name="xappnori"
++xapp_name="xappmro"
+ 
+ echo "namespace=$namespace"
+ echo "xapp_name=$xapp_name"
+diff --git a/setup.py b/setup.py
+index 1da1cd3..0396335 100644
+--- a/setup.py
++++ b/setup.py
+@@ -24,12 +24,12 @@ def read(fname):
+ 
+ 
+ setup(
+-    name='xappnori',
++    name='xappmro',
+     version='0.0.1',
+     packages=find_packages(),
+     url='https://github.com/LABORA-INF-UFG/xapp-nori/',
+     license='Apache 2.0',
+-    description="xApp for interacting with NORI",
++    description="Mobility Robustness Optimization (MRO) xApp for NORI/nori-cmf",
+     author='Daniel Campos',
+     author_email='danielcampossilva@inf.ufg.br',
+     python_requires='>=3.8',
+diff --git a/src/custom_xapp.py b/src/custom_xapp.py
+index ed1b4b0..1adadad 100644
+--- a/src/custom_xapp.py
++++ b/src/custom_xapp.py
+@@ -1,93 +1,215 @@
+-# Imports form local libraries
++# Imports das bibliotecas locais (definições ASN.1 geradas com pycrate)
+ from .asn1_defs.e2sm_kpm_rc import E2SM_KPM_RC
+ from .asn1_defs.e2ap_2_3 import E2AP_PDU_Descriptions
+ 
+-# Imports from OSC libraries
++# Imports das bibliotecas do O-RAN SC (xapp-frame Python, logger MDC)
+ from ricxappframe.xapp_frame import RMRXapp, rmr
+ from mdclogpy import Logger, Level
+ from ricxappframe import xapp_rest, xapp_subscribe
+ from ricxappframe.entities.rnib.nb_identity_pb2 import NbIdentity
+ 
+-# Imports from other libraries
+-from time import sleep
++# Imports de outras bibliotecas
+ from threading import Thread
+ import signal
+ import json
++import os
++import math
+ import requests
+-import numpy as np
+-from typing import Dict
+-from .env import MobNet, server_rl
+-import csv
+-from pathlib import Path
+-from influxdb_client import InfluxDBClient, Point, WritePrecision
++from typing import Dict, List, Optional, Tuple
+ import datetime
+-from ray import tune
+-from ray.rllib.algorithms.algorithm import Algorithm
+-from ray.rllib.env.policy_client import PolicyClient
++from influxdb_client import InfluxDBClient, Point, WritePrecision
+ 
+ 
+-class XappNori:
++# ---------------------------------------------------------------------------
++# Tabelas de decisão do MRO
++#
++# Reproduzem, valor a valor, as tabelas PingPongRatioToTtt() e
++# RlfRatioToHysteresis() do exemplo ns-3 nori-cmf.cc
++# (contrib/nori/examples/nori-cmf.cc), que por sua vez reproduzem as tabelas
++# publicadas em https://github.com/czezy/O-RAN_CMF_CM2023. Manter as duas
++# implementações idênticas bit a bit é o que faz este xApp e a emulação de MRO
++# embutida no nori-cmf.cc chegarem à mesma decisão para as mesmas razões
++# observadas, seja qual for o que de fato controla uma dada célula.
++# ---------------------------------------------------------------------------
++
++# Cada faixa da razão tem largura 1/15; a última (razão == 100%) é o degrau
++# extra inferido dos CSVs de referência (detalhes em nori-cmf.cc).
++_TTT_TABLE = [
++    0.08, 0.08, 0.08, 0.08,  # 0.00% - 26.67%
++    0.1,                     # 26.67% - 33.33%
++    0.128,                   # 33.33% - 40.00%
++    0.16,                    # 40.00% - 46.67%
++    0.256,                   # 46.67% - 53.33%
++    0.32,                    # 53.33% - 60.00%
++    0.48,                    # 60.00% - 66.67%
++    0.512,                   # 66.67% - 73.33%
++    0.64,                    # 73.33% - 80.00%
++    1.024,                   # 80.00% - 86.67%
++    1.28,                    # 86.67% - 93.33%
++    2.56,                    # 93.33% - 100.00%
++    5.12,                    # razão == 100,00%
++]
++
++
++def pingpong_ratio_to_ttt(ratio: float) -> float:
++    """Converte a razão ping-pong/handover em Time-To-Trigger (TTT) [s].
++
++    Mais ping-pong -> TTT maior: o UE precisa ver a vizinha melhor por mais
++    tempo antes de o handover disparar."""
++    idx = min(max(int(math.floor(ratio * 15.0)), 0), 15)
++    return _TTT_TABLE[idx]
++
++
++def rlf_ratio_to_hysteresis(ratio: float) -> float:
++    """Converte a razão RLF/handover em histerese [dB].
++
++    0 a 15% -> 1 dB; depois +0,5 dB a cada 5%."""
++    idx = min(max(int(math.floor(ratio * 20.0)), 0), 20)
++    return 1.0 + 0.5 * max(0, idx - 2)
++
++
++# IDs de parâmetro RAN, na convenção de RicControlCallback() em nori-cmf.cc.
++RAN_PARAM_CIO = 1  # HOMeasurementOffset, escrito pelo xApp MLB (só leitura aqui)
++RAN_PARAM_HYSTERESIS = 2  # HOHysteresis, escrito por este xApp
++RAN_PARAM_TTT = 3  # HOTimeToTrigger, escrito por este xApp
++
++# ricRequestorID das requisições de controle emitidas por este xApp. Difere dos
++# IDs de TS/QoS/RAN_SLICING (1001/1002/1003) já usados por outros caminhos de
++# controle do nori; o nori-cmf.cc não o interpreta, pois decodifica o conteúdo
++# da mensagem de controle seja qual for esse valor.
++MRO_REQUESTOR_ID = 1004
++
++# Uma decisão só é reenviada quando difere do último valor informado pela
++# célula por mais que esta tolerância, para não inundar o RMR com requisições
++# de controle inócuas a cada período de relatório.
++DECISION_EPSILON = 1e-6
++
++# Componente CM da Near-RT RIC (ric-plt-conflictmgr, o Conflict Mitigation
++# Framework de Adamczyk & Kliks): toda decisão abaixo é submetida a ele *antes*
++# de ir para a RAN e só segue se for permitida. Um timeout curto com
++# comportamento fail-open impede que um CMF ausente ou caído bloqueie em
++# silêncio todas as decisões de controle para sempre: o sistema apenas degrada
++# para "sem mitigação de conflitos".
++#
++# O corpo da requisição é a mensagem de controle RAN do Conflict Mitigation
++# Framework (Adamczyk & Kliks, IEEE ComMag 2023, template "DCD 1 E2 control
++# message.json": source, command, targetParameter, targetValue, targetCell,
++# timestamp, controlTimespan), mais os campos legados cellId/parameterId/value
++# entendidos pelo Conflict Manager (ric-plt-conflictmgr, /ric/v1/cmf/evaluate
++# ou /ric/v1/cmf/control), componente de plataforma da Near-RT RIC no namespace
++# ricplt (ric-plt-conflictmgr/deploy/deploy.sh).
++CMF_EVALUATE_URL = os.environ.get(
++    "CMF_EVALUATE_URL", "http://service-ricplt-conflictmgr-http.ricplt:8080/ric/v1/cmf/evaluate"
++)
++CMF_TIMEOUT_S = 2
++# Duração do controle esperada por este xApp para cada decisão
++# ("controlTimespan", em ms; 500 ms como nos templates de referência).
++CMF_CONTROL_TIMESPAN_MS = int(os.environ.get("CMF_CONTROL_TIMESPAN_MS", "500"))
++# Nomes de parâmetro do CMF para os IDs de parâmetro RAN acima.
++CMF_PARAMETER_NAMES = {
++    RAN_PARAM_CIO: "HOMeasurementOffset",
++    RAN_PARAM_HYSTERESIS: "HOHysteresis",
++    RAN_PARAM_TTT: "HOTimeToTrigger",
++}
++_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
++_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
++
++
++def cmf_timestamp(now: Optional[datetime.datetime] = None) -> str:
++    """Carimbo de data/hora UTC no formato dos templates do CMF, p.ex.
++    'Wed Jan 01 00:00:00.000 2020' (independente do locale do sistema)."""
++    now = now or datetime.datetime.now(datetime.timezone.utc)
++    return (
++        f"{_WEEKDAYS[now.weekday()]} {_MONTHS[now.month - 1]} {now.day:02d} "
++        f"{now.hour:02d}:{now.minute:02d}:{now.second:02d}.{now.microsecond // 1000:03d} {now.year}"
++    )
++
++
++def cmf_control_message(
++    source: str, cell_id: int, parameter_id: int, value: float,
++    now: Optional[datetime.datetime] = None,
++) -> dict:
++    """Monta a mensagem de controle RAN do CMF (passo DCD1/ICD1) para uma
++    decisão, incluindo os campos legados."""
++    return {
++        "source": source,
++        "command": "Modify",
++        "targetParameter": CMF_PARAMETER_NAMES.get(parameter_id, f"RANParameter-{parameter_id}"),
++        "targetValue": str(value),
++        "targetCell": str(cell_id),
++        "timestamp": cmf_timestamp(now),
++        "controlTimespan": str(CMF_CONTROL_TIMESPAN_MS),
++        # requisição legada {source, cellId, parameterId, value}
++        "cellId": cell_id,
++        "parameterId": parameter_id,
++        "value": value,
++    }
++
++
++class XappMro:
+     """
+-    Custom xApp class.
++    xApp de MRO (Mobility Robustness Optimization) para o módulo ns-3 NORI.
++
++    Assina a função RAN KPM (200) de todo nó E2 registrado. A cada RIC
++    Indication, lê os contadores de handover/ping-pong/RLF da célula expostos
++    pelo cenário nori-cmf.cc, calcula as mesmas decisões de histerese e
++    Time-To-Trigger que a emulação de MRO embutida no cenário calcularia e,
++    quando diferem dos valores atuais da célula, envia-as de volta como RIC
++    Control Request na função RAN Control (300).
++
++    Este xApp só mexe em HOHysteresis e HOTimeToTrigger. Nunca escreve o Cell
++    Individual Offset (HOMeasurementOffset): esse parâmetro é responsabilidade
++    do xApp MLB. Como todos pertencem ao mesmo grupo
++    "CellAffectHandoverBoundary", rodar este xApp junto com um xApp MLB contra o
++    nori-cmf.cc exercita o Conflict Mitigation Framework (CMF) exatamente como
++    descrito em https://github.com/czezy/O-RAN_CMF_CM2023 e em
++    contrib/nori/docs/nori-cmf.md.
+     """
+ 
+     def __init__(self):
+         """
+-        Initializes the custom xApp instance and instatiates the xApp framework object.
++        Inicializa a instância do xApp e cria o objeto do xapp-frame (RMRXapp).
+         """
+ 
+-        self.enable_ran_slicing = True # If false it only executes KPM without RC
+-        self.save_influx = True # If true it saves the data in InfluxDB
++        self.save_influx = True  # Se True, grava os dados no InfluxDB
+ 
+-        # Initializing a logger for the custom xApp instance in Debug level (logs everything)
++        # Logger do xApp em nível DEBUG (registra tudo)
+         self.logger = Logger(
+-            name="XappNori", level=Level.DEBUG
+-        )  # The name is included in each log entry, Levels: DEBUG < INFO < WARNING < ERROR
+-        # self.logger.get_env_params_values() # Getting the MDC key-value pairs from the environment
+-        self.logger.info("Initializing the xApp.")
+-
+-        # Initializing custom control variables
+-        self._shutdown = False  # Stops the xApp loop if True
+-        self._ready = False  # True when the xApp is ready to start
++            name="XappMro", level=Level.DEBUG
++        )  # O nome aparece em cada entrada; níveis: DEBUG < INFO < WARNING < ERROR
++        self.logger.info("Initializing the MRO xApp.")
++
++        # Variáveis de controle do xApp
++        self._shutdown = False  # Interrompe o laço do xApp se True
++        self._ready = False  # True quando o xApp está pronto para iniciar
+         self.subscription_responses: Dict[int, Dict] = (
+             {}
+-        )  # Stores the subscription responses for each E2 node inventory name
++        )  # Respostas de assinatura por inventory name do nó E2
+         self.sub_id_to_node: Dict[str, str] = (
+             {}
+-        )  # Maps subscription IDs to E2 node inventory names
++        )  # Mapeia IDs de assinatura para inventory names dos nós E2
+ 
+-        # Instatiating the xApp framework object
++        # Cria o objeto do xapp-frame
+         self._rmrxapp = RMRXapp(
+-            default_handler=self.default_rmr_handler,  # Called when no specific handler is found for an RMR message
+-            config_handler=self.config_change_handler,  # Called when a config change event is detected by inotify
+-            post_init=self.post_init,  # Called during the RMRXapp initialization, right after _BaseXapp is initialized
+-            rmr_port=4560,  # Port for RMR data
+-            rmr_wait_for_ready=True,  # Block xApp initiation until RMR is ready
+-            use_fake_sdl=False,  # Use a fake in-memory SDL
++            default_handler=self.default_rmr_handler,  # Chamado quando não há handler específico para a mensagem RMR
++            config_handler=self.config_change_handler,  # Chamado quando o inotify detecta mudança na configuração
++            post_init=self.post_init,  # Chamado na inicialização do RMRXapp, logo após a do _BaseXapp
++            rmr_port=4560,  # Porta de dados do RMR
++            rmr_wait_for_ready=True,  # Bloqueia a inicialização até o RMR estar pronto
++            use_fake_sdl=False,  # Usar um SDL falso, em memória
+         )
+ 
+-        # RL Server
+-        if self.enable_ran_slicing:
+-            self.slice_ues = {
+-                1 : ["00001", "00002",],
+-                2 : ["00003", "00004",],
+-            }
+-            self.env = MobNet(debug=True)
+-            self.env_thread = Thread(target=server_rl, daemon=True)
+-            self.env_thread.start()
+-
+-
+-        # Registering RMR message handlers
++        # Registra os handlers de mensagens RMR (12050 = RIC_INDICATION)
+         self._rmrxapp.register_callback(
+             handler=self.ric_indication_handler, message_type=12050
+         )
+ 
+-        # Registering a handler for terminating the xApp after TERMINATE, QUIT, or INTERRUPT signals
++        # Encerra o xApp ao receber SIGTERM, SIGQUIT ou SIGINT
+         signal.signal(signal.SIGTERM, self._handle_signal)
+         signal.signal(signal.SIGQUIT, self._handle_signal)
+         signal.signal(signal.SIGINT, self._handle_signal)
+ 
+-        # Starting a threaded HTTP server listening to any host at port 8080
++        # Servidor HTTP em thread própria, escutando em todas as interfaces na porta 8080
+         self.http_server = xapp_rest.ThreadedHTTPServer("0.0.0.0", 8080)
+         self.http_server.handler.add_handler(
+             self.http_server.handler,
+@@ -127,47 +249,25 @@ class XappNori:
+         self.logger.info("Starting HTTP server.")
+         self.http_server.start()
+ 
+-        # xApp is ready to start
++        # xApp pronto para iniciar
+         self._ready = True
+         self.logger.info("xApp is ready.")
+ 
+-        # InfluxDB client
++        # Cliente do InfluxDB
+         if self.save_influx:
+-            url = "http://influxdb-influxdb2.influxdb.svc.cluster.local:8086"  # URL of your InfluxDB instance
+-            token = "admin"  # your InfluxDB token
+-            org = "openranbr"  # your InfluxDB organization name
+-            self.bucket = "openranbr"  # your InfluxDB bucket name
++            url = "http://influxdb-influxdb2.influxdb.svc.cluster.local:8086"  # URL da instância do InfluxDB
++            token = "admin"  # token do InfluxDB
++            org = "openranbr"  # organização no InfluxDB
++            self.bucket = "openranbr"  # bucket no InfluxDB
+             self.client = InfluxDBClient(url=url, token=token, org=org)
+             self.write_api = self.client.write_api()
+-        
+-        if self.enable_ran_slicing:
+-            # RL Client
+-            sleep(10)
+-            SERVER_ADDRESS = "localhost"
+-            RAY_STORAGE = "./ray_results/"
+-            AGENT_NAME = "ppo"
+-            SERVER_BASE_PORT = 9900
+-            self.test_mode = False
+-            self.env.reset()
+-            if self.test_mode:  # Testing
+-                ray_storage = str(Path(RAY_STORAGE).resolve())
+-                analysis = tune.ExperimentAnalysis(f"{ray_storage}/{AGENT_NAME}/")
+-                assert analysis.trials is not None, "Analysis trial is None"
+-                last_checkpoint = analysis.get_last_checkpoint(analysis.trials[0])
+-                assert last_checkpoint is not None, "Last checkpoint is None"
+-                self.algo = Algorithm.from_checkpoint(last_checkpoint)
+-            else:  # Training
+-                self.client = PolicyClient(
+-                    f"http://{SERVER_ADDRESS}:{SERVER_BASE_PORT}",
+-                    inference_mode="local",
+-                )
+-                self.eid = self.client.start_episode(training_enabled=True)
+ 
+-    # ------------------ START AND STOP
++    # ------------------ INÍCIO E PARADA
+ 
+     def start(self):
+         """
+-        Starts the xApp loop.
++        Inicia o laço do xApp: registra os gNBs, assina os nós E2 em segundo
++        plano e entrega o controle ao laço RMR do xapp-frame.
+         """
+ 
+         self.log_gnbs()
+@@ -176,7 +276,7 @@ class XappNori:
+ 
+     def stop(self):
+         """
+-        Terminates the xApp. Can only be called if the xApp is running in threaded mode.
++        Encerra o xApp. Só pode ser chamado com o xApp rodando em modo threaded.
+         """
+         self._shutdown = True
+         self.unsubscribe_from_e2_nodes()
+@@ -186,11 +286,11 @@ class XappNori:
+         self._rmrxapp.stop()
+         self.http_server.stop()
+ 
+-    # ------------------ RMRXAPP INTERNAL FUNCTIONS
++    # ------------------ FUNÇÕES INTERNAS DO RMRXAPP
+ 
+     def config_change_handler(self, rmrxapp: RMRXapp, json: dict):
+         """
+-        Handler for the config change event.
++        Handler do evento de mudança de configuração.
+         """
+         self.logger.info("Detected a config change event.")
+ 
+@@ -199,132 +299,64 @@ class XappNori:
+ 
+     def post_init(self, rmrxapp: RMRXapp):
+         """
+-        Post initialization function.
++        Função de pós-inicialização.
+         """
+         self.logger.info("Post initialization called.")
+ 
+-    # ------------------ E2 NODES
++    # ------------------ NÓS E2
+ 
+     def log_gnbs(self):
+         """
+-        Logs RAN information for each registered gNB.
++        Registra no log os gNBs atualmente cadastrados na Near-RT RIC.
+         """
+ 
+         nbid_list = self._rmrxapp.GetListNodebIds()
+         if len(nbid_list) == 0:
+             self.logger.info("No gNBs registered.")
+             return
+-        self.logger.info("Logging gNBs.")
+         for nbid in nbid_list:
+-            self.logger.info(f"Logging NodeB info for gNB: {nbid.inventory_name}")
+-            global_nb_id = nbid.global_nb_id
+-            self.logger.info(f"PLMN ID: {global_nb_id.plmn_id}")
+-            self.logger.info(f"NNBID: {global_nb_id.nb_id}")
+-            self.logger.info(f"Connection status: {nbid.connection_status}")  # 1 ????
+-            self.logger.info(
+-                f"Health Check Timestamp Received: {nbid.health_check_timestamp_received}"
+-            )  # 0 ???
+-            self.logger.info(
+-                f"Health Check Timestamp Sent: {nbid.health_check_timestamp_sent}"
+-            )  # 0 ???
+-
+-            nbinfo = self._rmrxapp.GetNodeb(nbid.inventory_name)
+-            self.logger.info(
+-                f"Associated E2T Instance Address: {nbinfo.associated_e2t_instance_address}"
+-            )  # E2Term IP:PORT
+-            self.logger.info(
+-                f"E2 Application Protocol: {nbinfo.e2_application_protocol}"
+-            )  # 0 ???
+-            self.logger.info(f"Failure Type: {nbinfo.failure_type}")  # 0 ???
+-            self.logger.info(f"Node Type: {nbinfo.node_type}")  # 2 ????
+-            self.logger.info(
+-                f"RAN Name: {nbinfo.ran_name}"
+-            )  # Same as the inventory name
+-            self.logger.info(
+-                f"Setup From Network: {nbinfo.setup_from_network}"
+-            )  # True ??
+-
+-            gnb = nbinfo.gnb
+-            self.logger.info(f"GNB Type: {gnb.gnb_type}")  # 1 ????
+             self.logger.info(
+-                f"Served NR Cells: {gnb.served_nr_cells}"
+-            )  # No cells informed
+-
+-            self.logger.info("NodeB Configurations:")
+-            i = 1
+-            for config in gnb.node_configs:
+-                self.logger.info(f"Configuration {i}")
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceType: {config.e2nodeComponentInterfaceType}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeE1: {config.e2nodeComponentInterfaceTypeE1}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeF1: {config.e2nodeComponentInterfaceTypeF1}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeNG: {config.e2nodeComponentInterfaceTypeNG}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeS1: {config.e2nodeComponentInterfaceTypeS1}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeW1: {config.e2nodeComponentInterfaceTypeW1}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeX2: {config.e2nodeComponentInterfaceTypeX2}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentInterfaceTypeXn: {config.e2nodeComponentInterfaceTypeXn}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentRequestPart: {config.e2nodeComponentRequestPart}"
+-                )
+-                self.logger.info(
+-                    f"e2nodeComponentResponsePart: {config.e2nodeComponentResponsePart}"
+-                )
+-                i += 1
+-
+-            self.logger.info("RAN Functions:")
+-            for ran_func in gnb.ran_functions:
+-                self.logger.info(f"RAN Function ID: {ran_func.ran_function_id}")
+-                self.logger.info(
+-                    f"RAN Function Revision: {ran_func.ran_function_revision}"
+-                )
+-                self.logger.info(f"RAN Function OID: {ran_func.ran_function_oid}")
+-                self.logger.info(
+-                    f"RAN Function Definition: {ran_func.ran_function_definition}"
+-                )
++                f"Registered gNB: {nbid.inventory_name}, connection status: {nbid.connection_status}"
++            )
+ 
+     def subscribe_to_e2_nodes(self):
+         """
+-        Subscribes to all available E2 nodes.
++        Assina todos os nós E2 disponíveis via Subscription Manager (submgr).
+         """
+         e2_nodes = self._rmrxapp.GetListNodebIds()
+         sub_trs_id = self._rmrxapp.sdl_get(
+-            namespace="xappnori", key="subscription_transaction_id"
++            namespace="xappmro", key="subscription_transaction_id"
+         )
+         if sub_trs_id is None:
+             sub_trs_id = 54321
+         for node in e2_nodes:
+             self.logger.info(
+                 f"Subscribing to node {node.inventory_name}"
+-            )  # We use the inventory name as the node ID
++            )  # O inventory name é usado como ID do nó
+ 
+-            # Sending the subscription request
++            # Envia a requisição de assinatura
+             subscription_req = self.generate_subscription_request(
+                 node.inventory_name, sub_trs_id
+             )
+             self.logger.debug(f"Subscription request: {subscription_req}")
+-            resp = requests.post(
+-                "http://service-ricplt-submgr-http.ricplt.svc.cluster.local:8088/ric/v1/subscriptions",
+-                json=subscription_req,
+-            )
++            # Um timeout limitado impede que um nó E2 lento ou inalcançável
++            # trave este laço inteiro (e, com ele, a thread HTTP que atende a
++            # liveness probe) por tempo indeterminado.
++            try:
++                resp = requests.post(
++                    "http://service-ricplt-submgr-http.ricplt.svc.cluster.local:8088/ric/v1/subscriptions",
++                    json=subscription_req,
++                    timeout=10,
++                )
++            except requests.exceptions.RequestException as exc:
++                self.logger.warning(
++                    f"Subscribe request to node {node.inventory_name} failed: {exc}"
++                )
++                continue
+             status = resp.status_code
+             reason = resp.reason
+ 
+-            # Handling the subscription response
++            # Trata a resposta da assinatura
+             if int(resp.status_code / 100) != 2:
+                 self.logger.error(
+                     f"Failed to subscribe to node {node.inventory_name}. Status code: {resp.status_code}, reason: {resp.reason}"
+@@ -339,63 +371,74 @@ class XappNori:
+                 f"Subscription response from {node.inventory_name}: status = {status}, reason = {reason}, data = {data}"
+             )
+             self._rmrxapp.sdl_set(
+-                namespace="xappnori",
++                namespace="xappmro",
+                 key="subscription_transaction_id",
+                 value=sub_trs_id + 1,
+-            )  # Update sub_trs_id on SDL
++            )  # Atualiza sub_trs_id no SDL
+ 
+     def unsubscribe_from_e2_nodes(self):
+         """
+-        Unsubscribes from all subscribed E2 nodes (stored in the self.subscription_responses dict).
++        Cancela as assinaturas de todos os nós E2 assinados (guardados em
++        self.subscription_responses).
+         """
+ 
+-        for sub_id in self.sub_id_to_node.keys():
+-            resp = requests.delete(
+-                f"http://service-ricplt-submgr-http.ricplt.svc.cluster.local:8088/ric/v1/subscriptions/{sub_id}"
+-            )
+-            status = resp.status_code
+-            reason = resp.reason
+-            self.logger.info(
+-                f"Unsubscribe from sub id {sub_id}: status = {status}, reason = {reason}"
+-            )
++        for sub_id in list(self.sub_id_to_node.keys()):
++            try:
++                resp = requests.delete(
++                    f"http://service-ricplt-submgr-http.ricplt.svc.cluster.local:8088/ric/v1/subscriptions/{sub_id}",
++                    timeout=10,
++                )
++                self.logger.info(
++                    f"Unsubscribe from sub id {sub_id}: status = {resp.status_code}, reason = {resp.reason}"
++                )
++            except requests.exceptions.RequestException as exc:
++                self.logger.warning(f"Unsubscribe from sub id {sub_id} failed: {exc}")
++
++        # Descarta o registro de todas as assinaturas recém-canceladas; caso
++        # contrário ele cresce sem limite a cada resubscribe_to_e2_nodes() e uma
++        # resposta assíncrona atrasada de um id já esquecido ainda poderia ser
++        # casada com uma entrada obsoleta.
++        self.sub_id_to_node.clear()
++        self.subscription_responses.clear()
+ 
+     def resubscribe_to_e2_nodes(self):
+         """
+-        Resubscribes to all E2 nodes.
++        Refaz as assinaturas de todos os nós E2.
+         """
+         self.unsubscribe_from_e2_nodes()
+         self.subscribe_to_e2_nodes()
+ 
+-    # ------------------ SIGNAL HANDLERS
++    # ------------------ HANDLERS DE SINAIS
+ 
+     def _handle_signal(self, signum: int, frame):
+         """
+-        Function called when a Kubernetes signal is received to stop the xApp execution.
++        Chamada quando o Kubernetes envia um sinal para encerrar o xApp.
+         """
+         self.logger.info(
+             "Received signal {} to stop the xApp.".format(signal.Signals(signum).name)
+         )
+-        self.stop()  # Custom xApp termination routine
++        self.stop()  # Rotina de encerramento do xApp
+ 
+-    # ------------------ RMR MESSAGE HANDLERS
++    # ------------------ HANDLERS DE MENSAGENS RMR
+ 
+     def default_rmr_handler(self, rmrxapp: RMRXapp, summary: dict, sbuf):
+         """
+-        Default RMR message handler.
++        Handler padrão de mensagens RMR.
+         """
+         self.logger.info("Received RMR message with summary: {}.".format(summary))
+-        rmrxapp.rmr_free(sbuf)  # Freeing the RMR message buffer
++        rmrxapp.rmr_free(sbuf)  # Libera o buffer da mensagem RMR
+ 
+     def ric_indication_handler(self, rmrxapp: RMRXapp, summary: dict, sbuf):
+         """
+-        Handler for RIC indication messages.
++        Handler das mensagens RIC Indication. Executa o laço de decisão do MRO
++        para a célula que enviou a indicação e, se o resultado diferir dos
++        parâmetros atuais da célula, responde com um RIC Control Request pela
++        mesma rota (rmr_rts), para essa mesma célula.
+         """
+-        # self.logger.info(f"Received RIC indication message with summary: {summary}.")
+ 
+         msg = summary["payload"]
+-        # self.logger.debug(f"Received payload from RIC indication message: {msg}")
+ 
+-        # Decoding the E2AP PDU data
++        # Decodifica a PDU E2AP (APER)
+         pdu = E2AP_PDU_Descriptions.E2AP_PDU
+         pdu.from_aper(msg)
+         decoded_pdu = pdu.get_val()
+@@ -417,7 +460,7 @@ class XappNori:
+             ],
+         }
+ 
+-        # Decoding the E2SM RIC Indication data
++        # Decodifica cabeçalho e mensagem E2SM-KPM da RIC Indication
+         ric_indication_header_msg = decoded_pdu[1]["value"][1]["protocolIEs"][5][
+             "value"
+         ][1]
+@@ -435,179 +478,179 @@ class XappNori:
+             "indicationMessage": decoded_ric_indication_message,
+         }
+ 
+-        # self.logger.info(f"\n\n\n\nDecoded RIC indication data: {ric_indication_data}\n#################\n\n\n\n")
+-
+-        # Send information to InfluxDB
++        # Envia os dados ao InfluxDB (melhor esforço: não afeta o laço de controle)
+         if self.save_influx:
+-            self.send_influxdb_data(ric_indication_data)
+-
+-        if self.enable_ran_slicing:
+-            ########### Interaction with RL Environment
+-            # Observation
+-            ues_thr = self.get_thr_data(ric_indication_data)
+-            slice1_ues_thr = []
+-            slice2_ues_thr = []
+-            for ue_id, ue_thr in ues_thr:
+-                if ue_id in self.slice_ues[1]:
+-                    slice1_ues_thr.append(ue_thr)
+-                elif ue_id in self.slice_ues[2]:
+-                    slice2_ues_thr.append(ue_thr)
+-            if (len(slice1_ues_thr) + len(slice2_ues_thr)) == 0:
+-                # self.logger.warning("No UEs in the slices.")
+-                # print(f"\n\n\n\n\n#########################\n{ric_indication_data}\n#########################\n\n\n\n\n")
+-                return
+-            slice_1_avg_thr = float(np.mean(slice1_ues_thr))
+-            slice_2_avg_thr = float(np.mean(slice2_ues_thr))
+-            obs = np.array([slice_1_avg_thr, slice_2_avg_thr])
+-
+-            if self.test_mode:  # Testing
+-                action = self.algo.compute_single_action(obs, explore=False)
+-            else:  # Training
+-                action = self.client.get_action(self.eid, obs)
+-            assert isinstance(action, np.ndarray), "Action must be a numpy array."
+-            perc_action = np.floor((action / np.sum(action)) * 100)
+-            self.env.set_obs(obs)
+-            self.obs, reward, terminated, truncated, info = self.env.step(action)
+-            if not self.test_mode:  # Training
+-                self.client.log_returns(self.eid, reward, info=info)
+-            if terminated or truncated:
+-                obs, info = self.env.reset()
+-                if not self.test_mode:  # Training
+-                    self.client.end_episode(self.eid, obs)
+-                    self.eid = self.client.start_episode(training_enabled=True)
+-            ###################################
+-
+-            # Sending the RAN slicing control message to the RIC
+-            for slice_id in range(2):
+-                sst = b"\x01" if slice_id == 1 else b"\x00"
+-                sd = b"\x00\x00\x00"
+-            slices_id = [
+-                {"sST": b"\x00", "sD": b"\x00\x00\x00"},
+-                {"sST": b"\x01", "sD": b"\x00\x00\x00"},]
+-            
+-            self.send_ran_slicing_control(
+-                slices_id, perc_action, rmrxapp, summary, sbuf
+-            )
++            try:
++                self.send_influxdb_data(ric_indication_data)
++            except Exception as exc:  # noqa: BLE001 - telemetria nunca deve quebrar o controle
++                self.logger.warning(f"Failed to write to InfluxDB: {exc}")
++
++        # ---------------- laço de decisão do MRO ----------------
++        self.run_mro_step(ric_indication_data, rmrxapp, sbuf)
+ 
+         rmrxapp.rmr_free(sbuf)
+ 
+-    # ------------------ HTTP HANDLERS
++    # ------------------ LAÇO DE DECISÃO DO MRO
+ 
+-    def send_influxdb_data(self, data:dict):
+-        points = []
++    def _extract_cell_pm(self, ric_indication_data: dict) -> Tuple[str, Dict[str, object]]:
++        """
++        Devolve (cellObjectID, {pmType: pmVal}) a partir de uma indicação KPM
++        já decodificada.
++        """
++        msg = ric_indication_data["indicationMessage"][1]
++        cell_object_id = msg.get("cellObjectID", "")
++        pm: Dict[str, object] = {}
++        for pm_info in msg.get("list-of-PM-Information", []):
++            pm_type = pm_info["pmType"][1]
++            _, pm_val = pm_info["pmVal"]
++            pm[pm_type] = pm_val
++        return cell_object_id, pm
+ 
+-        # Common tags
+-        collection_start_time = datetime.datetime.now(datetime.timezone.utc) 
++    def run_mro_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf):
++        """
++        Lê os contadores de handover/ping-pong/RLF e a histerese/TTT ativos
++        informados pela célula, calcula a decisão do MRO para este período de
++        controle e envia um RIC Control Request de volta à mesma célula só
++        quando a decisão difere do que já está ativo (e o CMF a permite).
++        """
++        cell_object_id, pm = self._extract_cell_pm(ric_indication_data)
++        if not pm:
++            return  # Não é indicação KPM de célula (p.ex. relatório de CU-UP/CU-CP)
+ 
+-        # Extract cellObjectID
+-        cell_object_id = data['indicationMessage'][1]['cellObjectID']
++        ho_total = int(pm.get("HO.TotNbrOut", 0) or 0)
++        pp_total = int(pm.get("HO.PingPongNbrOut", 0) or 0)
++        rlf_total = int(pm.get("RRC.ReEstabAtt.RLF", 0) or 0)
+ 
+-        # Cell-level PM info
+-        if 'list-of-PM-Information' in data['indicationMessage'][1]:
+-            for pm_info in data['indicationMessage'][1]['list-of-PM-Information']:
+-                pm_type = pm_info['pmType'][1]
+-                pm_val_type, pm_val = pm_info['pmVal']
++        hyst_milli = pm.get("MRO.HysteresisMilliDb")
++        ttt_ms = pm.get("MRO.TimeToTriggerMs")
++        current_hyst = hyst_milli / 1000.0 if hyst_milli is not None else None
++        current_ttt = ttt_ms / 1000.0 if ttt_ms is not None else None
+ 
+-                # Create a Point
+-                p = Point("cell_metrics") \
+-                    .tag("cellObjectID", cell_object_id) \
+-                    .field(pm_type, pm_val) \
+-                    .time(collection_start_time, WritePrecision.NS)
++        pp_ratio = min(1.0, pp_total / ho_total) if ho_total > 0 else 0.0
++        rlf_ratio = min(1.0, rlf_total / ho_total) if ho_total > 0 else 0.0
+ 
+-                points.append(p)
++        new_hyst = rlf_ratio_to_hysteresis(rlf_ratio)
++        new_ttt = pingpong_ratio_to_ttt(pp_ratio)
+ 
+-        # UE-level PM info
+-        if 'list-of-matched-UEs' in data['indicationMessage'][1]:
+-            for ue in data['indicationMessage'][1]['list-of-matched-UEs']:
+-                ue_id = ue['ueId'].decode()  # ueId is a byte string
+-
+-                for pm_info in ue['list-of-PM-Information']:
+-                    pm_type = pm_info['pmType'][1]
+-                    pm_val_type, pm_val = pm_info['pmVal']
+-
+-                    # Handle valueReal tuple if needed
+-                    if pm_val_type == 'valueReal':
+-                        # pm_val[0] is matissa, pm_val[1] is base, pm_val[2] is exponent
+-                        real_value = float(pm_val[0]) * float(pm_val[1]**(-pm_val[2]))
+-                    elif isinstance(pm_val,dict) and 'servingCellMeasurements' in pm_val:
+-                        # Extract the SINR value from the nested structure
+-                        sinr_value = pm_val['servingCellMeasurements'][1][0]['measResultServingCell']['measResult']['cellResults']['resultsSSB-Cell']['sinr']
+-                        real_value = sinr_value
+-                    elif isinstance(pm_val, dict):
+-                        real_value = None
+-                    else:
+-                        real_value = pm_val
+-
+-                    if real_value is not None:
+-                        # Create a Point
+-                        p = Point("ue_metrics") \
+-                            .tag("cellObjectID", cell_object_id) \
+-                            .tag("ueId", ue_id) \
+-                            .field(pm_type, real_value) \
+-                            .time(collection_start_time, WritePrecision.NS)
+-
+-                        points.append(p)
+-        self.write_api.write(bucket=self.bucket, record=points)
+-        # self.logger.info(f"Data sent to InfluxDB: {len(points)} points")
+-
+-    def get_thr_data(self, data:dict)->list:
+-        # Extract cellObjectID
+-        cell_object_id = data['indicationMessage'][1]['cellObjectID']
+-        thr_ues = []
+-        # UE-level PM info
+-        if 'list-of-matched-UEs' in data['indicationMessage'][1]:
+-            for ue in data['indicationMessage'][1]['list-of-matched-UEs']:
+-                ue_id = ue['ueId'].decode()  # ueId is a byte string
+-                for pm_info in ue['list-of-PM-Information']:
+-                    pm_type = pm_info['pmType'][1]
+-                    pm_val_type, pm_val = pm_info['pmVal']
+-                    if pm_type == "QosFlow.PdcpPduVolumeDL_Filter.UEID":
+-                        ue_thr = (50*float(pm_val))/1000 # Mbps
+-                        thr_ues.append((ue_id, ue_thr))
+-
+-        return thr_ues
+-
+-    def send_ran_slicing_control(
+-        self, slices_id: dict, action: np.ndarray, rmrxapp: RMRXapp, summary: dict, sbuf
+-    ):
+-        """
+-        Sends a RAN slicing control message to the RIC.
+-        """
++        decisions: List[Tuple[int, float]] = []
++        if current_hyst is None or abs(new_hyst - current_hyst) > DECISION_EPSILON:
++            decisions.append((RAN_PARAM_HYSTERESIS, new_hyst))
++        if current_ttt is None or abs(new_ttt - current_ttt) > DECISION_EPSILON:
++            decisions.append((RAN_PARAM_TTT, new_ttt))
+ 
+-        ####### Creating RIC Control Request to control PRB slice quota
+-        # Encoding RIC Control Header
+-        asn1_control_header = E2SM_KPM_RC.E2SM_RC_ControlHeader
+-        rrm_policy_list = []
+-        for slice_id, rb_alloc in zip(slices_id, action):
+-            rrm_policy = {
+-                "rrmPolicy": {
+-                    "rrmPolicyMemberList": [
+-                        {
+-                            "plmnIdentity": b"\x00\x01\x02",
+-                            "sNSSAI": {
+-                                "sST": slice_id["sST"],
+-                                "sD": slice_id["sD"],
+-                            },
+-                        }
+-                    ]
+-                },
+-                "dedicatedPRBPolicyRatio": int(rb_alloc),
+-                "minPRBPolicyRatio": int(rb_alloc),
+-                "maxPRBPolicyRatio": 100,
+-            }
+-            rrm_policy_list.append(rrm_policy)
+-        ric_control_header = ('controlHeader-Format1', {
+-            "ueId":b'\x00\x01', 
+-            "ric-ControlStyle-Type": 1, 
+-            "ric-ControlAction-ID": 1, 
+-            "rrmPolicyList": rrm_policy_list,
+-        }
++        if self.save_influx:
++            try:
++                self.send_mro_influxdb_point(
++                    cell_object_id,
++                    ho_total,
++                    pp_total,
++                    rlf_total,
++                    pp_ratio,
++                    rlf_ratio,
++                    current_hyst,
++                    current_ttt,
++                    new_hyst,
++                    new_ttt,
++                    pm.get("MLB.CioMilliDb"),
++                )
++            except Exception as exc:  # noqa: BLE001
++                self.logger.warning(f"Failed to write MRO point to InfluxDB: {exc}")
++
++        if not decisions:
++            return
++
++        cell_id = _parse_cell_id(cell_object_id)
++        approved = self._filter_through_cmf(cell_id, decisions)
++        if not approved:
++            return
++
++        self.logger.info(
++            f"Cell {cell_object_id}: ho={ho_total} pp_ratio={pp_ratio:.1%} "
++            f"rlf_ratio={rlf_ratio:.1%} -> hysteresis={new_hyst}dB ttt={new_ttt}s "
++            f"(was hysteresis={current_hyst} ttt={current_ttt})"
+         )
+ 
+-        asn1_control_header.set_val(ric_control_header)
++        coded_pdu = self.build_ric_control_pdu(approved)
++        rmrxapp.rmr_rts(sbuf, new_payload=coded_pdu, new_mtype=12040)  # RIC Control Request (12040)
++
++    def _filter_through_cmf(
++        self, cell_id: Optional[int], decisions: List[Tuple[int, float]]
++    ) -> List[Tuple[int, float]]:
++        """
++        Submete cada decisão (parameter_id, value) ao componente CM
++        (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as
++        permitidas. Se cell_id não pôde ser extraído, as decisões passam sem
++        filtro (não há chave para o banco do CMF). Se o CMF estiver
++        inalcançável, a decisão é permitida (fail-open).
++        """
++        if cell_id is None:
++            return decisions
++
++        approved: List[Tuple[int, float]] = []
++        for parameter_id, value in decisions:
++            try:
++                resp = requests.post(
++                    CMF_EVALUATE_URL,
++                    json=cmf_control_message("MRO", cell_id, parameter_id, value),
++                    timeout=CMF_TIMEOUT_S,
++                )
++                allowed = resp.status_code == 200 and bool(resp.json().get("allowed", True))
++                if resp.status_code == 200 and not allowed:
++                    self.logger.info(
++                        f"Cell {cell_id}: CMF rejected parameter {parameter_id}={value} "
++                        f"({resp.json().get('reason', 'no reason given')})"
++                    )
++            except requests.exceptions.RequestException as exc:
++                self.logger.warning(f"CMF unreachable ({exc}), allowing by default")
++                allowed = True
++            if allowed:
++                approved.append((parameter_id, value))
++        return approved
++
++    def build_ric_control_pdu(self, decisions: List[Tuple[int, float]]) -> bytes:
++        """
++        Codifica uma PDU E2AP RIC Control Request com uma
++        E2SM-RC-ControlMessage-Format1 cuja ranParameters-List traz um
++        RANParameter-Item por decisão (parameter_id, value). Os valores vão
++        em mili-unidades (mili-dB para a histerese, milissegundos para o TTT),
++        na convenção decodificada por RicControlCallback() em nori-cmf.cc.
++        """
++        # RIC Control Header: obrigatório, mas o nori-cmf.cc não o usa neste
++        # caminho de parâmetros, então ueId/style/action são só marcadores
++        # inócuos. rrmPolicyList é omitido de propósito (é OPTIONAL e só usado
++        # pelo caminho de controle de RAN slicing).
++        asn1_control_header = E2SM_KPM_RC.E2SM_RC_ControlHeader
++        control_header = (
++            "controlHeader-Format1",
++            {
++                "ueId": b"\x00\x00",
++                "ric-ControlStyle-Type": 1,
++                "ric-ControlAction-ID": 1,
++            },
++        )
++        asn1_control_header.set_val(control_header)
+         coded_control_header = asn1_control_header.to_aper()
+ 
+-        # Encoding RIC Control Request
++        # RIC Control Message: um RANParameter-Item por decisão.
++        ran_parameters = [
++            {
++                "ranParameterItem-ID": param_id,
++                "ranParameterItem-valueType": (
++                    "ranParameter-Element",
++                    {
++                        "keyFlag": False,
++                        "ranParameter-Value": ("valueInt", int(round(value * 1000.0))),
++                    },
++                ),
++            }
++            for param_id, value in decisions
++        ]
++        asn1_control_message = E2SM_KPM_RC.E2SM_RC_ControlMessage
++        asn1_control_message.set_val(
++            ("controlMessage-Format1", {"ranParameters-List": ran_parameters})
++        )
++        coded_control_message = asn1_control_message.to_aper()
++
+         asn1_pdu = E2AP_PDU_Descriptions.E2AP_PDU
+         ric_request_msg = (
+             "initiatingMessage",
+@@ -623,13 +666,16 @@ class XappNori:
+                                 "criticality": "reject",
+                                 "value": (
+                                     "RICrequestID",
+-                                    {"ricRequestorID": 1003, "ricInstanceID": 1},
++                                    {
++                                        "ricRequestorID": MRO_REQUESTOR_ID,
++                                        "ricInstanceID": 1,
++                                    },
+                                 ),
+                             },
+                             {
+                                 "id": 5,
+                                 "criticality": "reject",
+-                                "value": ("RANfunctionID", 200),
++                                "value": ("RANfunctionID", 300),
+                             },
+                             {
+                                 "id": 20,
+@@ -644,7 +690,7 @@ class XappNori:
+                             {
+                                 "id": 23,
+                                 "criticality": "reject",
+-                                "value": ("RICcontrolMessage", b"\x00\x01"),
++                                "value": ("RICcontrolMessage", coded_control_message),
+                             },
+                         ]
+                     },
+@@ -652,43 +698,106 @@ class XappNori:
+             },
+         )
+         asn1_pdu.set_val(ric_request_msg)
+-        coded_pdu = asn1_pdu.to_aper()
++        return asn1_pdu.to_aper()
++
++    # ------------------ INFLUXDB
++
++    def send_influxdb_data(self, data: dict):
++        """
++        Grava no InfluxDB (medida cell_metrics) todas as métricas de PM da
++        célula contidas na indicação KPM decodificada.
++        """
++        points = []
++
++        # Instante comum a todos os pontos desta indicação
++        collection_start_time = datetime.datetime.now(datetime.timezone.utc)
+ 
+-        # Sending the RIC Control Request
+-        rmrxapp.rmr_rts(
+-            sbuf, new_payload=coded_pdu, new_mtype=12040
+-        )  # 12040 = RIC Control Request
++        # Extrai o cellObjectID
++        cell_object_id = data["indicationMessage"][1]["cellObjectID"]
+ 
+-        # # Decoding RIC Control Request
+-        # asn1_pdu.from_aper(coded_pdu)
+-        # decoded_pdu = asn1_pdu.get_val()
+-        # self.logger.info(f"\n\n\n################\nDecoded PDU: {decoded_pdu}")
++        # Métricas de PM da célula
++        if "list-of-PM-Information" in data["indicationMessage"][1]:
++            for pm_info in data["indicationMessage"][1]["list-of-PM-Information"]:
++                pm_type = pm_info["pmType"][1]
++                pm_val_type, pm_val = pm_info["pmVal"]
+ 
+-        # # Decoding RIC Control Header
+-        # assert decoded_pdu is not None, "Decoded PDU is None"
+-        # coded_control = decoded_pdu[1]["value"][1]["protocolIEs"][3]["value"][1]
+-        # asn1_control_header.from_aper(coded_control)
+-        # decoded_control = asn1_control_header.get_val()
+-        # self.logger.info(f"\n\n\n################\nDecoded Control Header: {decoded_control}")
++                p = (
++                    Point("cell_metrics")
++                    .tag("cellObjectID", cell_object_id)
++                    .field(pm_type, pm_val)
++                    .time(collection_start_time, WritePrecision.NS)
++                )
++                points.append(p)
++
++        if points:
++            self.write_api.write(bucket=self.bucket, record=points)
++
++    def send_mro_influxdb_point(
++        self,
++        cell_object_id: str,
++        ho_total: int,
++        pp_total: int,
++        rlf_total: int,
++        pp_ratio: float,
++        rlf_ratio: float,
++        current_hyst: Optional[float],
++        current_ttt: Optional[float],
++        new_hyst: float,
++        new_ttt: float,
++        cio_milli: Optional[int],
++    ):
++        """
++        Registra uma amostra do laço de decisão do MRO por célula e por
++        indicação, para que o laço de controle possa ser inspecionado no Grafana
++        independentemente do despejo bruto de KPM feito por send_influxdb_data().
++        """
++        p = (
++            Point("mro_control")
++            .tag("cellObjectID", cell_object_id)
++            .field("ho_total", ho_total)
++            .field("pp_total", pp_total)
++            .field("rlf_total", rlf_total)
++            .field("pp_ratio", pp_ratio)
++            .field("rlf_ratio", rlf_ratio)
++            .field("new_hysteresis_db", new_hyst)
++            .field("new_ttt_s", new_ttt)
++        )
++        if current_hyst is not None:
++            p = p.field("current_hysteresis_db", current_hyst)
++        if current_ttt is not None:
++            p = p.field("current_ttt_s", current_ttt)
++        if cio_milli is not None:
++            p = p.field("current_cio_db", cio_milli / 1000.0)
++        p = p.time(datetime.datetime.now(datetime.timezone.utc), WritePrecision.NS)
++        self.write_api.write(bucket=self.bucket, record=[p])
++
++    # ------------------ HANDLERS HTTP
+ 
+     def resubscribe_handler(self, name: str, path: str, data: bytes, ctype: str):
+         """
+-        Handler for the HTTP GET /ric/v1/resubscribe request.
++        Handler da requisição HTTP GET /ric/v1/resubscribe.
+         """
+         self.logger.info(
+             "Received GET /ric/v1/resubscribe request, resubscribing to E2 Nodes"
+         )
+-        self.resubscribe_to_e2_nodes()
++        # Despachado numa thread em segundo plano, como a chamada inicial de
++        # subscribe_to_e2_nodes() em start(): com muitos nós E2 obsoletos ou
++        # sem resposta registrados na RIC, um ciclo completo de cancelar +
++        # assinar pode passar de um minuto mesmo com timeout por requisição, o
++        # que travaria esta thread HTTP o bastante para a liveness probe
++        # expirar e o pod ser morto.
++        Thread(target=self.resubscribe_to_e2_nodes, daemon=True).start()
+         response = xapp_rest.initResponse(
+-            status=200, response="xApp ACKs resubscription request"  # Status = 200 OK
+-        )  # Initiating HTTP response
++            status=200,  # Status = 200 OK
++            response="xApp ACKs resubscription request, resubscribing in the background",
++        )  # Monta a resposta HTTP
+         return response
+ 
+     def subscription_response_handler(
+         self, name: str, path: str, data: bytes, ctype: str
+     ):
+         """
+-        Handler for the HTTP POST /ric/v1/subscriptions/response request.
++        Handler da requisição HTTP POST /ric/v1/subscriptions/response.
+         """
+         sub_resp = json.loads(data.decode())
+         self.logger.info(
+@@ -696,94 +805,92 @@ class XappNori:
+                 sub_resp
+             )
+         )
+-        nodeb = self.sub_id_to_node[sub_resp["SubscriptionId"]]
+-        self.subscription_responses[nodeb]["SubscriptionInstances"] = sub_resp[
+-            "SubscriptionInstances"
+-        ]
++        # O submgr reenvia este callback (p.ex. enquanto um nó E2 demora a
++        # responder); um reenvio pode chegar depois que resubscribe_to_e2_nodes()
++        # já reconstruiu sub_id_to_node, então o SubscriptionId pode não ser mais
++        # conhecido aqui. Ainda assim responde ACK (senão o submgr tentaria para
++        # sempre), apenas sem registrá-lo.
++        nodeb = self.sub_id_to_node.get(sub_resp["SubscriptionId"])
++        if nodeb is None:
++            self.logger.warning(
++                f"Subscription response for unknown/stale SubscriptionId {sub_resp['SubscriptionId']}, ignoring."
++            )
++        else:
++            self.subscription_responses[nodeb]["SubscriptionInstances"] = sub_resp[
++                "SubscriptionInstances"
++            ]
+         response = xapp_rest.initResponse(
+             status=200,  # Status = 200 OK
+             response="xApp ACKs the subscription response",
+-        )  # Initiating HTTP response
+-
+-        # Resubscribing if RtMgr did not create xApp routes
+-        # if sub_resp["SubscriptionInstances"] is not None:
+-        #    for sub_inst in sub_resp["SubscriptionInstances"]:
+-        #        if "CREATE routeinfo" in sub_inst["ErrorCause"]:
+-        #            self.logger.error("RtMgr did not creat a route to the xApp yet, resubscribing to E2 Nodes...")
+-        #            Thread(target=self.resubscribe_to_e2_nodes).start()
++        )  # Monta a resposta HTTP
+         return response
+ 
+     def config_handler(self, name: str, path: str, data: bytes, ctype: str):
+         """
+-        Handler for the HTTP GET /ric/v1/config request.
++        Handler da requisição HTTP GET /ric/v1/config.
+         """
+-        # self.logger.info("Received GET /ric/v1/config request with content type {}.".format(ctype))
+         response = xapp_rest.initResponse(
+             status=200, response="Config data"  # Status = 200 OK
+-        )  # Initiating HTTP response
++        )  # Monta a resposta HTTP
+         response["payload"] = json.dumps(
+             self._rmrxapp._config_data
+-        )  # Payload = the xApp config-file
+-        # self.logger.debug("Config handler response: {}.".format(response))
++        )  # Payload = config-file do xApp
+         return response
+ 
+     def liveness_handler(self, name: str, path: str, data: bytes, ctype: str):
+         """
+-        Handler for the HTTP GET /ric/v1/health/alive request.
++        Handler da requisição HTTP GET /ric/v1/health/alive (liveness probe).
+         """
+-        # self.logger.info("Received GET /ric/v1/health/alive request with content type {}.".format(ctype))
+         response = xapp_rest.initResponse(
+             status=200, response="Liveness"  # Status = 200 OK
+-        )  # Initiating HTTP response
++        )  # Monta a resposta HTTP
+         response["payload"] = json.dumps(
+             {"status": "Healthy"}
+-        )  # Payload = status: Healthy
+-        # self.logger.debug("Liveness handler response: {}.".format(response))
++        )  # Payload = status do xApp
+         return response
+ 
+     def readiness_handler(self, name: str, path: str, data: bytes, ctype: str):
+         """
+-        Handler for the HTTP GET /ric/v1/health/ready request.
++        Handler da requisição HTTP GET /ric/v1/health/ready (readiness probe).
+         """
+-        # self.logger.info("Received GET /ric/v1/health/ready request with content type {}.".format(ctype))
+         if self._ready:
+             response = xapp_rest.initResponse(
+                 status=200, response="Readiness"  # Status = 200 OK
+-            )  # Initiating HTTP response
++            )  # Monta a resposta HTTP
+             response["payload"] = json.dumps(
+                 {"status": "Ready"}
+-            )  # Payload = status: Healthy
++            )  # Payload = status do xApp
+         else:
+             response = xapp_rest.initResponse(
+                 status=503, response="Readiness"  # Status = 503 Service Unavailable
+             )
+             response["payload"] = json.dumps({"status": "Not ready"})
+-        # self.logger.debug("Readiness handler response: {}.".format(response))
+         return response
+ 
+-    # ------------------ SUBSCRIPTION REQUEST JSON
++    # ------------------ JSON DA REQUISIÇÃO DE ASSINATURA
+ 
+-    # Hard coded as workaround for the wrong keys in the SubscriptionParams object
++    # Montado à mão para contornar as chaves erradas do objeto SubscriptionParams
++    # do xapp-frame Python.
+     def generate_subscription_request(
+         self, inventory_name, subscription_transaction_id
+     ):
+         return {
+             "SubscriptionId": "",
+             "ClientEndpoint": {
+-                "Host": "service-ricxapp-xappnori-http.ricxapp",
++                "Host": "service-ricxapp-xappmro-http.ricxapp",
+                 "HTTPPort": 8080,
+                 "RMRPort": 4560,
+             },
+-            "Meid": inventory_name,  # nobe B inventory_name
++            "Meid": inventory_name,  # inventory name do nó B
+             "RANFunctionID": 200,
+-            "E2SubscriptionDirectives": {  # Optional
+-                "E2TimeoutTimerValue": 2,  # Default = 2
+-                "E2RetryCount": 2,  # Default = 2
+-                "RMRRoutingNeeded": True,  # Default = True
++            "E2SubscriptionDirectives": {  # Opcional
++                "E2TimeoutTimerValue": 2,  # Padrão = 2
++                "E2RetryCount": 2,  # Padrão = 2
++                "RMRRoutingNeeded": True,  # Padrão = True
+             },
+-            "SubscriptionDetails": [  # Can make multiple subscriptions
++            "SubscriptionDetails": [  # Pode conter várias assinaturas
+                 {
+-                    "XappEventInstanceId": subscription_transaction_id,  # "Transaction id"
++                    "XappEventInstanceId": subscription_transaction_id,  # ID de transação
+                     "EventTriggers": [],
+                     "ActionToBeSetupList": [
+                         {
+@@ -792,10 +899,19 @@ class XappNori:
+                             "ActionDefinition": [],
+                             "SubsequentAction": {
+                                 "SubsequentActionType": "continue",
+-                                "TimeToWait": "w10ms",  # Default = "zero"
++                                "TimeToWait": "w10ms",  # Padrão = "zero"
+                             },
+                         }
+                     ],
+                 }
+             ],
+         }
++
++
++def _parse_cell_id(cell_object_id: str) -> Optional[int]:
++    """Extrai o ID numérico da célula; o nori-cmf.cc nomeia as células
++    "NRCellDU_<id>". Devolve None se o nome não seguir esse formato."""
++    try:
++        return int(cell_object_id.rsplit("_", 1)[1])
++    except (IndexError, ValueError):
++        return None
+diff --git a/src/env.py b/src/env.py
+deleted file mode 100644
+index 1787716..0000000
+--- a/src/env.py
++++ /dev/null
+@@ -1,246 +0,0 @@
+-import argparse
+-from pathlib import Path
+-
+-import numpy as np
+-from gymnasium import Env, spaces
+-from ray.rllib.algorithms.algorithm import Algorithm
+-from ray.rllib.env.policy_client import PolicyClient
+-import argparse
+-import os
+-from math import inf
+-from pathlib import Path
+-import ray
+-from ray import air, tune
+-from ray.rllib.algorithms.ppo import PPO
+-from ray.rllib.env.policy_server_input import PolicyServerInput
+-from ray.tune.registry import get_trainable_cls
+-import threading
+-from time import sleep
+-
+-
+-class MobNet(Env):
+-    def __init__(self, env_config=None, debug=False):
+-        super(MobNet, self).__init__()
+-        self.steps_per_episode = 1000
+-        self.curr_step = 0
+-        self.curr_ep = 0
+-        self.max_number_ep = 10
+-        self.action_space = spaces.Box(low=0.1, high=1, shape=(2,))
+-        self.observation_space = spaces.Box(
+-            low=0, high=np.inf, shape=(2,), dtype=np.float32
+-        )
+-
+-        self.slice_req = np.array([4, 1])
+-        self.debug = debug
+-
+-    def step(self, action):
+-        perc_action = np.floor((action / np.sum(action)) * 100)
+-        reward = self.calculate_reward(self.obs)
+-        terminated, truncated = False, False
+-        if self.debug:
+-            print(
+-                f"Episode: {self.curr_ep}, Step: {self.curr_step}, Reward: {reward} Action: {perc_action}, Obs: {self.obs}, Req: {self.slice_req}"
+-            )
+-        self.curr_step += 1
+-        if self.curr_step > self.steps_per_episode:
+-            terminated = truncated = True
+-            self.curr_ep += 1
+-
+-        return self.obs, reward, terminated, truncated, {}
+-
+-    def reset(self, seed=None, options=None):
+-        self.curr_step = 0
+-        if self.curr_ep > self.max_number_ep:
+-            self.curr_ep = 0
+-        return np.array([0, 0]), {}
+-
+-    def set_obs(self, obs):
+-        self.obs = obs
+-
+-    def calculate_reward(
+-        self,
+-        obs: np.ndarray,
+-    ) -> float:
+-        reward = 0.0
+-        under_thr = obs < self.slice_req
+-        if under_thr.any():
+-            reward -= np.mean(
+-                (self.slice_req[under_thr] - obs[under_thr]) / self.slice_req[under_thr]
+-            )
+-        assert isinstance(reward, float)
+-        return reward
+-
+-
+-def client_rl(test_mode: bool = False):
+-    SERVER_ADDRESS = "localhost"
+-    RAY_STORAGE = "./ray_results/"
+-    AGENT_NAME = "ppo"
+-    SERVER_BASE_PORT = 9900
+-    env = MobNet()
+-
+-    # Start a new episode.
+-    obs, info = env.reset()
+-
+-    if test_mode:  # Testing
+-        ray_storage = str(Path(RAY_STORAGE).resolve())
+-        analysis = tune.ExperimentAnalysis(f"{ray_storage}/{AGENT_NAME}/")
+-        assert analysis.trials is not None, "Analysis trial is None"
+-        last_checkpoint = analysis.get_last_checkpoint(analysis.trials[0])
+-        assert last_checkpoint is not None, "Last checkpoint is None"
+-        algo = Algorithm.from_checkpoint(last_checkpoint)
+-        while True:
+-            try:
+-                action = algo.compute_single_action(obs, explore=False)
+-                assert isinstance(action, np.ndarray), "Action must be a numpy array."
+-                obs, reward, terminated, truncated, info = env.step(action)
+-                if terminated or truncated:
+-                    _, _ = env.reset()
+-            except KeyboardInterrupt:
+-                break
+-    else:  # Training
+-        client = PolicyClient(
+-            f"http://{SERVER_ADDRESS}:{SERVER_BASE_PORT}",
+-            inference_mode="local",
+-        )
+-        eid = client.start_episode(training_enabled=True)
+-        while True:
+-            try:
+-                action = client.get_action(eid, obs)
+-
+-                assert isinstance(action, np.ndarray), "Action must be a numpy array."
+-                obs, reward, terminated, truncated, info = env.step(action)
+-
+-                # Log next-obs, rewards, and infos.
+-                client.log_returns(eid, reward, info=info)
+-
+-                # Reset the episode if done.
+-                if terminated or truncated:
+-                    client.end_episode(eid, obs)
+-                    obs, info = env.reset()
+-                    eid = client.start_episode(training_enabled=True)
+-            except KeyboardInterrupt:
+-                break
+-
+-
+-def server_rl():
+-    SERVER_ADDRESS = "localhost"
+-    SERVER_BASE_PORT = 9900
+-    RAY_STORAGE = "./ray_results/"
+-    AGENT_NAME = "oai_ppo"
+-    EPISODES_TOTAL = 100000
+-    DEBUG_MODE = False
+-    env = MobNet()
+-    ray_storage = str(Path(RAY_STORAGE).resolve())
+-    ray.init(local_mode=DEBUG_MODE)
+-
+-    def _input(ioctx):
+-        if ioctx.worker_index > 0 or ioctx.worker.num_workers == 0:
+-            return PolicyServerInput(
+-                ioctx,
+-                SERVER_ADDRESS,
+-                SERVER_BASE_PORT
+-                + ioctx.worker_index
+-                - (1 if ioctx.worker_index > 0 else 0),
+-            )
+-        else:
+-            return None
+-
+-    config = (
+-        get_trainable_cls("PPO")
+-        .get_default_config()
+-        .environment(
+-            env=None,
+-            observation_space=env.observation_space,
+-            action_space=env.action_space,
+-            is_atari=False,
+-        )
+-        .framework("torch")
+-        .offline_data(input_=_input)
+-        .rollouts(
+-            num_rollout_workers=0,
+-            enable_connectors=False,
+-        )
+-        .evaluation(off_policy_estimation_methods={})
+-        .debugging(log_level="INFO")
+-        .training(
+-            lr=0.0003,  # SB3 LR
+-            train_batch_size=256,  # SB3 n_steps
+-            sgd_minibatch_size=64,  # type: ignore SB3 batch_size
+-            num_sgd_iter=10,  # type: ignore SB3 n_epochs
+-            gamma=0.99,  # SB3 gamma
+-            lambda_=0.95,  # type: ignore # SB3 gae_lambda
+-            clip_param=0.2,  # type: ignore SB3 clip_range,
+-            vf_clip_param=np.inf,  # type: ignore SB3 equivalent to clip_range_vf=None
+-            use_gae=True,  # type: ignore SB3 normalize_advantage
+-            entropy_coeff=0.01,  # type: ignore SB3 ent_coef
+-            vf_loss_coeff=0.5,  # type: ignore SB3 vf_coef
+-            grad_clip=0.5,  # SB3 max_grad_norm TODO
+-            # kl_target=0.00001,  # SB3 target_kl
+-        )
+-        # .rl_module(_enable_rl_module_api=False)
+-        # .experimental(_enable_new_api_stack=False)
+-    )
+-
+-    config["model"]["fcnet_hiddens"] = [
+-        64,
+-        64,
+-    ]  # Set neural network size
+-
+-    config.experimental()
+-
+-    stop = {
+-        "episodes_total": EPISODES_TOTAL,
+-    }
+-
+-    # Restore the agent training in case of interruption or starts a new training
+-    if tune.Tuner.can_restore(f"{ray_storage}/{AGENT_NAME}/"):
+-        tuner = tune.Tuner.restore(
+-            f"{ray_storage}/{AGENT_NAME}/", trainable=PPO, param_space=config
+-        )
+-        results = tuner.fit()
+-    else:
+-        results = tune.Tuner(
+-            "PPO",
+-            param_space=config,
+-            run_config=air.RunConfig(
+-                stop=stop,
+-                verbose=2,
+-                storage_path=ray_storage,
+-                name=AGENT_NAME,
+-                checkpoint_config=air.CheckpointConfig(
+-                    checkpoint_frequency=1,
+-                    checkpoint_at_end=True,
+-                ),
+-            ),
+-        ).fit()
+-
+-
+-# Example usage
+-if __name__ == "__main__":
+-    parser = argparse.ArgumentParser()
+-    parser.add_argument(
+-        "--client",
+-        action="store_true",
+-    )
+-    parser.add_argument(
+-        "--test",
+-        action="store_true",
+-    )
+-    parser.add_argument(
+-        "--server",
+-        action="store_true",
+-    )
+-    args = parser.parse_args()
+-    if args.client:
+-        client_rl(test_mode=args.test)
+-    elif args.server:
+-        server_rl()
+-    else:
+-        server_thread = threading.Thread(target=server_rl)
+-        server_thread.start()
+-        sleep(10)
+-        client_rl()
+-        # Reverse
+-        # client_thread = threading.Thread(target=client_rl)
+-        # client_thread.start()
+-        # server_rl()
+diff --git a/src/main.py b/src/main.py
+index 8d6c580..abece17 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -1,12 +1,12 @@
+-# Imports from local files
+-from .custom_xapp import XappNori
++# Imports dos arquivos locais
++from .custom_xapp import XappMro
+ 
+ def launchXapp():
+     """
+-    Entrypoint called in the xApp Dockerfile.
++    Ponto de entrada chamado pelo Dockerfile do xApp.
+     """
+-    xapp_instance = XappNori() # Instantiating our custom xApp 
+-    xapp_instance.start() # Starting our custom xApp in threaded mode
++    xapp_instance = XappMro() # Instancia o xApp
++    xapp_instance.start() # Inicia o xApp em modo threaded
+ 
+ if __name__ == "__main__":
+     launchXapp()
+\ No newline at end of file
+diff --git a/src/requirements.txt b/src/requirements.txt
+index 2db265d..8c03df7 100644
+--- a/src/requirements.txt
++++ b/src/requirements.txt
+@@ -1,100 +1 @@
+-absl-py==2.2.2
+-aiosignal==1.3.2
+-async-timeout==5.0.1
+-attrs==25.3.0
+-cachetools==5.5.2
+-certifi==2025.1.31
+-charset-normalizer==3.4.1
+-click==8.1.8
+-cloudpickle==3.1.1
+-dm-tree==0.1.9
+-Farama-Notifications==0.0.4
+-filelock==3.18.0
+-frozenlist==1.6.0
+-fsspec==2025.3.2
+-google-api-core==2.24.2
+-google-api-python-client==2.167.0
+-google-auth==2.39.0
+-google-auth-httplib2==0.2.0
+-googleapis-common-protos==1.70.0
+-grpcio==1.71.0
+-gymnasium==0.28.1
+-hiredis==2.0.0
+-httplib2==0.22.0
+-idna==3.10
+-imageio==2.37.0
+ influxdb-client==1.48.0
+-inotify==0.2.10
+-inotify-simple==1.3.5
+-jax-jumpy==1.0.0
+-Jinja2==3.1.6
+-jsonschema==4.23.0
+-jsonschema-specifications==2024.10.1
+-lazy_loader==0.4
+-logger==1.4
+-lz4==4.4.4
+-Markdown==3.8
+-markdown-it-py==3.0.0
+-MarkupSafe==3.0.2
+-mdclogpy==1.1.4
+-mdurl==0.1.2
+-mpmath==1.3.0
+-msgpack==1.1.0
+-networkx==3.4.2
+-nose==1.3.7
+-numpy==1.26.4
+-nvidia-cublas-cu12==12.4.5.8
+-nvidia-cuda-cupti-cu12==12.4.127
+-nvidia-cuda-nvrtc-cu12==12.4.127
+-nvidia-cuda-runtime-cu12==12.4.127
+-nvidia-cudnn-cu12==9.1.0.70
+-nvidia-cufft-cu12==11.2.1.3
+-nvidia-curand-cu12==10.3.5.147
+-nvidia-cusolver-cu12==11.6.1.9
+-nvidia-cusparse-cu12==12.3.1.170
+-nvidia-cusparselt-cu12==0.6.2
+-nvidia-nccl-cu12==2.21.5
+-nvidia-nvjitlink-cu12==12.4.127
+-nvidia-nvtx-cu12==12.4.127
+-packaging==25.0
+-pandas==2.2.3
+-pillow==11.2.1
+-proto-plus==1.26.1
+-protobuf==3.20.3
+-pyarrow==19.0.1
+-pyasn1==0.6.1
+-pyasn1_modules==0.4.2
+-pycrate==0.7.8
+-Pygments==2.19.1
+-pyparsing==3.2.3
+-python-dateutil==2.9.0.post0
+-pytz==2025.2
+-PyYAML==6.0.2
+-ray==2.9.3
+-reactivex==4.0.4
+-redis==4.3.6
+-referencing==0.36.2
+-requests==2.32.3
+-rich==14.0.0
+-ricsdl==3.1.3
+-rpds-py==0.24.0
+-rsa==4.9.1
+-scikit-image==0.25.2
+-scipy==1.15.2
+-shellingham==1.5.4
+-six==1.17.0
+-sympy==1.13.1
+-tensorboard==2.19.0
+-tensorboard-data-server==0.7.2
+-tensorboardX==2.6.2.2
+-tifffile==2025.3.30
+-torch==2.6.0
+-torch-tb-profiler==0.4.3
+-triton==3.2.0
+-typer==0.15.2
+-typing_extensions==4.13.2
+-tzdata==2025.2
+-uritemplate==4.1.1
+-urllib3==2.4.0
+-Werkzeug==3.1.3
+-wrapt==1.17.2
+\ No newline at end of file
+diff --git a/update_xapp.sh b/update_xapp.sh
+old mode 100644
+new mode 100755
+index ad490f6..ea3762f
+--- a/update_xapp.sh
++++ b/update_xapp.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ 
+ namespace="ricxapp"
+-xapp_name="xappnori"
++xapp_name="xappmro"
+ 
+ echo "namespace=$namespace"
+ echo "xapp_name=$xapp_name"

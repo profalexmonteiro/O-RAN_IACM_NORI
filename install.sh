@@ -1,0 +1,196 @@
+#!/bin/bash
+# Prepares a new OpenRAN@Brasil Blueprint VM to run the Intent-Aware CMF
+# experiment (ric-plt-conflictmgr-iacm) with run_experiment.sh:
+#
+#   1. checks the environment (tools, Near-RT RIC in ricplt, local registry,
+#      ric-plt-conflictmgr-iacm submodule, LF line endings);
+#   2. installs nori-cmf in the ns-3 NORI module: clones contrib/nori if missing
+#      and applies nori-cmf/nori-cmf-examples-model.patch (skipped when already
+#      applied), copies the documentation and run_nori_cmf.sh;
+#   3. builds nori-cmf and runs a 30 s offline test (no RIC);
+#   4. builds and pushes the images conflictmgr, sdl-observer, xappmro,
+#      xappmlb, xappml, xappfocused and xappattacker to the local registry and
+#      onboards the xApp charts with dms_cli;
+#   5. installs the Conflict Manager in ricplt (Helm release r4-conflictmgr)
+#      and checks its REST API.
+# The xApps are installed by run_experiment.sh, fresh for every scenario.
+# Running it again is safe: every step checks what is already done.
+#
+# Usage:
+#   ./install.sh                        # everything
+#   ./install.sh --skip-images          # reuse the images already in the registry
+#
+# Options:
+#   --ns3-dir <dir>       ns-3 checkout (default ~/ns-3-dev)
+#   --nori-repo <url>     NORI repository cloned when contrib/nori is missing
+#                         (default https://github.com/lasseufpa/nori.git)
+#   --skip-test           do not run the offline ns-3 test
+#   --skip-images         do not build/push the images
+#   --skip-cm             do not install the Conflict Manager
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")" && pwd)
+NS3_DIR="$HOME/ns-3-dev"
+NORI_REPO="https://github.com/lasseufpa/nori.git"
+REGISTRY=127.0.0.1:5001
+TEST=1
+IMAGES=1
+CM=1
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --ns3-dir) NS3_DIR="$2"; shift 2 ;;
+        --nori-repo) NORI_REPO="$2"; shift 2 ;;
+        --skip-test) TEST=0; shift ;;
+        --skip-images) IMAGES=0; shift ;;
+        --skip-cm) CM=0; shift ;;
+        -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+        *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
+    esac
+done
+
+STEP=0
+step() { STEP=$((STEP + 1)); echo; echo "[$(date +%H:%M:%S)] ===== $STEP. $* ====="; }
+ok() { echo "  ok: $*"; }
+die() { echo "ERROR: $*" >&2; exit 1; }
+LOGDIR=$(mktemp -d -t cmf-install-XXXXXX)
+echo "Logs: $LOGDIR"
+
+# ---------------------------------------------------------------------------
+step "Environment"
+for c in git kubectl helm dms_cli docker curl python3 openssl; do
+    command -v $c >/dev/null || die "$c not found in PATH"
+done
+ok "git kubectl helm dms_cli docker curl python3 openssl"
+if [[ ! -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]]; then
+    git -C "$ROOT" submodule update --init ric-plt-conflictmgr-iacm > "$LOGDIR/submodule.log" 2>&1 || true
+    [[ -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]] ||
+        die "ric-plt-conflictmgr-iacm is empty: run git submodule update --init, or copy the directory (see $LOGDIR/submodule.log)"
+fi
+ok "ric-plt-conflictmgr-iacm present"
+# Files copied from Windows keep CRLF: bash scripts fail with $'\r' and the NORI
+# patch does not apply to the LF sources of NORI.
+crlf_files() { # dir: text files that run on Linux and contain CR
+    find "$1" -name .git -prune -o -type f \( -name '*.sh' -o -name '*.patch' -o -name '*.cc' -o -name '*.py' \
+        -o -name Dockerfile \) -print | while IFS= read -r f; do
+        [[ $(tr -dc '\r' < "$f" | head -c 1 | wc -c) -eq 0 ]] || echo "$f"
+    done
+}
+crlf=$(crlf_files "$ROOT")
+[[ -z "$crlf" ]] || die "files with CRLF line endings (copied from Windows?):
+$crlf
+convert them with:  sed -i 's/\r\$//' <files>"
+ok "LF line endings"
+kubectl get ns ricplt >/dev/null 2>&1 || die "namespace ricplt not found: deploy the Near-RT RIC first"
+notready=$(kubectl get pods -n ricplt --no-headers | awk '{split($2,a,"/"); if (a[1]!=a[2] || $3!="Running") print $1" "$2" "$3}')
+[[ -z "$notready" ]] || die "pods not ready in ricplt:
+$notready"
+kubectl get pods -n ricplt --no-headers | grep -q e2term-alpha || die "e2term not found in ricplt"
+kubectl get configmap -n ricplt configmap-ricplt-dbaas-appconfig >/dev/null 2>&1 ||
+    die "configmap-ricplt-dbaas-appconfig not found in ricplt (the CM reads the SDL settings from it)"
+ok "Near-RT RIC in ricplt"
+kubectl get ns ricxapp >/dev/null 2>&1 || die "namespace ricxapp not found"
+curl -sf -m 5 "http://$REGISTRY/v2/_catalog" >/dev/null || die "Docker registry $REGISTRY not reachable"
+ok "registry $REGISTRY"
+[[ -x "$NS3_DIR/ns3" ]] || die "ns-3 not found in $NS3_DIR (--ns3-dir)"
+ok "ns-3 in $NS3_DIR"
+
+# ---------------------------------------------------------------------------
+step "nori-cmf in $NS3_DIR/contrib/nori"
+NORI="$NS3_DIR/contrib/nori"
+PATCH="$ROOT/nori-cmf/nori-cmf-examples-model.patch"
+if [[ ! -d "$NORI" ]]; then
+    git clone "$NORI_REPO" "$NORI" || die "git clone $NORI_REPO failed (--nori-repo)"
+    ok "cloned $NORI_REPO"
+fi
+[[ -d "$NORI/.git" ]] || die "$NORI is not a git checkout: the patch needs one"
+if (cd "$NORI" && git apply --reverse --check "$PATCH" 2>/dev/null); then
+    ok "patch already applied"
+elif (cd "$NORI" && git apply --check "$PATCH" 2>"$LOGDIR/patch.log"); then
+    (cd "$NORI" && git apply "$PATCH")
+    ok "patch applied"
+else
+    cat "$LOGDIR/patch.log" >&2
+    die "the patch does not apply to $NORI: it expects the NORI commit 63c6c89 without local changes
+(cd $NORI && git status && git log -1)"
+fi
+# A newer nori-cmf.cc in this repository (e.g. after git pull) wins over the patched copy.
+if ! cmp -s "$ROOT/nori-cmf/examples/nori-cmf.cc" "$NORI/examples/nori-cmf.cc"; then
+    cp "$ROOT/nori-cmf/examples/nori-cmf.cc" "$NORI/examples/nori-cmf.cc"
+    ok "examples/nori-cmf.cc updated from $ROOT/nori-cmf/examples"
+fi
+mkdir -p "$NORI/docs"
+cp "$ROOT/nori-cmf/docs/nori-cmf.md" "$NORI/docs/"
+cp "$ROOT/nori-cmf/run_nori_cmf.sh" "$NS3_DIR/"
+ok "docs/nori-cmf.md and $NS3_DIR/run_nori_cmf.sh"
+
+# ---------------------------------------------------------------------------
+step "Building nori-cmf (the first build compiles the whole nori module: several minutes)"
+cd "$NS3_DIR"
+if ! ./ns3 show config >/dev/null 2>&1; then
+    ./ns3 configure --enable-examples > "$LOGDIR/ns3-configure.log" 2>&1 ||
+        { tail -20 "$LOGDIR/ns3-configure.log"; die "ns3 configure failed"; }
+    ok "configured with --enable-examples"
+elif ! ./ns3 show config 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -q "^Examples *: *ON"; then
+    die "ns-3 is configured with the examples off: ./ns3 configure --enable-examples (keep your other options)"
+fi
+./ns3 build nori-cmf > "$LOGDIR/ns3-build.log" 2>&1 ||
+    { grep -i "error" "$LOGDIR/ns3-build.log" | head -20; die "build failed, see $LOGDIR/ns3-build.log"; }
+ok "nori-cmf built"
+
+if [[ $TEST -eq 1 ]]; then
+    step "Offline test (30 s, no RIC)"
+    ./ns3 run "nori-cmf --useE2=0 --simTime=30 --outputDir=$LOGDIR/ns3-offline" > "$LOGDIR/ns3-offline.log" 2>&1 ||
+        { tail -20 "$LOGDIR/ns3-offline.log"; die "offline run failed"; }
+    grep -q "NORI CMF summary" "$LOGDIR/ns3-offline.log" || die "no summary in $LOGDIR/ns3-offline.log"
+    ok "NORI CMF summary printed"
+fi
+cd "$ROOT"
+
+# ---------------------------------------------------------------------------
+if [[ $IMAGES -eq 1 ]]; then
+    step "Images (the Conflict Manager build runs its Go tests)"
+    (cd "$ROOT/ric-plt-conflictmgr-iacm" && docker build . -t $REGISTRY/conflictmgr:1.0.0 --network host) \
+        > "$LOGDIR/docker-conflictmgr.log" 2>&1 ||
+        { tail -30 "$LOGDIR/docker-conflictmgr.log"; die "conflictmgr image build failed"; }
+    docker push -q $REGISTRY/conflictmgr:1.0.0 >/dev/null || die "push conflictmgr"
+    ok "$REGISTRY/conflictmgr:1.0.0"
+    (cd "$ROOT/sdl-observer" && docker build . -t $REGISTRY/sdl-observer:1.0.0 --network host) \
+        > "$LOGDIR/docker-sdl-observer.log" 2>&1 ||
+        { tail -30 "$LOGDIR/docker-sdl-observer.log"; die "sdl-observer image build failed"; }
+    docker push -q $REGISTRY/sdl-observer:1.0.0 >/dev/null || die "push sdl-observer"
+    ok "$REGISTRY/sdl-observer:1.0.0"
+    for x in MRO MLB ML Focused Attacker; do
+        n=xapp$(echo $x | tr A-Z a-z)
+        (cd "$ROOT/xapp-$x" && docker build . -t $REGISTRY/$n:1.0.0 --network host) > "$LOGDIR/docker-$n.log" 2>&1 ||
+            { tail -30 "$LOGDIR/docker-$n.log"; die "$n image build failed"; }
+        docker push -q $REGISTRY/$n:1.0.0 >/dev/null || die "push $n"
+        ok "$REGISTRY/$n:1.0.0"
+    done
+fi
+
+step "xApp charts (dms_cli onboard)"
+for x in MRO MLB ML Focused Attacker; do
+    (cd "$ROOT/xapp-$x" && dms_cli onboard init/config-file.json init/schema.json) > "$LOGDIR/onboard-$x.log" 2>&1 ||
+        { cat "$LOGDIR/onboard-$x.log"; die "dms_cli onboard xapp$x failed"; }
+    ok "xapp$(echo $x | tr A-Z a-z)"
+done
+
+# ---------------------------------------------------------------------------
+if [[ $CM -eq 1 ]]; then
+    step "SDL Observer + Conflict Manager in ricplt"
+    "$ROOT/sdl-observer/deploy/deploy.sh" --skip-build > "$LOGDIR/deploy-sdl-observer.log" 2>&1 ||
+        { tail -20 "$LOGDIR/deploy-sdl-observer.log"; die "SDL Observer installation failed"; }
+    ok "sdl-observer running in ricplt"
+    "$ROOT/ric-plt-conflictmgr-iacm/deploy/deploy.sh" --skip-build --evidence-secret iacm-evidence-tls > "$LOGDIR/deploy-cm.log" 2>&1 ||
+        { tail -20 "$LOGDIR/deploy-cm.log"; die "Conflict Manager installation failed"; }
+    ip=$(kubectl get svc -n ricplt service-ricplt-conflictmgr-http -o jsonpath='{.spec.clusterIP}')
+    curl -sf -m 10 "http://$ip:8080/ric/v1/cmf/results" >/dev/null || die "Conflict Manager REST API not reachable at $ip:8080"
+    ok "r4-conflictmgr running, http://$ip:8080 (in the cluster: service-ricplt-conflictmgr-http.ricplt:8080)"
+fi
+
+echo
+echo "Installation complete. Next:"
+echo "  cd $ROOT"
+echo "  ./run_experiment.sh --skip-build --scenarios \"iacm_nominal iacm_flood\" --sim-time 300 --warmup-time 50   # short test, ~15 min"
+echo "  ./run_experiment.sh --skip-build --scenarios matrix --seeds 1-6                                      # 11 scenarios x 6 seeds x 1000 s, ~22-28 h"

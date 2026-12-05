@@ -1,0 +1,324 @@
+1796352493149 6/RMR [INFO] ric message routing library on SI95 p=4560 mv=3 flg=02 id=a (d5197f5 4.8.0 built: Apr 24 2024)
+1796352493149 6/RMR [INFO] dump_env: RMR_BIND_IF = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_RTG_SVC = '4561'
+1796352493149 6/RMR [INFO] dump_env: RMR_RTG_SVC = '4561'
+1796352493149 6/RMR [INFO] dump_env: RMR_SEED_RT = '/opt/route/routes.rt'
+1796352493149 6/RMR [INFO] dump_env: RMR_SEED_MEMAP = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_RTG_ISRAW = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_VCTL_FILE = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_SRC_NAMEONLY = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_WARNINGS = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_SRC_ID = 'service-ricxapp-xappmro-rmr.ricxapp'
+1796352493149 6/RMR [INFO] dump_env: RMR_HR_LOG = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_LOG_VLEVEL = '4'
+1796352493149 6/RMR [INFO] dump_env: RMR_CTL_PORT = <unset>
+1796352493149 6/RMR [INFO] dump_env: RMR_RTREQ_FREQ = <unset>
+1796352493149 6/RMR [INFO] listen port = 4560
+{"ts": 1796352493149, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Initializing the MRO xApp."}
+1796352493149 6/RMR [INFO] rmr_init: dynamic route table for context on port 4560
+1796352493149 6/RMR [INFO] rmr_rtc: RT request frequency set to: 5 seconds1796352493149 6/RMR [INFO] mt_receive: pid=139914877740736  registering SI95 data callback and waiting
+1796352493149 6/RMR [INFO] listen port = 4561
+1796352493150 6/RMR [INFO] mt_receive: pid=139914800789184  registering SI95 data callback and waiting
+{"ts": 1796352493268, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Post initialization called."}
+{"ts": 1796352493268, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Detected a config change event."}
+{"ts": 1796352493269, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "New config data: {'name': 'xappmro', 'version': '1.0.0', 'containers': [{'image': {'name': 'xappmro', 'registry': '127.0.0.1:5001', 'tag': '1.0.0'}, 'name': 'xappmrocontainer'}], 'messaging': {'ports': [{'container': 'xappmrocontainer', 'description': 'http service', 'name': 'http', 'port': 8080}, {'container': 'xappmrocontainer', 'description': 'rmr route port for bouncer xapp', 'name': 'rmrroute', 'port': 4561}, {'container': 'xappmrocontainer', 'description': 'rmr data port', 'name': 'rmrdata', 'policies': [1], 'port': 4560, 'rxMessages': ['RIC_SUB_RESP', 'RIC_SUB_DEL_RESP', 'RIC_INDICATION'], 'txMessages': ['RIC_SUB_REQ', 'RIC_SUB_DEL_REQ', 'RIC_CONTROL_REQ']}]}, 'readinessProbe': {'httpGet': {'path': 'ric/v1/health/ready', 'port': 8080}, 'initialDelaySeconds': 5, 'periodSeconds': 15}, 'livenessProbe': {'httpGet': {'path': 'ric/v1/health/alive', 'port': 8080}, 'initialDelaySeconds': 5, 'periodSeconds': 15}}."}
+{"ts": 1796352493269, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Starting HTTP server."}
+{"ts": 1796352493269, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "xApp is ready."}
+{"ts": 1796352493275, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Registered gNB: gnb_734_373_00000016, connection status: 1"}
+{"ts": 1796352493275, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Registered gNB: gnb_734_373_0000000b, connection status: 1"}
+{"ts": 1796352493276, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_734_373_00000016"}
+{"ts": 1796352493276, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_00000016', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54321, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796352493389, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_734_373_00000016: status = 201, reason = Created, data = {'SubscriptionId': '3MzTekmnFhNyf1P8ZTqagMREn8M', 'SubscriptionInstances': None}"}
+{"ts": 1796352493389, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_734_373_0000000b"}
+{"ts": 1796352493389, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_0000000b', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54321, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796352493449, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_734_373_0000000b: status = 201, reason = Created, data = {'SubscriptionId': '3MzTeoDaAv04QWQS1MHwEMWCX10', 'SubscriptionInstances': None}"}
+10.244.0.1 - - [04/Dec/2026 02:48:30] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:48:30] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352511461, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received POST /ric/v1/subscriptions/response request with data {'SubscriptionId': '3MzTekmnFhNyf1P8ZTqagMREn8M', 'SubscriptionInstances': [{'E2EventInstanceId': 0, 'ErrorCause': 'CREATE routeinfo(1/[service-ricxapp-xappmro-rmr.ricxapp:4560]) failed with error: [POST /handles/xapp-subscription-handle][400] provideXappSubscriptionHandleBadRequest ', 'ErrorSource': 'RTMGR', 'XappEventInstanceId': 54321}]}."}
+{'response': 'xApp ACKs the subscription response', 'status': 200, 'payload': None, 'ctype': 'application/json', 'attachment': None, 'mode': 'plain'}
+10.244.0.10 - - [04/Dec/2026 02:48:31] "POST /ric/v1/subscriptions/response HTTP/1.1" 200 -
+10.244.0.10 - - [04/Dec/2026 02:48:31] "POST /ric/v1/subscriptions/response HTTP/1.1" 200 -
+{"ts": 1796352511498, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received POST /ric/v1/subscriptions/response request with data {'SubscriptionId': '3MzTeoDaAv04QWQS1MHwEMWCX10', 'SubscriptionInstances': [{'E2EventInstanceId': 0, 'ErrorCause': 'CREATE routeinfo(2/[service-ricxapp-xappmro-rmr.ricxapp:4560]) failed with error: [POST /handles/xapp-subscription-handle][400] provideXappSubscriptionHandleBadRequest ', 'ErrorSource': 'RTMGR', 'XappEventInstanceId': 54321}]}."}
+{'response': 'xApp ACKs the subscription response', 'status': 200, 'payload': None, 'ctype': 'application/json', 'attachment': None, 'mode': 'plain'}
+10.244.0.1 - - [04/Dec/2026 02:48:45] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:48:45] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352531033 6/RMR [WARN] rmr_rtc: unable to unlink old static table: /opt/route/routes.rt.stash: No such file or directory
+1796352531037 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352531038 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531061 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531063 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352531063 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531063 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531128 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352531128 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531128 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531180 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352531180 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531180 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531182 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352531182 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352531182 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [04/Dec/2026 02:49:00] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:49:00] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:49:15] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:49:15] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352556212 6/RMR [INFO] sends: ts=1796352556 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352556212 6/RMR [INFO] sends: ts=1796352556 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352556212 6/RMR [INFO] sends: ts=1796352556 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352556212 6/RMR [INFO] sends: ts=1796352556 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352556212 6/RMR [INFO] sends: ts=1796352556 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [04/Dec/2026 02:49:30] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:49:30] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352578935 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352578935 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352578936 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [04/Dec/2026 02:49:45] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:49:45] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352587941 6/RMR [INFO] sends: ts=1796352587 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352587941 6/RMR [INFO] sends: ts=1796352587 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352587941 6/RMR [INFO] sends: ts=1796352587 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352587941 6/RMR [INFO] sends: ts=1796352587 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352587941 6/RMR [INFO] sends: ts=1796352587 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [04/Dec/2026 02:50:00] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:50:00] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:50:15] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:50:15] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352618968 6/RMR [INFO] sends: ts=1796352618 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352618968 6/RMR [INFO] sends: ts=1796352618 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352618968 6/RMR [INFO] sends: ts=1796352618 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352618968 6/RMR [INFO] sends: ts=1796352618 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352618968 6/RMR [INFO] sends: ts=1796352618 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [04/Dec/2026 02:50:30] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:50:30] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352643942 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352643942 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352643942 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [04/Dec/2026 02:50:45] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:50:45] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352649951 6/RMR [INFO] sends: ts=1796352649 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352649951 6/RMR [INFO] sends: ts=1796352649 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352649951 6/RMR [INFO] sends: ts=1796352649 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352649951 6/RMR [INFO] sends: ts=1796352649 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352649951 6/RMR [INFO] sends: ts=1796352649 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+{"ts": 1796352653598, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received GET /ric/v1/resubscribe request, resubscribing to E2 Nodes"}
+10.244.0.1 - - [04/Dec/2026 02:50:53] "GET /ric/v1/resubscribe HTTP/1.1" 200 -
+{"ts": 1796352653603, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Unsubscribe from sub id 3MzTekmnFhNyf1P8ZTqagMREn8M: status = 204, reason = No Content"}
+{"ts": 1796352653612, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Unsubscribe from sub id 3MzTeoDaAv04QWQS1MHwEMWCX10: status = 204, reason = No Content"}
+{"ts": 1796352653613, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03100000"}
+{"ts": 1796352653613, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03100000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54322, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796352653621, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_131_313_03100000: status = 201, reason = Created, data = {'SubscriptionId': '3MzTytiB2dRv4kKpCqgdgZMUW94', 'SubscriptionInstances': None}"}
+{"ts": 1796352653626, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_734_373_00000016"}
+{"ts": 1796352653628, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_00000016', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54322, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796352653696, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_734_373_00000016: status = 201, reason = Created, data = {'SubscriptionId': '3MzTyqCMcI8XVHO925THirL5DJW', 'SubscriptionInstances': None}"}
+{"ts": 1796352653706, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_734_373_0000000b"}
+{"ts": 1796352653708, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_0000000b', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54322, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+1796352653758 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352653758 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352653782 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352653782 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+{"ts": 1796352653799, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_734_373_0000000b: status = 201, reason = Created, data = {'SubscriptionId': '3MzTytwutsgz4qMcA1AVNLXlg08', 'SubscriptionInstances': None}"}
+{"ts": 1796352653803, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03300000"}
+{"ts": 1796352653815, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03300000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54322, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+1796352653910 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352653910 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+{"ts": 1796352653920, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_131_313_03300000: status = 201, reason = Created, data = {'SubscriptionId': '3MzTyuDQMQ3aRYKLfBTXlFSaUQw', 'SubscriptionInstances': None}"}
+{"ts": 1796352653933, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03200000"}
+{"ts": 1796352653933, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03200000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54322, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796352653983, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_131_313_03200000: status = 201, reason = Created, data = {'SubscriptionId': '3MzTyrkG5gYz7mocwAxXRlpxQTb', 'SubscriptionInstances': None}"}
+{"ts": 1796352653995, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03130000"}
+{"ts": 1796352654001, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappmro-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03130000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 54322, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+1796352654013 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352654015 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.10 - - [04/Dec/2026 02:50:54] "POST /ric/v1/subscriptions/response HTTP/1.1" 200 -
+{"ts": 1796352654051, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received POST /ric/v1/subscriptions/response request with data {'SubscriptionId': '3MzTytiB2dRv4kKpCqgdgZMUW94', 'SubscriptionInstances': [{'E2EventInstanceId': 5, 'ErrorCause': ' ', 'ErrorSource': 'E2Node', 'XappEventInstanceId': 54322}]}."}
+{'response': 'xApp ACKs the subscription response', 'status': 200, 'payload': None, 'ctype': 'application/json', 'attachment': None, 'mode': 'plain'}
+{"ts": 1796352654076, "crit": "DEBUG", "id": "XappMro", "mdc": {}, "msg": "Subscription response from gnb_131_313_03130000: status = 201, reason = Created, data = {'SubscriptionId': '3MzTz2teS4sXD0SzYrcBNosvlGH', 'SubscriptionInstances': None}"}
+{"ts": 1796352654083, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received POST /ric/v1/subscriptions/response request with data {'SubscriptionId': '3MzTyrkG5gYz7mocwAxXRlpxQTb', 'SubscriptionInstances': [{'E2EventInstanceId': 9, 'ErrorCause': ' ', 'ErrorSource': 'E2Node', 'XappEventInstanceId': 54322}]}."}
+{'response': 'xApp ACKs the subscription response', 'status': 200, 'payload': None, 'ctype': 'application/json', 'attachment': None, 'mode': 'plain'}
+10.244.0.10 - - [04/Dec/2026 02:50:54] "POST /ric/v1/subscriptions/response HTTP/1.1" 200 -
+1796352654130 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352654130 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.10 - - [04/Dec/2026 02:50:54] "POST /ric/v1/subscriptions/response HTTP/1.1" 200 -
+{"ts": 1796352654138, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received POST /ric/v1/subscriptions/response request with data {'SubscriptionId': '3MzTyuDQMQ3aRYKLfBTXlFSaUQw', 'SubscriptionInstances': [{'E2EventInstanceId': 8, 'ErrorCause': ' ', 'ErrorSource': 'E2Node', 'XappEventInstanceId': 54322}]}."}
+{'response': 'xApp ACKs the subscription response', 'status': 200, 'payload': None, 'ctype': 'application/json', 'attachment': None, 'mode': 'plain'}
+{"ts": 1796352654208, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Received POST /ric/v1/subscriptions/response request with data {'SubscriptionId': '3MzTz2teS4sXD0SzYrcBNosvlGH', 'SubscriptionInstances': [{'E2EventInstanceId': 10, 'ErrorCause': ' ', 'ErrorSource': 'E2Node', 'XappEventInstanceId': 54322}]}."}
+{'response': 'xApp ACKs the subscription response', 'status': 200, 'payload': None, 'ctype': 'application/json', 'attachment': None, 'mode': 'plain'}
+10.244.0.10 - - [04/Dec/2026 02:50:54] "POST /ric/v1/subscriptions/response HTTP/1.1" 200 -
+1796352654242 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352654242 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+{"ts": 1796352654323, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=10 pp_ratio=30.0% rlf_ratio=20.0% -> hysteresis=2.0dB ttt=0.1s (was hysteresis=1.0 ttt=0.08)"}
+1796352654345 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352654345 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352654345 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+{"ts": 1796352654356, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=23 pp_ratio=21.7% rlf_ratio=30.4% -> hysteresis=3.0dB ttt=0.08s (was hysteresis=1.0 ttt=0.08)"}
+{"ts": 1796352657044, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=11 pp_ratio=36.4% rlf_ratio=18.2% -> hysteresis=1.5dB ttt=0.128s (was hysteresis=2.0 ttt=0.1)"}
+10.244.0.1 - - [04/Dec/2026 02:51:00] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:51:00] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352663152, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=24 pp_ratio=20.8% rlf_ratio=29.2% -> hysteresis=2.5dB ttt=0.08s (was hysteresis=3.0 ttt=0.08)"}
+{"ts": 1796352675037, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=13 pp_ratio=30.8% rlf_ratio=15.4% -> hysteresis=1.5dB ttt=0.1s (was hysteresis=1.5 ttt=0.128)"}
+10.244.0.1 - - [04/Dec/2026 02:51:15] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:51:15] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352677040, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=14 pp_ratio=28.6% rlf_ratio=14.3% -> hysteresis=1.0dB ttt=0.1s (was hysteresis=1.5 ttt=0.1)"}
+1796352680375 6/RMR [INFO] sends: ts=1796352680 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352680375 6/RMR [INFO] sends: ts=1796352680 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352680375 6/RMR [INFO] sends: ts=1796352680 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2term-rmr-alpha.ricplt:38000 open=1 succ=5 fail=0 (hard=0 soft=0)
+1796352680375 6/RMR [INFO] sends: ts=1796352680 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352680375 6/RMR [INFO] sends: ts=1796352680 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352680375 6/RMR [INFO] sends: ts=1796352680 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+{"ts": 1796352682150, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=29 pp_ratio=20.7% rlf_ratio=24.1% -> hysteresis=2.0dB ttt=0.08s (was hysteresis=2.5 ttt=0.08)"}
+10.244.0.1 - - [04/Dec/2026 02:51:30] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:51:30] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352702038, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=16 pp_ratio=25.0% rlf_ratio=12.5% -> hysteresis=1.0dB ttt=0.08s (was hysteresis=1.0 ttt=0.1)"}
+10.244.0.1 - - [04/Dec/2026 02:51:45] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:51:45] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352706149, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=36 pp_ratio=22.2% rlf_ratio=19.4% -> hysteresis=1.5dB ttt=0.08s (was hysteresis=2.0 ttt=0.08)"}
+1796352708942 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352708942 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352708943 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352711945 6/RMR [INFO] sends: ts=1796352711 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352711945 6/RMR [INFO] sends: ts=1796352711 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352711945 6/RMR [INFO] sends: ts=1796352711 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2term-rmr-alpha.ricplt:38000 open=1 succ=8 fail=0 (hard=0 soft=0)
+1796352711945 6/RMR [INFO] sends: ts=1796352711 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352711945 6/RMR [INFO] sends: ts=1796352711 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352711945 6/RMR [INFO] sends: ts=1796352711 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+{"ts": 1796352719151, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=39 pp_ratio=20.5% rlf_ratio=20.5% -> hysteresis=2.0dB ttt=0.08s (was hysteresis=1.5 ttt=0.08)"}
+10.244.0.1 - - [04/Dec/2026 02:52:00] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:52:00] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:52:15] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:52:15] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352742987 6/RMR [INFO] sends: ts=1796352742 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352742987 6/RMR [INFO] sends: ts=1796352742 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352742987 6/RMR [INFO] sends: ts=1796352742 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2term-rmr-alpha.ricplt:38000 open=1 succ=9 fail=0 (hard=0 soft=0)
+1796352742987 6/RMR [INFO] sends: ts=1796352742 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352742987 6/RMR [INFO] sends: ts=1796352742 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352742987 6/RMR [INFO] sends: ts=1796352742 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [04/Dec/2026 02:52:30] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:52:30] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:52:45] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:52:45] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352767152, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=51 pp_ratio=15.7% rlf_ratio=19.6% -> hysteresis=1.5dB ttt=0.08s (was hysteresis=2.0 ttt=0.08)"}
+1796352773014 6/RMR [INFO] sends: ts=1796352773 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352773014 6/RMR [INFO] sends: ts=1796352773 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352773014 6/RMR [INFO] sends: ts=1796352773 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2term-rmr-alpha.ricplt:38000 open=1 succ=10 fail=0 (hard=0 soft=0)
+1796352773014 6/RMR [INFO] sends: ts=1796352773 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352773014 6/RMR [INFO] sends: ts=1796352773 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352773014 6/RMR [INFO] sends: ts=1796352773 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352773949 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352773949 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352773949 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [04/Dec/2026 02:53:00] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:53:00] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352790151, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=54 pp_ratio=14.8% rlf_ratio=14.8% -> hysteresis=1.0dB ttt=0.08s (was hysteresis=1.5 ttt=0.08)"}
+10.244.0.1 - - [04/Dec/2026 02:53:15] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:53:15] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352796151, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=55 pp_ratio=14.5% rlf_ratio=16.4% -> hysteresis=1.5dB ttt=0.08s (was hysteresis=1.0 ttt=0.08)"}
+1796352804984 6/RMR [INFO] sends: ts=1796352804 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352804984 6/RMR [INFO] sends: ts=1796352804 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352804984 6/RMR [INFO] sends: ts=1796352804 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2term-rmr-alpha.ricplt:38000 open=1 succ=12 fail=0 (hard=0 soft=0)
+1796352804984 6/RMR [INFO] sends: ts=1796352804 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352804984 6/RMR [INFO] sends: ts=1796352804 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796352804984 6/RMR [INFO] sends: ts=1796352804 src=service-ricxapp-xappmro-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+{"ts": 1796352807039, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=29 pp_ratio=27.6% rlf_ratio=10.3% -> hysteresis=1.0dB ttt=0.1s (was hysteresis=1.0 ttt=0.08)"}
+10.244.0.1 - - [04/Dec/2026 02:53:30] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:53:30] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796352812039, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=31 pp_ratio=25.8% rlf_ratio=9.7% -> hysteresis=1.0dB ttt=0.08s (was hysteresis=1.0 ttt=0.1)"}
+{"ts": 1796352818038, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_3: ho=32 pp_ratio=28.1% rlf_ratio=6.2% -> hysteresis=1.0dB ttt=0.1s (was hysteresis=1.0 ttt=0.08)"}
+{"ts": 1796352824158, "crit": "INFO", "id": "XappMro", "mdc": {}, "msg": "Cell NRCellDU_10: ho=59 pp_ratio=13.6% rlf_ratio=13.6% -> hysteresis=1.0dB ttt=0.08s (was hysteresis=1.5 ttt=0.08)"}
+10.244.0.1 - - [04/Dec/2026 02:53:45] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [04/Dec/2026 02:53:45] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796352830925 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352830929 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352830931 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352830944 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352830949 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352830949 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831107 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831110 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831110 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831220 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831222 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831231 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831253 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831254 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831269 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831441 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831442 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831444 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831493 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831495 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831495 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831547 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831547 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831547 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831551 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831551 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831551 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831556 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831556 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831556 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831562 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831562 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831562 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831564 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831564 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831564 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831568 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831568 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831569 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831572 6/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796352831572 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796352831572 6/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
