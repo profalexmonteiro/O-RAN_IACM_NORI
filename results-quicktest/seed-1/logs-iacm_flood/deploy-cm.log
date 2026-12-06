@@ -1,0 +1,14 @@
+----------------- Instalando r4-conflictmgr em ricplt (modo intent_aware_origin_cmf) -----------------
+Release "r4-conflictmgr" has been upgraded. Happy Helming!
+NAME: r4-conflictmgr
+LAST DEPLOYED: Sat Dec  5 07:29:10 2026
+NAMESPACE: ricplt
+STATUS: deployed
+REVISION: 17
+TEST SUITE: None
+Waiting for deployment "deployment-ricplt-conflictmgr" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "deployment-ricplt-conflictmgr" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "deployment-ricplt-conflictmgr" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "deployment-ricplt-conflictmgr" rollout to finish: 0 of 1 updated replicas are available...
+deployment "deployment-ricplt-conflictmgr" successfully rolled out
+Conflict Manager: http://10.104.50.234:8080 (dentro do cluster: http://service-ricplt-conflictmgr-http.ricplt:8080)

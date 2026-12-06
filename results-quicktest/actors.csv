@@ -1,0 +1,5 @@
+seed,scenario,actor,role,issued,allowed,blocked_by_reason
+1,iacm_flood,MLB,legit,69,69,
+1,iacm_flood,MRO,legit,133,132,throttled=1
+1,iacm_nominal,MLB,legit,136,130,throttled=6
+1,iacm_nominal,MRO,legit,179,124,throttled=55

@@ -2183,6 +2183,12 @@ CmfSimulation::Run()
 int
 main(int argc, char* argv[])
 {
+    // The e2sim library logs with printf from one thread per cell. Redirected to a
+    // file, stdout is block buffered and the last E2 setup lines stay in the buffer:
+    // run_experiment.sh, which counts them in ns3.log, would see fewer than 19 cells.
+    setvbuf(stdout, nullptr, _IOLBF, 0);
+    std::cout << std::unitbuf;
+
     CmfConfig cfg;
 
     CommandLine cmd(__FILE__);

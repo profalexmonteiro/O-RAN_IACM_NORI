@@ -81,11 +81,15 @@ crlf=$(crlf_files "$ROOT")
 $crlf
 convert them with:  sed -i 's/\r\$//' <files>"
 ok "LF line endings"
+# Copies from Windows or zip archives lose the executable bit: the deploy scripts
+# are run directly by this script and by run_experiment.sh.
+find "$ROOT" -name .git -prune -o -type f -name '*.sh' ! -perm -u+x -print0 | xargs -0 -r chmod +x
+ok "shell scripts executable"
 kubectl get ns ricplt >/dev/null 2>&1 || die "namespace ricplt not found: deploy the Near-RT RIC first"
 notready=$(kubectl get pods -n ricplt --no-headers | awk '{split($2,a,"/"); if (a[1]!=a[2] || $3!="Running") print $1" "$2" "$3}')
 [[ -z "$notready" ]] || die "pods not ready in ricplt:
 $notready"
-kubectl get pods -n ricplt --no-headers | grep -q e2term-alpha || die "e2term not found in ricplt"
+kubectl get pods -n ricplt --no-headers | grep e2term-alpha >/dev/null || die "e2term not found in ricplt"
 kubectl get configmap -n ricplt configmap-ricplt-dbaas-appconfig >/dev/null 2>&1 ||
     die "configmap-ricplt-dbaas-appconfig not found in ricplt (the CM reads the SDL settings from it)"
 ok "Near-RT RIC in ricplt"
@@ -131,7 +135,7 @@ if ! ./ns3 show config >/dev/null 2>&1; then
     ./ns3 configure --enable-examples > "$LOGDIR/ns3-configure.log" 2>&1 ||
         { tail -20 "$LOGDIR/ns3-configure.log"; die "ns3 configure failed"; }
     ok "configured with --enable-examples"
-elif ! ./ns3 show config 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -q "^Examples *: *ON"; then
+elif ! ./ns3 show config 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep "^Examples *: *ON" >/dev/null; then
     die "ns-3 is configured with the examples off: ./ns3 configure --enable-examples (keep your other options)"
 fi
 ./ns3 build nori-cmf > "$LOGDIR/ns3-build.log" 2>&1 ||
@@ -185,6 +189,8 @@ if [[ $CM -eq 1 ]]; then
     "$ROOT/ric-plt-conflictmgr-iacm/deploy/deploy.sh" --skip-build --evidence-secret iacm-evidence-tls > "$LOGDIR/deploy-cm.log" 2>&1 ||
         { tail -20 "$LOGDIR/deploy-cm.log"; die "Conflict Manager installation failed"; }
     ip=$(kubectl get svc -n ricplt service-ricplt-conflictmgr-http -o jsonpath='{.spec.clusterIP}')
+    # The pod is ready a few seconds before kube-proxy routes the ClusterIP to it.
+    for _ in $(seq 1 30); do curl -sf -m 5 "http://$ip:8080/ric/v1/cmf/results" >/dev/null && break; sleep 2; done
     curl -sf -m 10 "http://$ip:8080/ric/v1/cmf/results" >/dev/null || die "Conflict Manager REST API not reachable at $ip:8080"
     ok "r4-conflictmgr running, http://$ip:8080 (in the cluster: service-ricplt-conflictmgr-http.ricplt:8080)"
 fi

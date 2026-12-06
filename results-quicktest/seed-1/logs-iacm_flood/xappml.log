@@ -1,0 +1,608 @@
+{"ts": 1796456132053, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Initializing the ML xApp."}
+1796456132053 8/RMR [INFO] ric message routing library on SI95 p=4560 mv=3 flg=02 id=a (d5197f5 4.8.0 built: Apr 24 2024)
+1796456132053 8/RMR [INFO] dump_env: RMR_BIND_IF = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_RTG_SVC = '4561'
+1796456132053 8/RMR [INFO] dump_env: RMR_RTG_SVC = '4561'
+1796456132053 8/RMR [INFO] dump_env: RMR_SEED_RT = '/opt/route/routes.rt'
+1796456132053 8/RMR [INFO] dump_env: RMR_SEED_MEMAP = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_RTG_ISRAW = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_VCTL_FILE = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_SRC_NAMEONLY = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_WARNINGS = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_SRC_ID = 'service-ricxapp-xappml-rmr.ricxapp'
+1796456132053 8/RMR [INFO] dump_env: RMR_HR_LOG = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_LOG_VLEVEL = '4'
+1796456132053 8/RMR [INFO] dump_env: RMR_CTL_PORT = <unset>
+1796456132053 8/RMR [INFO] dump_env: RMR_RTREQ_FREQ = <unset>
+1796456132053 8/RMR [INFO] listen port = 4560
+1796456132053 8/RMR [INFO] rmr_init: dynamic route table for context on port 4560
+1796456132054 8/RMR [INFO] mt_receive: pid=139688925341376  registering SI95 data callback and waiting
+1796456132054 8/RMR [INFO] rmr_rtc: RT request frequency set to: 5 seconds1796456132055 8/RMR [INFO] listen port = 4561
+1796456132056 8/RMR [INFO] mt_receive: pid=139688845244096  registering SI95 data callback and waiting
+{"ts": 1796456132196, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Post initialization called."}
+{"ts": 1796456132196, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Detected a config change event."}
+{"ts": 1796456132196, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "New config data: {'name': 'xappml', 'version': '1.0.0', 'containers': [{'image': {'name': 'xappml', 'registry': '127.0.0.1:5001', 'tag': '1.0.0'}, 'name': 'xappmlcontainer'}], 'messaging': {'ports': [{'container': 'xappmlcontainer', 'description': 'http service', 'name': 'http', 'port': 8080}, {'container': 'xappmlcontainer', 'description': 'rmr route port for bouncer xapp', 'name': 'rmrroute', 'port': 4561}, {'container': 'xappmlcontainer', 'description': 'rmr data port', 'name': 'rmrdata', 'policies': [1], 'port': 4560, 'rxMessages': ['RIC_SUB_RESP', 'RIC_SUB_DEL_RESP', 'RIC_INDICATION'], 'txMessages': ['RIC_SUB_REQ', 'RIC_SUB_DEL_REQ', 'RIC_CONTROL_REQ']}]}, 'readinessProbe': {'httpGet': {'path': 'ric/v1/health/ready', 'port': 8080}, 'initialDelaySeconds': 5, 'periodSeconds': 15}, 'livenessProbe': {'httpGet': {'path': 'ric/v1/health/alive', 'port': 8080}, 'initialDelaySeconds': 5, 'periodSeconds': 15}}."}
+{"ts": 1796456132196, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Starting HTTP server."}
+{"ts": 1796456132198, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "xApp is ready."}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03500000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_734_373_0000000b, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03137000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03300000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03100000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03800000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03136000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03135000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_734_373_00000016, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03400000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03138000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03200000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03139000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03131000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03132000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03600000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03700000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03900000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03130000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03133000, connection status: 2"}
+{"ts": 1796456132261, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Registered gNB: gnb_131_313_03134000, connection status: 2"}
+{"ts": 1796456132277, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03500000"}
+{"ts": 1796456132277, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03500000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132320, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03500000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132320, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_734_373_0000000b"}
+{"ts": 1796456132320, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_0000000b', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132337, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_734_373_0000000b. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132339, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03137000"}
+{"ts": 1796456132339, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03137000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132377, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03137000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132377, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03300000"}
+{"ts": 1796456132377, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03300000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132404, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03300000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132404, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03100000"}
+{"ts": 1796456132404, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03100000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132453, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03100000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132453, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03800000"}
+{"ts": 1796456132453, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03800000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132459, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03800000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132459, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03136000"}
+{"ts": 1796456132459, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03136000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132502, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03136000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132502, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03135000"}
+{"ts": 1796456132502, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03135000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132543, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03135000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132543, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_734_373_00000016"}
+{"ts": 1796456132543, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_00000016', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132546, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_734_373_00000016. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132546, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03400000"}
+{"ts": 1796456132546, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03400000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132548, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03400000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132548, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03138000"}
+{"ts": 1796456132548, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03138000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132551, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03138000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132551, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03200000"}
+{"ts": 1796456132551, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03200000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132553, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03200000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132553, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03139000"}
+{"ts": 1796456132553, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03139000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132555, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03139000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132556, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03131000"}
+{"ts": 1796456132556, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03131000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132558, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03131000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132558, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03132000"}
+{"ts": 1796456132558, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03132000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132560, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03132000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132560, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03600000"}
+{"ts": 1796456132560, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03600000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132562, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03600000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132562, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03700000"}
+{"ts": 1796456132562, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03700000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132564, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03700000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132565, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03900000"}
+{"ts": 1796456132565, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03900000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132567, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03900000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132567, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03130000"}
+{"ts": 1796456132567, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03130000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132569, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03130000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132569, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03133000"}
+{"ts": 1796456132569, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03133000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132572, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03133000. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456132572, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03134000"}
+{"ts": 1796456132572, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03134000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456132574, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_131_313_03134000. Status code: 503, reason: Service Unavailable"}
+10.244.0.1 - - [05/Dec/2026 07:35:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:35:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:35:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:36:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:36:10] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:36:16] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:36:25] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:36:31] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796456193929 8/RMR [WARN] rmr_rtc: unable to unlink old static table: /opt/route/routes.rt.stash: No such file or directory
+1796456193929 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456193929 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456193961 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456194997 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456195009 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456195054 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456196071 8/RMR [INFO] sends: ts=1796456196 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456196089 8/RMR [INFO] sends: ts=1796456196 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456196089 8/RMR [INFO] sends: ts=1796456196 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456196089 8/RMR [INFO] sends: ts=1796456196 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456196089 8/RMR [INFO] sends: ts=1796456196 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456196089 8/RMR [INFO] sends: ts=1796456196 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456199023 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456199027 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456199033 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456199796 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456199796 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456199821 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456200139 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456200141 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456200141 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:36:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456200581 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456200586 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456200592 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456200755 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456200755 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456200755 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456201641 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456201643 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456201644 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456201995 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456201997 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456202008 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456202858 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456202886 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456202892 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456203079 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456203101 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456203104 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456203441 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456203441 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456203441 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456204020 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456204021 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456204043 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456204578 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456204589 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456204590 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456205317 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456205317 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456205329 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456205711 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456205713 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456205713 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456205968 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456205968 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456205968 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:36:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796456206712 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456206714 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456206714 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456207351 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456207351 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456207361 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456207942 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456207942 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456207947 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456208254 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456208267 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456208269 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456213093 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456213095 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456213480 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456213482 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456213551 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456213554 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456213652 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456213658 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456213931 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456213933 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456214229 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456214232 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456214339 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456214341 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456214446 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456214446 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456214448 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456214448 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456214753 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456214753 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456215096 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456215097 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456215212 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456215212 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456215213 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+{"ts": 1796456215270, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Received GET /ric/v1/resubscribe request, resubscribing to E2 Nodes"}
+10.244.0.1 - - [05/Dec/2026 07:36:55] "GET /ric/v1/resubscribe HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:36:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456215320, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03137000"}
+{"ts": 1796456215322, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03137000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:37:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456225384, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03137000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456225384, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03132000"}
+{"ts": 1796456225384, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03132000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+1796456227343 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456227346 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456227346 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456227346 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456227346 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456227346 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456227346 8/RMR [INFO] sends: ts=1796456227 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [05/Dec/2026 07:37:10] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456235406, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03132000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456235406, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_734_373_0000000b"}
+{"ts": 1796456235406, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_0000000b', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456235408, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_734_373_0000000b. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456235408, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03131000"}
+{"ts": 1796456235408, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03131000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:37:16] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:37:25] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456245420, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03131000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456245420, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03134000"}
+{"ts": 1796456245420, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03134000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:37:31] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456255471, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03134000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456255471, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03600000"}
+{"ts": 1796456255472, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03600000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] sends: ts=1796456258 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456258497 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456258497 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456258497 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:37:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456265528, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03600000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456265528, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03400000"}
+{"ts": 1796456265528, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03400000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:37:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:37:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456275539, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03400000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456275539, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03136000"}
+{"ts": 1796456275540, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03136000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:38:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456285653, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03136000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456285653, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03900000"}
+{"ts": 1796456285653, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03900000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456289619 8/RMR [INFO] sends: ts=1796456289 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [05/Dec/2026 07:38:10] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456295748, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03900000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456295782, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_734_373_00000016"}
+{"ts": 1796456295782, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_734_373_00000016', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+{"ts": 1796456295818, "crit": "ERROR", "id": "XappMl", "mdc": {}, "msg": "Failed to subscribe to node gnb_734_373_00000016. Status code: 503, reason: Service Unavailable"}
+{"ts": 1796456295818, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03133000"}
+{"ts": 1796456295818, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03133000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:38:16] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:38:25] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456305851, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03133000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456305851, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03700000"}
+{"ts": 1796456305852, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03700000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:38:31] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456315892, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03700000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456315892, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03800000"}
+{"ts": 1796456315892, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03800000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:38:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456320857 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456320864 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456320864 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456320864 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456320864 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456320864 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456320864 8/RMR [INFO] sends: ts=1796456320 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456323699 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456323702 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456323731 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+{"ts": 1796456325912, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03800000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456325912, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03200000"}
+{"ts": 1796456325912, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03200000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:38:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:38:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456335918, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03200000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456335918, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03500000"}
+{"ts": 1796456335918, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03500000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:39:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456345989, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03500000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456345992, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03138000"}
+{"ts": 1796456345992, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03138000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:39:10] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456351897 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456351898 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456351898 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456351898 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456351898 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456351898 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456351898 8/RMR [INFO] sends: ts=1796456351 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+{"ts": 1796456356097, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03138000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456356117, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03100000"}
+{"ts": 1796456356117, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03100000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:39:16] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:39:25] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456366209, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03100000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456366209, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03135000"}
+{"ts": 1796456366209, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03135000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:39:31] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456376340, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03135000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456376353, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03139000"}
+{"ts": 1796456376353, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03139000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:39:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456382161 8/RMR [INFO] sends: ts=1796456382 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+{"ts": 1796456386571, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03139000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456386571, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03130000"}
+{"ts": 1796456386571, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03130000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:39:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796456388504 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456388504 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456388504 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:39:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+{"ts": 1796456396586, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03130000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+{"ts": 1796456396586, "crit": "INFO", "id": "XappMl", "mdc": {}, "msg": "Subscribing to node gnb_131_313_03300000"}
+{"ts": 1796456396586, "crit": "DEBUG", "id": "XappMl", "mdc": {}, "msg": "Subscription request: {'SubscriptionId': '', 'ClientEndpoint': {'Host': 'service-ricxapp-xappml-http.ricxapp', 'HTTPPort': 8080, 'RMRPort': 4560}, 'Meid': 'gnb_131_313_03300000', 'RANFunctionID': 200, 'E2SubscriptionDirectives': {'E2TimeoutTimerValue': 2, 'E2RetryCount': 2, 'RMRRoutingNeeded': True}, 'SubscriptionDetails': [{'XappEventInstanceId': 56341, 'EventTriggers': [], 'ActionToBeSetupList': [{'ActionID': 0, 'ActionType': 'report', 'ActionDefinition': [], 'SubsequentAction': {'SubsequentActionType': 'continue', 'TimeToWait': 'w10ms'}}]}]}"}
+10.244.0.1 - - [05/Dec/2026 07:40:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+{"ts": 1796456406601, "crit": "WARNING", "id": "XappMl", "mdc": {}, "msg": "Subscribe request to node gnb_131_313_03300000 failed: HTTPConnectionPool(host='service-ricplt-submgr-http.ricplt.svc.cluster.local', port=8088): Read timed out. (read timeout=10)"}
+10.244.0.1 - - [05/Dec/2026 07:40:10] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456413575 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456413577 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456413577 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456413577 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456413577 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456413577 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456413577 8/RMR [INFO] sends: ts=1796456413 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [05/Dec/2026 07:40:16] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:40:25] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:40:31] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:40:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456444648 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmlb-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456444650 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappattacker-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456444650 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=10.111.38.168:38000 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456444650 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricxapp-xappmro-rmr.ricxapp:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456444650 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-submgr-rmr.ricplt:4560 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456444650 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-e2mgr-rmr.ricplt:3801 open=0 succ=0 fail=0 (hard=0 soft=0)
+1796456444650 8/RMR [INFO] sends: ts=1796456444 src=service-ricxapp-xappml-rmr.ricxapp:4560 target=service-ricplt-a1mediator-rmr.ricplt:4562 open=0 succ=0 fail=0 (hard=0 soft=0)
+10.244.0.1 - - [05/Dec/2026 07:40:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796456453537 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456453537 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456453538 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:40:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:10] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:16] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:25] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:31] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:40] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+10.244.0.1 - - [05/Dec/2026 07:41:46] "GET /ric/v1/health/ready HTTP/1.1" 200 -
+1796456508425 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456508429 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456508433 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456508566 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456508568 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456508568 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509000 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456509008 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509148 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509284 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456509285 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509290 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509424 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456509426 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509436 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509563 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456509563 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509585 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509723 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456509733 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509733 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509965 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456509967 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456509967 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510480 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510480 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510485 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510492 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510492 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510492 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510548 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510553 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510557 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510767 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510767 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510767 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510817 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510817 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510817 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510829 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510829 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510829 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510865 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510866 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510866 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510870 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510870 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510871 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510877 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510877 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510877 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510981 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456510985 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456510985 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511062 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511062 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511062 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511123 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511123 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511123 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511266 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511280 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511291 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511347 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511352 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511355 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511380 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511380 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511381 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511809 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511810 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511810 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511816 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511816 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511817 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511906 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456511906 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456511906 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512065 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456512067 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512069 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512279 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456512282 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512282 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512341 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456512341 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512341 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512359 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456512359 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456512376 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:41:55] "GET /ric/v1/health/alive HTTP/1.1" 200 -
+1796456518540 8/RMR [INFO] latest route table info saved in: /opt/route/routes.rt.stash
+1796456518540 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+1796456518540 8/RMR [INFO] rmr_rtc: sending table state: (OK <id-missing> 
+) state=0 whid=0 table=(null)
+10.244.0.1 - - [05/Dec/2026 07:42:01] "GET /ric/v1/health/ready HTTP/1.1" 200 -

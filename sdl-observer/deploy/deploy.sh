@@ -54,17 +54,19 @@ EOF
     openssl x509 -req -in "$TMP/cli.csr" -CA "$TMP/ca.crt" -CAkey "$TMP/ca.key" -CAcreateserial \
         -out "$TMP/cli.crt" -days 365 -extfile "$TMP/cli.ext" 2>/dev/null
 
+    # delete + create instead of "create --dry-run=client | apply": the RIC VM runs
+    # kubectl 1.16, which only knows the boolean --dry-run. Both secrets are recreated
+    # together: they share the CA generated above.
+    kubectl delete secret -n $NAMESPACE iacm-evidence-tls sdl-observer-tls --ignore-not-found
     kubectl create secret generic iacm-evidence-tls -n $NAMESPACE \
         --from-file=tls.crt="$TMP/srv.crt" \
         --from-file=tls.key="$TMP/srv.key" \
-        --from-file=client-ca.crt="$TMP/ca.crt" \
-        --dry-run=client -o yaml | kubectl apply -f -
+        --from-file=client-ca.crt="$TMP/ca.crt"
 
     kubectl create secret generic sdl-observer-tls -n $NAMESPACE \
         --from-file=tls.crt="$TMP/cli.crt" \
         --from-file=tls.key="$TMP/cli.key" \
-        --from-file=ca.crt="$TMP/ca.crt" \
-        --dry-run=client -o yaml | kubectl apply -f -
+        --from-file=ca.crt="$TMP/ca.crt"
 fi
 
 kubectl apply -f - <<EOF

@@ -83,6 +83,9 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# With pipefail, a reader that stops early (awk exit, grep -q, head) makes the writer
+# die of SIGPIPE and the pipeline fail: under set -e that ends the script without a
+# message. Pipelines here read their whole input.
 log() { echo "[$(date +%H:%M:%S)] $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -97,14 +100,18 @@ for s in $SEEDS; do [[ $s =~ ^[1-9][0-9]*$ ]] || die "invalid seed '$s' (positiv
     die "--sim-time and --warmup-time must be integers with warmup < sim time"
 
 svc_ip() { kubectl get svc -n $NAMESPACE "service-$NAMESPACE-$1-http" -o jsonpath='{.spec.clusterIP}'; }
+# The submgr service is headless and exposes only port 3800: its REST API (8088)
+# is reached at the pod IP, as the xApps do through the service DNS name.
+submgr_ip() { kubectl get pod -n $PLT_NAMESPACE -l app=$PLT_NAMESPACE-submgr -o jsonpath='{.items[0].status.podIP}'; }
+submgr_subs() { curl -sf -m 10 "http://$(submgr_ip):8088/ric/v1/subscriptions"; }  # fails when submgr hangs
 cm_ip() { kubectl get svc -n $PLT_NAMESPACE "service-$PLT_NAMESPACE-conflictmgr-http" -o jsonpath='{.spec.clusterIP}'; }
 
 wait_pod_ready() { # name
     local line
     for _ in $(seq 1 240); do
         line=$(kubectl get pods -n $NAMESPACE --no-headers 2>/dev/null | grep "^$NAMESPACE-$1-" || true)
-        if echo "$line" | grep -q " 1/1 "; then return 0; fi
-        if echo "$line" | grep -q "CrashLoopBackOff\|ErrImagePull\|ImagePullBackOff"; then
+        if [[ $line == *" 1/1 "* ]]; then return 0; fi
+        if [[ $line =~ CrashLoopBackOff|ErrImagePull|ImagePullBackOff ]]; then
             die "$1: $line"
         fi
         sleep 1
@@ -115,6 +122,23 @@ wait_pod_ready() { # name
 uninstall_xapp() { # name
     dms_cli uninstall "$1" $NAMESPACE >/dev/null 2>&1 || true
     while kubectl get pods -n $NAMESPACE --no-headers 2>/dev/null | grep "^$NAMESPACE-$1-" >/dev/null; do sleep 1; done
+}
+
+deregister_stale_xapps() {
+    # An xApp registers in the appmgr when it starts and should deregister when it
+    # stops; a pod removed by dms_cli uninstall stays registered. The rtmgr keeps
+    # the routes of such an xApp and pushes every route update to its missing
+    # endpoint, retrying, while the submgr waits: the subscriptions of the next
+    # xApps then time out. Run after every xApp of the scenario is uninstalled.
+    local ip x
+    ip=$(kubectl get svc -n $PLT_NAMESPACE service-$PLT_NAMESPACE-appmgr-http -o jsonpath='{.spec.clusterIP}')
+    for x in $(curl -sf -m 10 "http://$ip:8080/ric/v1/xapps" |
+               python3 -c 'import json, sys; print(" ".join(x["name"] for x in json.load(sys.stdin)))'); do
+        [[ " $ALL_XAPPS " == *" $x "* ]] || continue
+        curl -sf -m 10 -X POST -H 'Content-Type: application/json' \
+            -d "{\"appName\":\"$x\",\"appInstanceName\":\"$x\"}" "http://$ip:8080/ric/v1/deregister" >/dev/null &&
+            log "Deregistered the stale xApp $x from the appmgr" || log "WARNING: could not deregister $x from the appmgr"
+    done
 }
 
 reinstall_xapp() { # name
@@ -147,7 +171,7 @@ actor_name_for_xapp() {
 update_sdl_observer_actors() { # list of xapp names
     local map="" ip actor
     for x in "$@"; do
-        ip=$(kubectl get pods -n $NAMESPACE --no-headers -o wide 2>/dev/null | awk -v p="^$NAMESPACE-$x-" '$1 ~ p {print $6; exit}')
+        ip=$(kubectl get pods -n $NAMESPACE --no-headers -o wide 2>/dev/null | awk -v p="^$NAMESPACE-$x-" '$1 ~ p && !n++ {print $6}')
         actor=$(actor_name_for_xapp "$x")
         if [[ -n "$ip" ]]; then
             map="${map:+$map,}$ip=$actor"
@@ -209,6 +233,49 @@ clear_cmf_tables() {
 
 cm_info_field() { # json field -> value (stdin: JSON of /results)
     python3 -c 'import json,sys; v=json.load(sys.stdin)[sys.argv[1]]; print("\n".join(v) if isinstance(v,list) else v)' "$1"
+}
+
+connected_nodes() { # E2 nodes CONNECTED in e2mgr, one per line
+    local ip
+    ip=$(kubectl get svc -n $PLT_NAMESPACE service-$PLT_NAMESPACE-e2mgr-http -o jsonpath='{.spec.clusterIP}')
+    curl -sf -m 10 "http://$ip:3800/v1/nodeb/states" | python3 -c '
+import json, sys
+print("\n".join(n["inventoryName"] for n in json.load(sys.stdin) if n.get("connectionStatus") == "CONNECTED"))'
+}
+
+xapp_sub_count() { # xapp nodes (stdin: subscription list of submgr) -> nodes with a subscription of xapp
+    python3 -c '
+import json, sys
+xapp, nodes = sys.argv[1], set(sys.argv[2].split())
+subs = json.load(sys.stdin)
+print(len({s.get("Meid") for s in subs if "service-ricxapp-%s-" % xapp in json.dumps(s)} & nodes))' "$1" "$2"
+}
+
+subscribe_xapps() { # xapps: subscribe them one at a time and check each in the submgr
+    # Each xApp asks the submgr to subscribe it to every E2 node; the second and
+    # later ones are merged into the subscriptions of the first (the cell keeps a
+    # single KPM subscription). One xApp at a time, waiting until the submgr lists
+    # its subscriptions on every CONNECTED node (up to 240 s, the submgr may stop
+    # answering for a while).
+    local nodes total x subs n
+    nodes=$(connected_nodes | tr '\n' ' ') || nodes=""
+    total=$(echo $nodes | wc -w)
+    [[ $total -gt 0 ]] || { log "WARNING: no E2 node CONNECTED in e2mgr, xApp subscriptions not checked"; return 0; }
+    for x in "$@"; do
+        curl -sf -m 10 "http://$(svc_ip $x):8080/ric/v1/resubscribe" >/dev/null || log "WARNING: resubscribe $x failed"
+        n=0
+        for _ in $(seq 1 60); do
+            sleep 4
+            subs=$(submgr_subs) || continue
+            n=$(echo "$subs" | xapp_sub_count "$x" "$nodes") || n=0
+            [[ $n -ge $total ]] && break
+        done
+        if [[ $n -ge $total ]]; then
+            log "$x: subscribed to $n of $total E2 nodes"
+        else
+            log "WARNING: $x subscribed to $n of $total E2 nodes after 240 s"
+        fi
+    done
 }
 
 stop_ns3() {
@@ -297,7 +364,9 @@ run_scenario() { # seed scenario
     local cm_ip_addr cm info
     cm_ip_addr=$(cm_ip)
     cm="http://$cm_ip_addr:8080/ric/v1/cmf"
-    info=$(curl -sf "$cm/results") || die "Conflict Manager not reachable at $cm"
+    # The pod is ready a few seconds before kube-proxy routes the ClusterIP to it.
+    for _ in $(seq 1 30); do info=$(curl -sf -m 5 "$cm/results") && break; sleep 2; done
+    [[ -n "${info:-}" ]] || die "Conflict Manager not reachable at $cm"
     # Sem "| grep -q": com pipefail, o SIGPIPE de quem escreve faria o teste falhar.
     [[ $info == *'"scenario":"intent_aware_origin_cmf"'* ]] || die "Conflict Manager writes $info"
     [[ $(echo "$info" | cm_info_field files) == *verdict_* ]] ||
@@ -305,6 +374,7 @@ run_scenario() { # seed scenario
 
     log "Reinstalling the scenario xApps: $xapps"
     for x in $ALL_XAPPS; do uninstall_xapp "$x"; done
+    deregister_stale_xapps || log "WARNING: appmgr not reachable, stale xApp registrations not checked"
     for x in $xapps; do reinstall_xapp "$x"; done
     if [[ -n "$attacker_env" ]]; then
         # shellcheck disable=SC2086 # KEY=VALUE words
@@ -339,12 +409,17 @@ run_scenario() { # seed scenario
     done
     if [[ "${n:-0}" -lt 19 ]]; then
         # With some cells outside the RIC the run does not represent the scenario.
+        # Usually connections left in the e2term queue by an earlier run (README,
+        # known issues): the main loop runs the scenario again.
         stop_ns3
-        die "only ${n:-0} of 19 cells completed the E2 setup in 120 s (see README, known issues); run again (finished runs are kept)"
+        log "only ${n:-0} of 19 cells completed the E2 setup in 120 s (see README, known issues)"
+        E2_SETUP_FAILED=1
+        return 0
     fi
-    log "E2 setup: ${n}/19 cells connected; resubscribing the xApps"
+    log "E2 setup: ${n}/19 cells connected; subscribing the xApps one at a time"
     sleep 3
-    for x in $xapps; do curl -sf -m 10 "http://$(svc_ip $x):8080/ric/v1/resubscribe" >/dev/null || log "WARNING: resubscribe $x failed"; done
+    # shellcheck disable=SC2086
+    subscribe_xapps $xapps
 
     local checked=0 start elapsed rows dir
     start=$(date +%s)
@@ -357,13 +432,33 @@ run_scenario() { # seed scenario
             checked=1
             info=$(curl -sf "$cm/results" || echo '{"directory":"","files":[]}')
             dir=$(echo "$info" | cm_info_field directory)
-            # Only the files of this run: the directory keeps those of earlier runs.
-            if ! (cd "$dir" 2>/dev/null && echo "$info" | cm_info_field files | grep '^bs-' |
-                    xargs -r awk -F, 'FNR>1 && ($4!="0.0" || $5!="1.0" || $6!="0.08") {found=1; exit} END {exit !found}'); then
-                log "WARNING: no xApp decision has reached the cells through the CM yet: check the xApp logs" \
-                    "(kubectl logs -n $NAMESPACE deploy/$NAMESPACE-xappmro) and the E2 subscriptions"
+            # Every xApp that issues decisions in this scenario must have a verdict in
+            # the audit trail of this run (only the files of this run: the directory
+            # keeps those of earlier runs). ML only writes to SDL; the attacker issues
+            # decisions in the flood, low_and_slow, framing and all modes.
+            local expected="" missing
+            for x in $xapps; do
+                case "$x" in
+                    xappmro|xappmlb|xappfocused) expected+=" $(actor_name_for_xapp "$x")" ;;
+                    xappattacker) [[ $attacker_env =~ ATTACKER_MODE=(flood|low_and_slow|framing|all) ]] &&
+                        expected+=" Attacker" ;;
+                esac
+            done
+            missing=$(echo "$info" | python3 -c '
+import csv, json, os, sys
+info, expected = json.load(sys.stdin), sys.argv[1].split()
+seen = set()
+for f in info["files"]:
+    if f.startswith("verdict_"):
+        with open(os.path.join(info["directory"], f)) as fh:
+            seen.update(r["source"] for r in csv.DictReader(fh))
+print(" ".join(a for a in expected if a not in seen))' "$expected" 2>/dev/null || echo "$expected")
+            if [[ -n "${missing// }" ]]; then
+                log "WARNING: no decision of${missing} has reached the CM yet: the run will not represent the" \
+                    "scenario. Check the E2 subscriptions in the xApp logs (kubectl logs -n $NAMESPACE" \
+                    "deploy/$NAMESPACE-<xapp>: 'Subscribe request ... failed') and the submgr (README, known issues)"
             else
-                log "xApp decisions are flowing through the CM"
+                log "xApp decisions are flowing through the CM:${expected}"
             fi
         fi
     done
@@ -400,9 +495,19 @@ json.dump({"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
 PY
 }
 
+# Not "run_scenario || ...": set -e is off inside a function called from a || list.
+E2_ATTEMPTS=3
 for seed in $SEEDS; do
     for sc in $SCENARIOS; do
-        run_scenario "$seed" "$sc"
+        for attempt in $(seq 1 $E2_ATTEMPTS); do
+            E2_SETUP_FAILED=0
+            run_scenario "$seed" "$sc"
+            [[ $E2_SETUP_FAILED -eq 1 ]] || break
+            [[ $attempt -lt $E2_ATTEMPTS ]] ||
+                die "seed $seed, $sc: E2 setup incomplete in $E2_ATTEMPTS attempts; run again (finished runs are kept)"
+            log "seed $seed, $sc: E2 setup incomplete, attempt $((attempt + 1)) of $E2_ATTEMPTS in 30 s"
+            sleep 30
+        done
     done
 done
 

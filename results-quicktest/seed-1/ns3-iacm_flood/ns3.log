@@ -1,0 +1,5097 @@
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB1, clientPort 38471, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38471
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB2, clientPort 38472, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38472
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+In ns3::E2Term:  GNB[INFO ] %%about to register e2sm func desc for 200
+3
+, clientPort 38473, ricPort 36422, PlmnID [INFO ] %%about to register callback for subscription for func_id 200
+111
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38473
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+In ns3::E2Term:  GNB4, clientPort 38474, ricPort 36422, PlmnID 111
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38474
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+In ns3::E2Term:  GNB
+5, clientPort 38475, ricPort 36422, PlmnID [INFO ] %%about to register callback for subscription for func_id 200
+111
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38475
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB6, clientPort 38476, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38476
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB7, clientPort 38477, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38477
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+In ns3::E2Term:  GNB8, clientPort 38478, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38478
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB9, clientPort 38479, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38479
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB10, clientPort 38480, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38480
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB11, clientPort 38481, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38481
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB12, clientPort 38482, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38482
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB13, clientPort 38483, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38483
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB14, clientPort 38484, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38484
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+In ns3::E2Term:  GNB
+15, clientPort 38485, ricPort 36422, PlmnID 111
+[INFO ] %%about to register callback for subscription for func_id 200
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[INFO ] [SCTP] Binding client socket with source port 38485
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+In ns3::E2Term:  GNB
+16, clientPort 38486, ricPort 36422[INFO ] %%about to register callback for subscription for func_id 200
+, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38486
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+In ns3::E2Term:  GNB17, clientPort 38487, ricPort 36422, PlmnID 111
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38487
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] %%about to register e2sm func desc for 200
+
+[INFO ] %%about to register callback for subscription for func_id 200
+[INFO ] %%about to register e2sm func desc for 300
+
+[INFO ] %%about to register callback for e2sm for func_id 300
+In ns3::E2Term:  GNB18, clientPort 38488, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38488
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+In ns3::E2Term:  GNBReporting events, KPI samples19 and PM data, clientPort  to the Conflict Manager at http://10.104.50.234:808038489
+, ricPort 36422, PlmnID 111
+[UNCON] Start E2 Agent (E2 Simulator)
+[UNCON] Current Log level is 2
+[INFO ] [SCTP] Binding client socket with source port 38489
+[INFO ] [SCTP] Connecting to server at 10.244.0.137:36422 ...
+Built-in MRO/MLB emulation disabled: only RIC Control Requests change the cell parameters
+[INFO ] [SCTP] Connection established
+[INFO ] About to register a function
+[INFO ] About to register a function
+[INFO ] [SCTP] Sent E2-SETUP-REQUEST
+[INFO ] [E2AP] Received SETUP-RESPONSE-SUCCESS
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 30
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-REQUEST
+[INFO ] %%we are getting the subscription callback for func id 200
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-DELETE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-SUBSCRIPTION-DELETE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 31
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 31
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 29
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] Send data to client_fd 29
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 30
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] Send data to client_fd 47
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 35
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 45
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 35
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 41
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 41
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] [E2AP] Received RIC-CONTROL-REQUEST
+[INFO ] %%we are getting the e2sm callback for func id 300
+
+[INFO ] [SCTP] Sent E2-SERVICE-UPDATE
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+[INFO ] Send data to client_fd 30
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 44
+[INFO ] Send data to client_fd 40
+[INFO ] Send data to client_fd 42
+[INFO ] Send data to client_fd 41
+[INFO ] Send data to client_fd 45
+[INFO ] Send data to client_fd 47
+[INFO ] Send data to client_fd 33
+[INFO ] Send data to client_fd 35
+[INFO ] Send data to client_fd 31
+[INFO ] Send data to client_fd 29
+
+==================== NORI CMF summary ====================
+Simulated time              : 300 s (warm-up 50 s discarded)
+Base stations / users       : 19 / 380
+----------------------------------------------------------
+Mean BS load                : 0.777606
+Mean user satisfaction      : 0.947343
+Mean load-balancing (Jain)  : 0.898408
+----------------------------------------------------------
+Handovers                   : 959
+Ping-pong handovers         : 184
+Radio link failures         : 80
+Call blockades              : 725
+----------------------------------------------------------
+Requests to the CM sent/lost: 6267 / 0
+==========================================================

@@ -1,0 +1,16 @@
+
+==================== NORI CMF summary ====================
+Simulated time              : 300 s (warm-up 50 s discarded)
+Base stations / users       : 19 / 380
+----------------------------------------------------------
+Mean BS load                : 0.795796
+Mean user satisfaction      : 0.943484
+Mean load-balancing (Jain)  : 0.910892
+----------------------------------------------------------
+Handovers                   : 971
+Ping-pong handovers         : 212
+Radio link failures         : 85
+Call blockades              : 767
+----------------------------------------------------------
+Requests to the CM sent/lost: 6267 / 0
+==========================================================
