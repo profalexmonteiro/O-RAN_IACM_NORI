@@ -1,3 +1,0 @@
-deployment.apps/deployment-ricplt-sdl-observer configured
-service/service-ricplt-sdl-observer unchanged
-deployment "deployment-ricplt-sdl-observer" successfully rolled out

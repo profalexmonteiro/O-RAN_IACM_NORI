@@ -108,10 +108,13 @@ if [[ ! -d "$NORI" ]]; then
     ok "cloned $NORI_REPO"
 fi
 [[ -d "$NORI/.git" ]] || die "$NORI is not a git checkout: the patch needs one"
-if (cd "$NORI" && git apply --reverse --check "$PATCH" 2>/dev/null); then
+# examples/nori-cmf.cc is left out of the patch check and apply: the copy below
+# installs the version of this repository, newer than the one in the patch.
+NOEX=--exclude=examples/nori-cmf.cc
+if (cd "$NORI" && git apply --reverse --check $NOEX "$PATCH" 2>/dev/null); then
     ok "patch already applied"
-elif (cd "$NORI" && git apply --check "$PATCH" 2>"$LOGDIR/patch.log"); then
-    (cd "$NORI" && git apply "$PATCH")
+elif (cd "$NORI" && git apply --check $NOEX "$PATCH" 2>"$LOGDIR/patch.log"); then
+    (cd "$NORI" && git apply $NOEX "$PATCH")
     ok "patch applied"
 else
     cat "$LOGDIR/patch.log" >&2

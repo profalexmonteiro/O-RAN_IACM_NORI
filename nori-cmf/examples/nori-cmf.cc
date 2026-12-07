@@ -700,7 +700,11 @@ struct BaseStation
     // Estado E2.
     Ptr<E2Termination> e2Term;
     bool e2Subscribed{false};
-    E2Termination::RicSubscriptionRequest_rval_s e2SubParams{};
+    /// KPM subscriptions of the cell, one per RIC Action ID: every xApp subscribes
+    /// with its own Action ID, so that the submgr does not merge the subscriptions
+    /// (its merge path hangs on the Near-RT RIC of the VM). A new subscription with
+    /// the Action ID of an earlier one (resubscription of the same xApp) replaces it.
+    std::map<uint8_t, E2Termination::RicSubscriptionRequest_rval_s> e2Subs;
     /// Parâmetros que hoje pertencem a um xApp real na RIC; a emulação MRO/MLB
     /// embutida deixa de escrevê-los.
     std::set<RanParameter> ricOwned;
@@ -849,6 +853,7 @@ class CmfSimulation
     /// Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de
     /// HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.
     void SendKpmIndication(uint32_t bsIdx);
+    void AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params);
     /// Marca o parâmetro como controlado por um xApp real (a emulação deixa de
     /// escrevê-lo) e aplica a decisão.
     void ApplyRicDecision(ControlDecision d);
@@ -1983,10 +1988,27 @@ void
 CmfSimulation::KpmSubscriptionCallback(uint32_t bsIdx, E2AP_PDU_t* pdu)
 {
     NS_LOG_INFO("RIC Subscription Request received for cell " << m_bs[bsIdx].id);
-    m_bs[bsIdx].e2SubParams = m_bs[bsIdx].e2Term->ProcessRicSubscriptionRequest(pdu);
-    m_bs[bsIdx].e2Subscribed = true;
+    E2Termination::RicSubscriptionRequest_rval_s params =
+        m_bs[bsIdx].e2Term->ProcessRicSubscriptionRequest(pdu);
     // O callback roda na thread do e2sim; volta para a thread do simulador.
-    Simulator::ScheduleWithContext(1, Seconds(0), &CmfSimulation::SendKpmIndication, this, bsIdx);
+    Simulator::ScheduleWithContext(1, Seconds(0), &CmfSimulation::AddKpmSubscription, this, bsIdx, params);
+}
+
+void
+CmfSimulation::AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params)
+{
+    BaseStation& bs = m_bs[bsIdx];
+    bs.e2Subs[params.actionId] = params;
+    NS_LOG_INFO("Cell " << bs.id << ": KPM subscription for RIC Action ID "
+                        << static_cast<int>(params.actionId) << " (" << bs.e2Subs.size()
+                        << " subscription(s))");
+    // A single periodic chain per cell, started by its first subscription: the
+    // indication timing does not depend on how many xApps subscribe.
+    if (!bs.e2Subscribed)
+    {
+        bs.e2Subscribed = true;
+        SendKpmIndication(bsIdx);
+    }
 }
 
 void
@@ -2066,19 +2088,24 @@ CmfSimulation::SendKpmIndication(uint32_t bsIdx)
     msgValues.m_cellMeasurementItems = cellItems;
     auto message = Create<KpmIndicationMessage>(msgValues);
 
-    auto* pdu = new E2AP_PDU;
-    encoding::generate_e2apv1_indication_request_parameterized(pdu,
-                                                              bs.e2SubParams.requestorId,
-                                                              bs.e2SubParams.instanceId,
-                                                              bs.e2SubParams.ranFuncionId,
-                                                              bs.e2SubParams.actionId,
-                                                              1,
-                                                              (uint8_t*)header->m_buffer,
-                                                              header->m_size,
-                                                              (uint8_t*)message->m_buffer,
-                                                              message->m_size);
-    bs.e2Term->SendE2Message(pdu);
-    delete pdu;
+    // The same indication (same header and message, built once) to every
+    // subscription of the cell: each xApp receives the same data at the same time.
+    for (const auto& [actionId, sp] : bs.e2Subs)
+    {
+        auto* pdu = new E2AP_PDU;
+        encoding::generate_e2apv1_indication_request_parameterized(pdu,
+                                                                  sp.requestorId,
+                                                                  sp.instanceId,
+                                                                  sp.ranFuncionId,
+                                                                  sp.actionId,
+                                                                  1,
+                                                                  (uint8_t*)header->m_buffer,
+                                                                  header->m_size,
+                                                                  (uint8_t*)message->m_buffer,
+                                                                  message->m_size);
+        bs.e2Term->SendE2Message(pdu);
+        delete pdu;
+    }
 
     if (now + m_cfg.e2Periodicity <= m_cfg.simTime + 1e-9)
     {

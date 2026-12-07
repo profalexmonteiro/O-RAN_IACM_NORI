@@ -434,12 +434,12 @@ run_scenario() { # seed scenario
             dir=$(echo "$info" | cm_info_field directory)
             # Every xApp that issues decisions in this scenario must have a verdict in
             # the audit trail of this run (only the files of this run: the directory
-            # keeps those of earlier runs). ML only writes to SDL; the attacker issues
-            # decisions in the flood, low_and_slow, framing and all modes.
+            # keeps those of earlier runs). The attacker issues decisions in the
+            # flood, low_and_slow, framing and all modes.
             local expected="" missing
             for x in $xapps; do
                 case "$x" in
-                    xappmro|xappmlb|xappfocused) expected+=" $(actor_name_for_xapp "$x")" ;;
+                    xappmro|xappmlb|xappml|xappfocused) expected+=" $(actor_name_for_xapp "$x")" ;;
                     xappattacker) [[ $attacker_env =~ ATTACKER_MODE=(flood|low_and_slow|framing|all) ]] &&
                         expected+=" Attacker" ;;
                 esac

@@ -853,7 +853,11 @@ class XappMlb:
                     "EventTriggers": [],
                     "ActionToBeSetupList": [
                         {
-                            "ActionID": 0,
+                            # Action ID próprio deste xApp (MRO 0, MLB 1, ML 2, Focused 3, Attacker 4):
+                            # inscrições idênticas de xApps diferentes seriam fundidas pelo submgr,
+                            # cujo caminho de merge trava a Near-RT RIC da VM; o nori-cmf.cc envia
+                            # cada indicação KPM a todas as inscrições da célula.
+                            "ActionID": 1,
                             "ActionType": "report",
                             "ActionDefinition": [],
                             "SubsequentAction": {

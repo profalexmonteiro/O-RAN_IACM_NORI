@@ -1,3 +1,0 @@
-seed,scenario,mean_bs_load,mean_user_satisfaction,call_blockades,rlfs,handovers,ping_pong_handovers,mean_lb_ratio,mean_cio,mean_hyst,mean_ttt,attacker_issued,attack_success,containment_s,legit_issued,legit_fp,legit_fp_max_xapp,legit_quarantine,legit_priority_block,restrictions_attacker,restrictions_legit,suspensions_attacker,suspensions_legit,attribution_precision,origin_CAI,origin_CA_F,origin_CA_I,origin_CU,dcd,icd,samples,base_stations
-1,iacm_nominal,0.7870,0.9444,757,81,911,166,0.9057,0.3032,1.8695,0.1834,0,nan,nan,315,0.1937,0.3073,0.0,0.0,0,0,0,0,nan,0,0,4,95,0,0,250,19
-1,iacm_flood,0.7776,0.9473,725,80,959,184,0.8984,0.1238,1.4435,0.0837,0,nan,nan,202,0.0050,0.0075,0.0,0.0,0,0,0,0,nan,0,0,3,67,0,0,250,19
