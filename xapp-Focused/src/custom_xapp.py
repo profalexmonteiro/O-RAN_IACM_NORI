@@ -421,8 +421,14 @@ class XappFocused:
     def _filter_through_cmf(
         self, cell_id: Optional[int], decisions: List[Tuple[int, float]]
     ) -> List[Tuple[int, float]]:
+        """
+        Submete cada decisão (parameter_id, value) ao componente CM
+        (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as
+        permitidas. Falha de comunicação ou ausência de célula recusa a decisão
+        (fail-closed, como o MRO e o MLB).
+        """
         if cell_id is None:
-            return decisions
+            return []
 
         approved: List[Tuple[int, float]] = []
         for parameter_id, value in decisions:
@@ -432,15 +438,16 @@ class XappFocused:
                     json=cmf_control_message(CMF_SOURCE_NAME, cell_id, parameter_id, value),
                     timeout=CMF_TIMEOUT_S,
                 )
-                allowed = resp.status_code == 200 and bool(resp.json().get("allowed", True))
+                payload = resp.json() if resp.status_code == 200 else {}
+                allowed = isinstance(payload, dict) and payload.get("allowed") is True
                 if resp.status_code == 200 and not allowed:
                     self.logger.info(
                         f"Cell {cell_id}: CMF rejected parameter {parameter_id}={value} "
-                        f"({resp.json().get('reason', 'no reason given')})"
+                        f"({(payload.get('reason', 'no reason given') if isinstance(payload, dict) else 'invalid verdict')})"
                     )
-            except requests.exceptions.RequestException as exc:
-                self.logger.warning(f"CMF unreachable ({exc}), allowing by default")
-                allowed = True
+            except (requests.exceptions.RequestException, ValueError) as exc:
+                self.logger.warning(f"CMF verdict unavailable ({exc}), blocking control")
+                allowed = False
             if allowed:
                 approved.append((parameter_id, value))
         return approved

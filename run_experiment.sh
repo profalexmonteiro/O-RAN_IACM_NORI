@@ -481,9 +481,10 @@ PY
     done
     curl -sf "http://$cm_ip_addr:8080/ric/v1/cmf/conflicts" > "$logs/conflicts.json" || true
 
-    # Decisions without a valid CM verdict: blocked by the fail-closed xApps (MRO, MLB:
-    # "CMF verdict unavailable") or applied without mitigation by the fail-open ones
-    # ("CMF unreachable"). Either way the run did not go through the CM as designed.
+    # Decisions without a valid CM verdict: blocked by the fail-closed legitimate xApps
+    # (MRO, MLB, ML, Focused: "CMF verdict unavailable") or applied without mitigation
+    # by the fail-open Attacker ("CMF unreachable"). Either way the run did not go
+    # through the CM as designed.
     local unavailable="" cnt bad=0
     for x in $xapps; do
         cnt=$(grep -cE "CMF verdict unavailable|CMF unreachable" "$logs/$x.log" 2>/dev/null || true)

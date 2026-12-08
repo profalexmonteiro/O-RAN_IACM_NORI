@@ -541,6 +541,8 @@ class XappAttacker:
                         f"({resp.json().get('reason', 'no reason given')})"
                     )
             except requests.exceptions.RequestException as exc:
+                # Fail-open de propósito: o adversário não espera a permissão do CM
+                # (os xApps legítimos MRO, MLB, ML e Focused são fail-closed).
                 self.logger.warning(f"CMF unreachable ({exc}), allowing by default")
                 allowed = True
             if allowed:
