@@ -72,7 +72,7 @@ CMF_EVALUATE_URL = os.environ.get(
 )
 ```
 
-Componente CM da Near-RT RIC (ric-plt-conflictmgr, o Conflict Mitigation Framework de Adamczyk & Kliks): toda decisão abaixo é submetida a ele *antes* de ir para a RAN e só segue se for permitida. Um timeout curto com comportamento fail-open impede que um CMF ausente ou caído bloqueie em silêncio todas as decisões de controle para sempre: o sistema apenas degrada para "sem mitigação de conflitos".
+Componente CM da Near-RT RIC (ric-plt-conflictmgr, o Conflict Mitigation Framework de Adamczyk & Kliks): toda decisão abaixo é submetida a ele *antes* de ir para a RAN e só segue com autorização explícita do CMF. para "sem mitigação de conflitos".
 
 O corpo da requisição é a mensagem de controle RAN do Conflict Mitigation Framework (Adamczyk & Kliks, IEEE ComMag 2023, template "DCD 1 E2 control message.json": source, command, targetParameter, targetValue, targetCell, timestamp, controlTimespan), mais os campos legados cellId/parameterId/value entendidos pelo Conflict Manager (ric-plt-conflictmgr, /ric/v1/cmf/evaluate ou /ric/v1/cmf/control), componente de plataforma da Near-RT RIC no namespace ricplt (ric-plt-conflictmgr/deploy/deploy.sh).
 
@@ -256,7 +256,7 @@ Lê os contadores de handover/ping-pong/RLF e a histerese/TTT ativos informados 
     ) -> List[Tuple[int, float]]:
 ```
 
-Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Se cell_id não pôde ser extraído, as decisões passam sem filtro (não há chave para o banco do CMF). Se o CMF estiver inalcançável, a decisão é permitida (fail-open).
+Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Falha de comunicação ou ausência de célula recusa a decisão.
 
 ##### <a id="XappMro.build_ric_control_pdu"></a>XappMro.build_ric_control_pdu()
 

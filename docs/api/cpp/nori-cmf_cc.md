@@ -617,7 +617,11 @@ struct BaseStation
     // Estado E2.
     Ptr<E2Termination> e2Term;
     bool e2Subscribed{false};
-    E2Termination::RicSubscriptionRequest_rval_s e2SubParams{};
+    /// KPM subscriptions of the cell, one per RIC Action ID: every xApp subscribes
+    /// with its own Action ID, so that the submgr does not merge the subscriptions
+    /// (its merge path hangs on the Near-RT RIC of the VM). A new subscription with
+    /// the Action ID of an earlier one (resubscription of the same xApp) replaces it.
+    std::map<uint8_t, E2Termination::RicSubscriptionRequest_rval_s> e2Subs;
     /// Parâmetros que hoje pertencem a um xApp real na RIC; a emulação MRO/MLB
     /// embutida deixa de escrevê-los.
     std::set<RanParameter> ricOwned;
@@ -772,6 +776,7 @@ class CmfSimulation
     /// Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de
     /// HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.
     void SendKpmIndication(uint32_t bsIdx);
+    void AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params);
     /// Marca o parâmetro como controlado por um xApp real (a emulação deixa de
     /// escrevê-lo) e aplica a decisão.
     void ApplyRicDecision(ControlDecision d);
@@ -1106,6 +1111,13 @@ Trata a RIC Subscription Request da função KPM (thread do e2sim) e agenda o en
 ```cpp
 void
 CmfSimulation::KpmSubscriptionCallback(uint32_t bsIdx, E2AP_PDU_t* pdu)
+```
+
+#### <a id="CmfSimulation::AddKpmSubscription"></a>CmfSimulation::AddKpmSubscription()
+
+```cpp
+void
+CmfSimulation::AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params)
 ```
 
 #### <a id="CmfSimulation::SendKpmIndication"></a>CmfSimulation::SendKpmIndication()

@@ -481,16 +481,28 @@ PY
     done
     curl -sf "http://$cm_ip_addr:8080/ric/v1/cmf/conflicts" > "$logs/conflicts.json" || true
 
+    # Decisions without a valid CM verdict: blocked by the fail-closed xApps (MRO, MLB:
+    # "CMF verdict unavailable") or applied without mitigation by the fail-open ones
+    # ("CMF unreachable"). Either way the run did not go through the CM as designed.
+    local unavailable="" cnt bad=0
+    for x in $xapps; do
+        cnt=$(grep -cE "CMF verdict unavailable|CMF unreachable" "$logs/$x.log" 2>/dev/null || true)
+        unavailable+="${unavailable:+,}\"$(actor_name_for_xapp "$x")\":${cnt:-0}"
+        bad=$(( bad + ${cnt:-0} ))
+    done
+    [[ $bad -eq 0 ]] || log "WARNING: $bad xApp decisions had no valid CM verdict ({$unavailable}): see the xApp logs in $logs"
+
     # run.json marks the run as finished and records what compute_results.py
     # needs as ground truth (who is the attacker, which xApps were present).
-    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" <<'PY'
+    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" <<'PY'
 import json, sys, time
-path, seed, sc, xapps, env, sim, warm = sys.argv[1:]
+path, seed, sc, xapps, env, sim, warm, unavailable = sys.argv[1:]
 actors = {"xappmro": "MRO", "xappmlb": "MLB", "xappml": "ML", "xappfocused": "Focused", "xappattacker": "Attacker"}
 json.dump({"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
            "actors": [actors.get(x, x) for x in xapps.split()],
            "attacker": dict(kv.split("=", 1) for kv in env.split()),
            "simTime": int(sim), "warmupTime": int(warm),
+           "cmfVerdictUnavailable": json.loads(unavailable),
            "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, open(path, "w"), indent=1)
 PY
 }

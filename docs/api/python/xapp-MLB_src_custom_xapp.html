@@ -30,7 +30,7 @@
 <pre><code class="python">CMF_EVALUATE_URL = os.environ.get(
     &quot;CMF_EVALUATE_URL&quot;, &quot;http://service-ricplt-conflictmgr-http.ricplt:8080/ric/v1/cmf/evaluate&quot;
 )</code></pre>
-<p>Componente CM da Near-RT RIC (ric-plt-conflictmgr, o Conflict Mitigation Framework de Adamczyk &amp; Kliks): toda decisão abaixo é submetida a ele *antes* de ir para a RAN e só segue se for permitida. Um timeout curto com comportamento fail-open impede que um CMF ausente ou caído bloqueie em silêncio todas as decisões de controle para sempre: o sistema apenas degrada para "sem mitigação de conflitos".</p>
+<p>Componente CM da Near-RT RIC (ric-plt-conflictmgr, o Conflict Mitigation Framework de Adamczyk &amp; Kliks): toda decisão abaixo é submetida a ele *antes* de ir para a RAN e só segue com autorização explícita do CMF. para "sem mitigação de conflitos".</p>
 <p>O corpo da requisição é a mensagem de controle RAN do Conflict Mitigation Framework (Adamczyk &amp; Kliks, IEEE ComMag 2023, template "DCD 1 E2 control message.json": source, command, targetParameter, targetValue, targetCell, timestamp, controlTimespan), mais os campos legados cellId/parameterId/value entendidos pelo Conflict Manager (ric-plt-conflictmgr, /ric/v1/cmf/evaluate ou /ric/v1/cmf/control), componente de plataforma da Near-RT RIC no namespace ricplt (ric-plt-conflictmgr/deploy/deploy.sh).</p>
 <h3 id="CMF_TIMEOUT_S">CMF_TIMEOUT_S</h3>
 <pre><code class="python">CMF_TIMEOUT_S = 2</code></pre>
@@ -105,7 +105,7 @@
 <pre><code class="python">    def _filter_through_cmf(
         self, cell_id: Optional[int], decisions: List[Tuple[int, float]]
     ) -&gt; List[Tuple[int, float]]:</code></pre>
-<p>Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Se cell_id não pôde ser extraído, as decisões passam sem filtro (não há chave para o banco do CMF). Se o CMF estiver inalcançável, a decisão é permitida (fail-open).</p>
+<p>Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Falha de comunicação ou ausência de célula recusa a decisão.</p>
 <h5 id="XappMlb.build_ric_control_pdu">XappMlb.build_ric_control_pdu()</h5>
 <pre><code class="python">    def build_ric_control_pdu(self, decisions: List[Tuple[int, float]]) -&gt; bytes:</code></pre>
 <p>Codifica uma PDU E2AP RIC Control Request com uma E2SM-RC-ControlMessage-Format1 cuja ranParameters-List traz um RANParameter-Item por decisão (parameter_id, value). Os valores vão em mili-unidades (mili-dB para o CIO), na convenção decodificada por RicControlCallback() em nori-cmf.cc.</p>

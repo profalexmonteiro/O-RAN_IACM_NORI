@@ -470,7 +470,11 @@ WallClockRfc3339()</code></pre>
     // Estado E2.
     Ptr&lt;E2Termination&gt; e2Term;
     bool e2Subscribed{false};
-    E2Termination::RicSubscriptionRequest_rval_s e2SubParams{};
+    /// KPM subscriptions of the cell, one per RIC Action ID: every xApp subscribes
+    /// with its own Action ID, so that the submgr does not merge the subscriptions
+    /// (its merge path hangs on the Near-RT RIC of the VM). A new subscription with
+    /// the Action ID of an earlier one (resubscription of the same xApp) replaces it.
+    std::map&lt;uint8_t, E2Termination::RicSubscriptionRequest_rval_s&gt; e2Subs;
     /// Parâmetros que hoje pertencem a um xApp real na RIC; a emulação MRO/MLB
     /// embutida deixa de escrevê-los.
     std::set&lt;RanParameter&gt; ricOwned;
@@ -614,6 +618,7 @@ WallClockRfc3339()</code></pre>
     /// Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de
     /// HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.
     void SendKpmIndication(uint32_t bsIdx);
+    void AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params);
     /// Marca o parâmetro como controlado por um xApp real (a emulação deixa de
     /// escrevê-lo) e aplica a decisão.
     void ApplyRicDecision(ControlDecision d);
@@ -805,6 +810,9 @@ CmfSimulation::WriteSummary()</code></pre>
 <p>Trata a RIC Subscription Request da função KPM (thread do e2sim) e agenda o envio periódico das indicações na thread do simulador.</p>
 <pre><code class="cpp">void
 CmfSimulation::KpmSubscriptionCallback(uint32_t bsIdx, E2AP_PDU_t* pdu)</code></pre>
+<h4 id="CmfSimulation::AddKpmSubscription">CmfSimulation::AddKpmSubscription()</h4>
+<pre><code class="cpp">void
+CmfSimulation::AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params)</code></pre>
 <h4 id="CmfSimulation::SendKpmIndication">CmfSimulation::SendKpmIndication()</h4>
 <p>Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.</p>
 <pre><code class="cpp">void
