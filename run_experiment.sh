@@ -18,9 +18,16 @@
 #   4. asks the xApps to subscribe to the 19 new E2 nodes;
 #   5. copies the CSV files of the CM (network KPIs + audit trail of verdicts
 #      and signals) to results/seed-<n>/<scenario>/ and writes run.json.
-# A finished (seed, scenario) is skipped on the next invocation (resumable
-# campaign); --force runs it again. Finally compute_results.py computes the
-# network and security indicators and the paired comparisons.
+# Finally compute_results.py computes the network and security indicators and
+# the paired comparisons.
+#
+# Resumable campaign: results/campaign.json records the campaign and the run in
+# progress. If an earlier campaign is found (power loss, VM crash, Ctrl-C), the
+# script shows what was done and asks: continue where it stopped (finished runs
+# are kept, the interrupted one runs again from its start) or start from zero
+# (the earlier results are moved to results-archive-<date>/). A run is finished
+# when its run.json exists; it is valid when ns-3 lost at most --max-cm-loss % of
+# its requests to the CM (otherwise it runs again, e.g. VM overloaded).
 #
 # Usage:
 #   ./run_experiment.sh                                   # intent_aware_origin_cmf, seed 1
@@ -48,7 +55,10 @@
 #   --results-dir <dir>                     default: results/ next to this script
 #   --ns3-dir <dir>                         default: ~/ns-3-dev
 #   --skip-build                            do not build/push the images
+#   --resume | --restart                    earlier campaign: continue / start from zero, without asking
+#                                           (without a terminal and without these: continue)
 #   --force                                 run again the (seed, scenario) already done
+#   --max-cm-loss 1                         % of ns-3 requests to the CM lost above which a run is not valid
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -61,6 +71,8 @@ SIM_TIME=1000
 WARMUP=150
 BUILD=1
 FORCE=0
+ON_PREVIOUS=""
+MAX_CM_LOSS=1
 RESULTS="$ROOT/results"
 REGISTRY=127.0.0.1:5001
 ALL_XAPPS="xappmro xappmlb xappml xappfocused xappattacker"
@@ -78,6 +90,9 @@ while [[ $# -gt 0 ]]; do
         --ns3-dir) NS3_DIR="$2"; shift 2 ;;
         --skip-build) BUILD=0; shift ;;
         --force) FORCE=1; shift ;;
+        --resume) ON_PREVIOUS=resume; shift ;;
+        --restart) ON_PREVIOUS=restart; shift ;;
+        --max-cm-loss) MAX_CM_LOSS="$2"; shift 2 ;;
         -h|--help) sed -n '2,/^set /{/^#/p}' "$0"; exit 0 ;;
         *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
@@ -98,6 +113,7 @@ fi
 for s in $SEEDS; do [[ $s =~ ^[1-9][0-9]*$ ]] || die "invalid seed '$s' (positive integers)"; done
 [[ $SIM_TIME =~ ^[0-9]+$ && $WARMUP =~ ^[0-9]+$ && $WARMUP -lt $SIM_TIME ]] ||
     die "--sim-time and --warmup-time must be integers with warmup < sim time"
+[[ $MAX_CM_LOSS =~ ^[0-9]+$ ]] || die "--max-cm-loss must be an integer (percent)"
 
 svc_ip() { kubectl get svc -n $NAMESPACE "service-$NAMESPACE-$1-http" -o jsonpath='{.spec.clusterIP}'; }
 # The submgr service is headless and exposes only port 3800: its REST API (8088)
@@ -285,6 +301,147 @@ stop_ns3() {
     NS3_PID=""
 }
 
+# Runs of this invocation and where each one writes (used by the campaign state).
+planned_runs() { local seed sc; for seed in $SEEDS; do for sc in $SCENARIOS; do echo "$seed $sc"; done; done; }
+run_out() { echo "$RESULTS/seed-$1/$2"; }   # seed scenario
+run_ns3() { echo "$RESULTS/seed-$1/ns3-$2"; }
+
+# --- Campaign state -----------------------------------------------------------
+# A campaign takes hours. After a power loss, a crash of the VM or Ctrl-C the next
+# start finds what was done and asks whether to continue where it stopped or to
+# start from zero (--resume / --restart answer without asking):
+#   $RESULTS/campaign.json   parameters of the campaign and the run in progress
+#   <run directory>/run.json written last (after sync): the run finished and is valid
+# A run without run.json was interrupted: it is deleted and run again from its start.
+STATE="$RESULTS/campaign.json"
+LOCK=/tmp/nori-run-experiment.lock   # shared with the other O-RAN_*_NORI project (same RIC)
+
+state_get() { # key -> its value in campaign.json (empty when missing or null)
+    python3 -c 'import json, sys
+try: v = json.load(open(sys.argv[1])).get(sys.argv[2])
+except (OSError, ValueError): v = None
+print("" if v is None else v)' "$STATE" "$1"
+}
+state_set() { # key=<JSON value> ...: updates campaign.json atomically (fsync + rename)
+    python3 - "$STATE" "$@" <<'PY'
+import json, os, sys, time
+path = sys.argv[1]
+try: st = json.load(open(path))
+except (OSError, ValueError): st = {}
+for kv in sys.argv[2:]:
+    k, v = kv.split("=", 1)
+    st[k] = json.loads(v)
+st["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+with open(path + ".tmp", "w") as f:
+    json.dump(st, f, indent=1); f.write("\n"); f.flush(); os.fsync(f.fileno())
+os.replace(path + ".tmp", path)
+PY
+}
+json_str() { python3 -c 'import json, sys; print(json.dumps(" ".join(sys.argv[1:])))' "$@"; }
+
+cm_loss() { # ns3.log -> "sent lost" of the ns-3 requests to the CM (empty when ns-3 did not finish)
+    [[ -f "$1" ]] || return 0
+    sed -n 's|.*Requests to the CM sent/lost: *\([0-9][0-9]*\) */ *\([0-9][0-9]*\).*|\1 \2|p' "$1" | tail -n 1
+}
+cm_loss_ok() { # ns3.log: true when ns-3 lost at most MAX_CM_LOSS % of its requests to the CM
+    local sl s l
+    sl=$(cm_loss "$1")
+    [[ -n "$sl" ]] || return 0
+    s=${sl% *}; l=${sl#* }
+    (( l * 100 <= (s + l) * MAX_CM_LOSS ))
+}
+run_valid() { # seed scenario: run.json complete, same parameters, few requests to the CM lost
+    python3 -c 'import json, sys
+r = json.load(open(sys.argv[1]))
+sys.exit(0 if [r.get("seed"), r.get("simTime"), r.get("warmupTime")] == [int(a) for a in sys.argv[2:]] else 1)' \
+        "$(run_out "$1" "$2")/run.json" "$1" "$SIM_TIME" "$WARMUP" 2>/dev/null &&
+        cm_loss_ok "$(run_ns3 "$1" "$2")/ns3.log"
+}
+prev_params() { # "simTime warmupTime" of the earlier campaign (campaign.json, else a run.json)
+    local f
+    if [[ -f "$STATE" ]]; then echo "$(state_get simTime) $(state_get warmupTime)"; return; fi
+    f=$(find "$RESULTS" -name run.json -print -quit 2>/dev/null)
+    [[ -n "$f" ]] || return 0
+    python3 -c 'import json, sys; r = json.load(open(sys.argv[1])); print(r["simTime"], r["warmupTime"])' "$f" 2>/dev/null || true
+}
+
+campaign_start() {
+    local total=0 done_n=0 resumed=0 seed sc invalid="" sl prev cur choice="$ON_PREVIOUS" ans archive
+    # One campaign at a time on this RIC. The lock is released when this shell exits
+    # (ns-3 is started without it, so an orphan ns-3 does not keep it).
+    exec 9>"$LOCK"
+    flock -n 9 || die "another run_experiment.sh (of this or of the other O-RAN_*_NORI project) is running"
+    if pgrep -f nori-cmf-default >/dev/null; then
+        log "Stopping an ns-3 left running by an interrupted campaign"
+        pkill -f nori-cmf-default || true
+        sleep 2
+    fi
+
+    if [[ -n $(state_get current) || -n $(find "$RESULTS" \( -name run.json -o -name ns3.log \) -print -quit 2>/dev/null) ]]; then
+        while read -r seed sc; do
+            total=$((total + 1))
+            [[ -f "$(run_out "$seed" "$sc")/run.json" ]] || continue
+            if run_valid "$seed" "$sc"; then
+                done_n=$((done_n + 1))
+            else
+                sl=$(cm_loss "$(run_ns3 "$seed" "$sc")/ns3.log")
+                invalid+=$'\n'"    seed $seed, $sc${sl:+ (CM requests lost: ${sl#* } of $(( ${sl% *} + ${sl#* } )))}"
+            fi
+        done < <(planned_runs)
+        prev=$(prev_params)
+        cur=$(state_get current)
+        echo
+        log "Results of an earlier campaign found in $RESULTS"
+        [[ -f "$STATE" ]] && log "  started $(state_get started), last update $(state_get updated)"
+        [[ -n "$prev" ]] && log "  earlier parameters: sim-time ${prev% *} s, warmup ${prev#* } s"
+        log "  $done_n of the $total runs of this invocation are done (sim-time $SIM_TIME s, warmup $WARMUP s)"
+        [[ -n "$cur" ]] && log "  interrupted during: $cur (it will run again from its start)"
+        [[ -n "$invalid" ]] && log "  not valid, they will run again:$invalid"
+        local mismatch=0
+        [[ -z "$prev" || "$prev" == "$SIM_TIME $WARMUP" ]] || mismatch=1
+        [[ $mismatch -eq 0 ]] || log "  the parameters changed: continuing is not possible, only starting from zero"
+
+        if [[ -z "$choice" ]]; then
+            if [[ -t 0 ]]; then
+                while [[ -z "$choice" ]]; do
+                    if [[ $mismatch -eq 0 ]]; then
+                        read -r -p "Continue where it stopped [c], start from zero [z] (archives these results) or quit [q]? " ans || ans=q
+                    else
+                        read -r -p "Start from zero [z] (archives these results) or quit [q]? " ans || ans=q
+                    fi
+                    case "${ans,,}" in
+                        c|continue) [[ $mismatch -eq 0 ]] && choice=resume ;;
+                        z|zero|r|restart) choice=restart ;;
+                        q|quit) log "Nothing done"; exit 0 ;;
+                    esac
+                done
+            else
+                choice=resume
+                log "No terminal to ask: continuing (--restart starts from zero)"
+            fi
+        fi
+        if [[ $choice == resume ]]; then
+            [[ $mismatch -eq 0 ]] || die "the earlier campaign used other parameters: --restart, or --results-dir <new dir>"
+            log "Continuing: finished runs are kept, the others run from their start"
+            resumed=1
+        else
+            archive="${RESULTS%/}-archive-$(date +%Y%m%d-%H%M%S)"
+            mv "$RESULTS" "$archive"
+            mkdir -p "$RESULTS"
+            log "Starting from zero: the earlier results were moved to $archive"
+        fi
+    fi
+    [[ -f "$STATE" ]] || state_set "project=$(json_str "$(basename "$ROOT")")" \
+        "started=$(json_str "$(date '+%F %T')")" "simTime=$SIM_TIME" "warmupTime=$WARMUP"
+    [[ $resumed -eq 0 ]] || state_set "resumed=$(json_str "$(date '+%F %T')")"
+    state_set "seeds=$(json_str $(planned_runs | awk '!s[$1]++ {print $1}'))" "scenarios=$(json_str $SCENARIOS)" \
+        "runs=$(planned_runs | wc -l)" "current=null" "completed=null"
+}
+run_started() { state_set "current=$(json_str "seed $1, $2 (started $(date '+%F %T'))")"; }
+run_finished() { state_set "current=null"; }
+campaign_completed() { state_set "current=null" "completed=$(json_str "$(date '+%F %T')")"; }
+# ------------------------------------------------------------------------------
+
 # ---------------------------------------------------------------------------
 log "Checking the environment"
 for c in kubectl helm dms_cli docker curl python3 git; do command -v $c >/dev/null || die "$c not found"; done
@@ -306,6 +463,7 @@ for sc in $SCENARIOS; do
     scenario_config "$sc" >/dev/null || die "unknown scenario $sc (see --help)"
 done
 mkdir -p "$RESULTS"
+campaign_start
 n_runs=$(( $(echo $SEEDS | wc -w) * $(echo $SCENARIOS | wc -w) ))
 log "Seeds: $SEEDS"
 log "Scenarios: $SCENARIOS"
@@ -339,9 +497,13 @@ run_scenario() { # seed scenario
     local seed=$1 sc=$2 out xapps attacker_env use_observer
     out="$RESULTS/seed-$seed/$sc"
     if [[ -f "$out/run.json" && $FORCE -eq 0 ]]; then
-        log "seed $seed, $sc: already done ($out/run.json), skipped (--force runs it again)"
-        return 0
+        if run_valid "$seed" "$sc"; then
+            log "seed $seed, $sc: already done ($out/run.json), skipped (--force runs it again)"
+            return 0
+        fi
+        log "seed $seed, $sc: the earlier run is not valid, it runs again"
     fi
+    run_started "$seed" "$sc"
     IFS='|' read -r xapps attacker_env use_observer < <(scenario_config "$sc")
     echo
     log "==================== seed $seed, scenario $sc ===================="
@@ -396,7 +558,7 @@ run_scenario() { # seed scenario
     log "Starting ns-3 (seed $seed, ${SIM_TIME} s in real time, e2term $e2), log $ns3_out/ns3.log"
     (cd "$NS3_DIR" && exec ./ns3 run "nori-cmf --useE2=1 --ipE2TermRic=$e2 --emulateXapps=0 \
         --cmUrl=http://$cm_ip_addr:8080 --simTime=$SIM_TIME --warmupTime=$WARMUP --rngRun=$seed \
-        --outputDir=$ns3_out") > "$ns3_out/ns3.log" 2>&1 &
+        --outputDir=$ns3_out") > "$ns3_out/ns3.log" 2>&1 9>&- &  # 9: campaign lock
     NS3_PID=$!
 
     # The xApps were installed before the 19 E2 nodes existed: once the E2
@@ -412,8 +574,7 @@ run_scenario() { # seed scenario
         # Usually connections left in the e2term queue by an earlier run (README,
         # known issues): the main loop runs the scenario again.
         stop_ns3
-        log "only ${n:-0} of 19 cells completed the E2 setup in 120 s (see README, known issues)"
-        E2_SETUP_FAILED=1
+        RUN_FAILED="only ${n:-0} of 19 cells completed the E2 setup in 120 s (see README, known issues)"
         return 0
     fi
     log "E2 setup: ${n}/19 cells connected; subscribing the xApps one at a time"
@@ -493,36 +654,56 @@ PY
     done
     [[ $bad -eq 0 ]] || log "WARNING: $bad xApp decisions had no valid CM verdict ({$unavailable}): see the xApp logs in $logs"
 
+    # Without the CM most decisions and RAN reports are lost: the run does not
+    # represent the scenario (seen with the VM overloaded: kernel soft lockups,
+    # CoreDNS stalled). No run.json: the main loop runs it again.
+    local sl
+    sl=$(cm_loss "$ns3_out/ns3.log")
+    if ! cm_loss_ok "$ns3_out/ns3.log"; then
+        RUN_FAILED="ns-3 lost ${sl#* } of $(( ${sl% *} + ${sl#* } )) requests to the CM (more than $MAX_CM_LOSS %; VM overloaded?)"
+        return 0
+    fi
+    sync   # the CSV files and logs reach the disk before run.json marks the run finished
+
     # run.json marks the run as finished and records what compute_results.py
     # needs as ground truth (who is the attacker, which xApps were present).
-    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" <<'PY'
-import json, sys, time
-path, seed, sc, xapps, env, sim, warm, unavailable = sys.argv[1:]
+    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" "${sl:-}" <<'PY'
+import json, os, sys, time
+path, seed, sc, xapps, env, sim, warm, unavailable, loss = sys.argv[1:]
 actors = {"xappmro": "MRO", "xappmlb": "MLB", "xappml": "ML", "xappfocused": "Focused", "xappattacker": "Attacker"}
-json.dump({"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
-           "actors": [actors.get(x, x) for x in xapps.split()],
-           "attacker": dict(kv.split("=", 1) for kv in env.split()),
-           "simTime": int(sim), "warmupTime": int(warm),
-           "cmfVerdictUnavailable": json.loads(unavailable),
-           "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, open(path, "w"), indent=1)
+run = {"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
+       "actors": [actors.get(x, x) for x in xapps.split()],
+       "attacker": dict(kv.split("=", 1) for kv in env.split()),
+       "simTime": int(sim), "warmupTime": int(warm),
+       "cmfVerdictUnavailable": json.loads(unavailable),
+       "cmRequests": dict(zip(("sent", "lost"), map(int, loss.split()))) if loss else None,
+       "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+with open(path + ".tmp", "w") as f:   # atomic and on disk: a power loss leaves no truncated run.json
+    json.dump(run, f, indent=1); f.flush(); os.fsync(f.fileno())
+os.replace(path + ".tmp", path)
 PY
+    run_finished
 }
 
 # Not "run_scenario || ...": set -e is off inside a function called from a || list.
-E2_ATTEMPTS=3
+# A run that fails without a script error (E2 setup incomplete, CM requests lost)
+# sets RUN_FAILED and is run again.
+ATTEMPTS=3
 for seed in $SEEDS; do
     for sc in $SCENARIOS; do
-        for attempt in $(seq 1 $E2_ATTEMPTS); do
-            E2_SETUP_FAILED=0
+        for attempt in $(seq 1 $ATTEMPTS); do
+            RUN_FAILED=""
             run_scenario "$seed" "$sc"
-            [[ $E2_SETUP_FAILED -eq 1 ]] || break
-            [[ $attempt -lt $E2_ATTEMPTS ]] ||
-                die "seed $seed, $sc: E2 setup incomplete in $E2_ATTEMPTS attempts; run again (finished runs are kept)"
-            log "seed $seed, $sc: E2 setup incomplete, attempt $((attempt + 1)) of $E2_ATTEMPTS in 30 s"
+            [[ -n "$RUN_FAILED" ]] || break
+            log "seed $seed, $sc: $RUN_FAILED"
+            [[ $attempt -lt $ATTEMPTS ]] ||
+                die "seed $seed, $sc: not valid in $ATTEMPTS attempts; run again to continue (finished runs are kept)"
+            log "seed $seed, $sc: attempt $((attempt + 1)) of $ATTEMPTS in 30 s"
             sleep 30
         done
     done
 done
+campaign_completed
 
 echo
 log "Computing the results"
