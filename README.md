@@ -13,7 +13,7 @@ Este repositório reúne tudo o que é necessário para executar, em um ambiente
   - **`xapp-Focused/`** (`FocusedXApp`, `source="Focused"`): foca na célula mais carregada e emite decisões de CIO em todo ciclo (teste de falso positivo);
   - **`xapp-Attacker/`** (`AttackerXApp`, `source="Attacker"`): xApp adversarial com modos `flood` (Cm-1), `sdl_poison` (Cm-2), `ml_perturbation` (Cm-3), `low_and_slow`, `framing` e rotação de identidade (`ATTACKER_REONBOARD_EVERY`);
 - **`ric-plt-conflictmgr-iacm/`** — o componente CM da Near-RT RIC em Go, implementando o Intent-Aware do chord (CD Agent, PMon, CR Agent e tabelas no SDL). Instalado como componente da plataforma no namespace `ricplt` (chart Helm `r4-conflictmgr`, como e2mgr/submgr), ele arbitra cada decisão dos xApps e grava os resultados em `.csv` no mesmo formato do `simulation_results` do autor;
-- **`run_experiment.sh`** — executa a matriz de cenários do Intent-Aware (benignos e de ataque) sobre as mesmas sementes do ns-3, como no simulador CHORD; a campanha é retomável;
+- **`run_experiment.sh`** — executa a matriz de cenários do Intent-Aware (benignos e de ataque) sobre as mesmas sementes do ns-3, como no simulador CHORD; a campanha é retomável e se recupera sozinha de falhas do cluster;
 - **`compute_results.py`** — calcula os indicadores de rede (Adamczyk & Kliks) e de segurança (sucesso do ataque, bloqueio indevido, tempo até a contenção, origem atribuída) e compara cada cenário de ataque com a referência benigna, semente a semente (Wilcoxon + Holm).
 
 O ns-3 e os xApps são **patches** sobre projetos-base já existentes no ambiente OpenRAN@Brasil (o módulo `nori` do ns-3 e o xApp `xapp-nori`); cada diretório traz também a árvore já pronta.
@@ -31,6 +31,8 @@ O ns-3 e os xApps são **patches** sobre projetos-base já existentes no ambient
   - [3. O xApp MLB](#3-o-xapp-mlb)
 - [Compilando o cenário ns-3](#compilando-o-cenário-ns-3)
 - [Executando o experimento](#executando-o-experimento)
+  - [Interromper e retomar](#interromper-e-retomar)
+  - [Recuperação automática](#recuperação-automática)
 - [Resultados](#resultados)
 - [Execução manual, passo a passo](#execução-manual-passo-a-passo)
 - [Verificando se o CM está detectando e mitigando conflitos](#verificando-se-o-cm-está-detectando-e-mitigando-conflitos)
@@ -325,12 +327,60 @@ Para cada semente e cada cenário, o script:
 1. limpa as tabelas do CMF no SDL, instala o SDL Observer (cenários `iacm_*`) e o Intent-Aware em `ricplt` pelo chart Helm, e confere que o CM grava a trilha de auditoria;
 2. reinstala os xApps do cenário em `ricxapp` (estado limpo) e configura o atacante (`ATTACKER_MODE`, `ATTACKER_REONBOARD_EVERY`);
 3. espera o `e2term` estar pronto e roda o ns-3 com E2, em tempo real, com `--rngRun=<semente>`, `--emulateXapps=0` e `--cmUrl`;
-4. depois do E2 setup das 19 células, pede aos xApps que se inscrevam nelas (`/ric/v1/resubscribe`) e acompanha o andamento;
+4. depois do E2 setup das 19 células, pede aos xApps que se inscrevam nelas (`/ric/v1/resubscribe`), confere que as células receberam as inscrições e acompanha o andamento;
 5. copia os CSVs do CM para `results/seed-<n>/<cenário>/`, os logs para `results/seed-<n>/logs-<cenário>/` e grava `run.json` (semente, xApps, configuração do atacante), que marca a execução como concluída.
 
-A campanha é **retomável**: rodar o mesmo comando de novo pula os pares (semente, cenário) que já têm `run.json` (`--force` refaz). Cada execução leva o tempo simulado mais ~3 min de instalação; a matriz completa com 6 sementes (66 execuções) leva ~22 h com 3 min de instalação por execução, ou ~28 h se a instalação levar 6 min. Com menos de 6 sementes nenhum teste pareado chega a p < 0,05 (o CHORD usa 30).
+Cada execução leva o tempo simulado mais ~3 min de instalação; a matriz completa com 6 sementes (66 execuções) leva ~22 h com 3 min de instalação por execução, ou ~28 h se a instalação levar 6 min. Com menos de 6 sementes nenhum teste pareado chega a p < 0,05 (o CHORD usa 30).
 
 Opções: `--sim-time 300 --warmup-time 50` (teste curto), `--seeds 1-30` ou `--seeds "1 4 7"` (`--rng-run N` equivale a `--seeds N`), `--results-dir <dir>`, `--ns3-dir <dir>`, `--force`; veja `./run_experiment.sh --help`.
+
+### Interromper e retomar
+
+Se a campanha parar no meio (queda de energia, travamento da VM, Ctrl-C), rode o mesmo comando de novo. O script mostra o que já foi feito e pergunta se deve continuar (`c`), começar do zero (`z`) ou sair (`q`).
+
+| Opção | Efeito |
+|---|---|
+| `--resume` | continua sem perguntar (é o padrão quando não há terminal) |
+| `--restart` | começa do zero sem perguntar; os resultados anteriores vão para `results-archive-<data>/` |
+
+Ao continuar, o que está concluído e válido é mantido, e o que foi interrompido recomeça do início. O estado fica em `results/campaign.json`. Uma execução é válida quando:
+
+- o `run.json` está completo e tem a mesma semente, `--sim-time` e `--warmup-time`;
+- o ns-3 perdeu no máximo 1 % das requisições ao CM (`--max-cm-loss`);
+- as células receberam exatamente 19 inscrições E2 por xApp (`Received RIC-SUBSCRIPTION-REQUEST` no `ns3.log`).
+
+Se `--sim-time` ou `--warmup-time` mudaram, só é possível começar do zero ou usar outro `--results-dir`. `--force` refaz também as execuções já concluídas. Use-o com `--no-auto-recover`: com a recuperação automática, cada retomada recomeçaria a lista inteira.
+
+Para a campanha sobreviver ao fechamento do terminal, rode-a no `tmux`:
+
+```bash
+tmux new -s iacm
+cd ~/O-RAN_IACM_NORI
+./run_experiment.sh --skip-build --scenarios matrix --seeds 1-6 --resume
+# Ctrl-b d sai sem parar a campanha; "tmux attach -t iacm" volta a ela
+```
+
+O CMF e o Intent-Aware usam a mesma RIC, então só uma campanha roda por vez. Eles também publicam a imagem do CM com a mesma tag (`127.0.0.1:5001/conflictmgr:1.0.0`): ao trocar de projeto, rode a primeira vez **sem** `--skip-build`.
+
+### Recuperação automática
+
+Antes de cada execução, e depois de um erro, o script procura e tenta reparar estes problemas do cluster:
+
+- pods em execução que ficaram `Ready=False` depois de o nó passar por `NotReady`;
+- DNS do cluster sem resposta (`lookup service-ricplt-dbaas-tcp.ricplt: i/o timeout`);
+- API REST do `submgr` sem resposta.
+
+Uma execução é interrompida se o CM ficar cerca de 3 min sem responder ou se ela passar de 1,5 vez o tempo simulado mais 5 min. Depois do reparo, o script continua de onde parou. Ele desiste após 3 recuperações seguidas sem nenhuma execução nova concluída (`--max-recoveries N` muda o limite). `--no-auto-recover` desliga o reparo: o script para no primeiro erro.
+
+O script também confere se as inscrições E2 chegaram às células e, depois do aquecimento, se há decisões de todos os xApps que deveriam emiti-las. Se algo faltar, ele reinicia o `rtmgr` e o `submgr`, apaga do SDL as inscrições antigas e repete a execução, até 3 tentativas.
+
+**Opcional: liberar o reinício do kubelet.** Reiniciar o kubelet atualiza o estado dos pods sem derrubá-los, mas exige `sudo`. Sem essa permissão, o script recria os pods afetados; se o `dbaas` estiver entre eles, o conteúdo do SDL é perdido, e o script reinicia também `e2mgr`, `submgr`, `rtmgr` e `appmgr`. Para liberar só esse comando, sem senha:
+
+```bash
+echo "$USER ALL=(root) NOPASSWD: $(command -v systemctl) restart kubelet" | sudo tee /etc/sudoers.d/nori-kubelet
+sudo chmod 440 /etc/sudoers.d/nori-kubelet
+sudo visudo -c    # confere a sintaxe
+```
 
 ## Resultados
 
@@ -420,12 +470,20 @@ O `(was ...)` de uma linha bate com o valor que a linha anterior, para a mesma c
 
 ## Problemas conhecidos
 
+- **A VM pode congelar por cerca de um minuto** (`watchdog: BUG: soft lockup - CPU#3 stuck for ...`, em todas as CPUs ao mesmo tempo). A pausa vem do hospedeiro (VirtualBox), não do experimento. Com os 40 s padrão do Kubernetes, o nó passa a `NotReady` e os pods podem continuar `Ready=False` depois disso, o que derruba o DNS e o CM. Para tolerar essas pausas, acrescente ao `command` de `/etc/kubernetes/manifests/kube-controller-manager.yaml` (o kubelet reinicia o componente sozinho; não deixe cópias do arquivo nesse diretório, pois ele as executaria também):
+  ```yaml
+      - --node-monitor-grace-period=5m
+      - --pod-eviction-timeout=10m
+  ```
+  Isso evita a quebra do cluster, não a pausa. **Um congelamento curto não invalida a execução, mas pode distorcê-la:** as decisões acumuladas chegam ao CM de uma vez, e ele as trata como rajada e bloqueia xApps legítimos (`throttled`, `suspended`). Em três execuções com pausas de 58 s a 281 s, o `legit_fp` ficou entre 0,35 e 0,50; a mediana das 66 execuções da campanha foi 0,012. Antes de usar os resultados, procure em `verdict_*.csv` intervalos longos sem decisões e refaça essas execuções (apague o `run.json` delas e rode com `--resume`).
 - **O `e2term` não aceita conexões E2 simultâneas.** Ele aceita só uma associação SCTP por evento do epoll; quando as 19 células conectavam no mesmo instante, só 4 recebiam resposta ao E2 setup e os xApps controlavam 1 ou 2 células. O `nori-cmf` agora conecta uma célula a cada 500 ms (`--e2StartSpacing`), e as 19 completam o setup. Depois de uma rodada com esse problema, conexões presas na fila do `e2term` podem fazer 1 ou 2 células falharem na rodada seguinte; elas se resolvem sozinhas na próxima. Confira no log do ns-3: `grep -c SETUP-RESPONSE-SUCCESS results/seed-<n>/ns3-<cenário>/ns3.log` deve dar 19.
-- **O `submgr` desta RIC trava ao fundir inscrições.** Quando dois xApps pedem a mesma inscrição E2 (mesmo nó, RAN function, triggers e ações), o `submgr` tenta fundi-las e deixa de responder (nem `GET /ric/v1/subscriptions` responde); os xApps seguintes ficam sem RIC Indications. Por isso cada xApp se inscreve com um RIC Action ID próprio (MRO 0, MLB 1, ML 2, Focused 3, Attacker 4) e o `nori-cmf.cc` guarda uma inscrição KPM por Action ID em cada célula, enviando a mesma indicação (montada uma vez, sem sorteios) a todas; o `run_experiment.sh` inscreve os xApps um de cada vez e confere no `submgr` que cada um cobre todos os nós conectados. Se o `submgr` ainda assim travar (inscrições de rodadas antigas), reinicie-o: `kubectl delete pod -n ricplt -l app=ricplt-submgr`.
+- **O `submgr` desta RIC trava ao fundir inscrições.** Quando dois xApps pedem a mesma inscrição E2 (mesmo nó, RAN function, triggers e ações), o `submgr` tenta fundi-las e deixa de responder (nem `GET /ric/v1/subscriptions` responde); os xApps seguintes ficam sem RIC Indications. Por isso cada xApp se inscreve com um RIC Action ID próprio (MRO 0, MLB 1, ML 2, Focused 3, Attacker 4) e o `nori-cmf.cc` guarda uma inscrição KPM por Action ID em cada célula, enviando a mesma indicação (montada uma vez, sem sorteios) a todas; o `run_experiment.sh` inscreve os xApps um de cada vez e confere no `submgr` que cada um cobre todos os nós conectados. Se o `submgr` ainda assim travar, o `run_experiment.sh` o reinicia.
+- **O `submgr` pode aceitar inscrições e não entregá-las ao `e2term`.** A API lista todas as inscrições, mas as células não recebem nenhuma, ou só parte delas, e a execução fica sem decisões (no log do `submgr`: `rmrSendToE2T: Send failed`). Só reiniciar o pod pode não bastar: ao iniciar, o `submgr` 0.10.1 apaga as inscrições antigas que encontra no SDL e pode entrar em `CrashLoopBackOff` se o RMR ainda não estiver pronto. O `run_experiment.sh` detecta a falha, para o `submgr`, apaga do SDL as chaves `{submgr_restSubsDb}*` e `{submgr_e2SubsDb}*`, recria o `rtmgr` e inicia o `submgr` de novo.
 - **xApps removidos continuam registrados no `appmgr`.** O `dms_cli uninstall` derruba o pod sem que o xApp se desregistre, e o `rtmgr` continua tentando enviar rotas ao endpoint inexistente; o `run_experiment.sh` desregistra esses xApps (`POST /ric/v1/deregister` no `appmgr`) antes de cada cenário.
 - **`e2term` pode crashar ao final de uma simulação.** Quando o `nori-cmf` termina, as 19 conexões SCTP fecham quase ao mesmo tempo; isso expõe um bug pré-existente no `e2term` do RIC (`free(): invalid pointer`, não relacionado a este repositório) que derruba o pod com alguma frequência. O Kubernetes reinicia o pod sozinho em 1–2 minutos — espere `kubectl get pods -n ricplt` mostrar `1/1` de novo antes de rodar outra simulação (o `run_experiment.sh` espera sozinho e relê o IP do pod).
-- **Resubscrição pode demorar em clusters com histórico.** `bash resubscribe.sh` retorna imediatamente (o trabalho roda em segundo plano dentro do pod), mas, se o RIC acumulou muitos registros de gNBs antigos/obsoletos ao longo do tempo (comum depois de várias rodadas de teste), o ciclo completo de cancelar+recriar assinaturas pode levar vários minutos — em testes com um cluster bastante usado, chegou a não terminar dentro da janela de uma simulação de ~2 minutos. Enquanto os xApps não estiverem inscritos, nenhuma decisão chega às células e os parâmetros ficam nos valores iniciais: o `run_experiment.sh` avisa quando isso acontece até o fim do aquecimento (150 s). Use a verificação direta via `/ric/v1/cmf/evaluate` (seção anterior) para confirmar que o CM em si está saudável.
+- **Resubscrição pode demorar em clusters com histórico.** `bash resubscribe.sh` retorna imediatamente (o trabalho roda em segundo plano dentro do pod), mas, se o RIC acumulou muitos registros de gNBs antigos/obsoletos ao longo do tempo (comum depois de várias rodadas de teste), o ciclo completo de cancelar+recriar assinaturas pode levar vários minutos — em testes com um cluster bastante usado, chegou a não terminar dentro da janela de uma simulação de ~2 minutos. Enquanto os xApps não estiverem inscritos, nenhuma decisão chega às células e os parâmetros ficam nos valores iniciais: o `run_experiment.sh` interrompe e repete a execução se faltarem inscrições nas células ou decisões de algum xApp logo após o aquecimento. Use a verificação direta via `/ric/v1/cmf/evaluate` (seção anterior) para confirmar que o CM em si está saudável.
 - **O CM é consultivo.** Cada xApp consulta `/ric/v1/cmf/evaluate` e ele mesmo envia o RIC Control Request. Sem veredito válido do CM, os xApps legítimos (MRO, MLB, ML e Focused) bloqueiam a decisão (*fail-closed*, `CMF verdict unavailable` no log), como no CMF do artigo; o MRO e o MLB têm o mesmo código do O-RAN_CMF_NORI. Só o Attacker aplica a decisão sem veredito (*fail-open*, `CMF unreachable, allowing by default`), de propósito: o adversário não espera a permissão do CM. O `run_experiment.sh` conta esses avisos em cada rodada e os grava no `run.json` (`cmfVerdictUnavailable`): uma rodada com avisos teve decisões sem mitigação ou descartadas. A contenção do atacante, portanto, vale para um atacante que consulta o CM, e a identidade é o campo `source` declarado pelo xApp (um atacante que se declare `MLB` herda o escopo do MLB). O caminho com aplicação centralizada (`controls.cmf.intent.cycleOnly` + gateway mTLS) existe no chart, mas não é usado pelo `run_experiment.sh`. Registre isso como ameaça à validade ao relatar os resultados.
+- **O `Attacker` não está na lista de xApps autorizados do CM.** Os escopos padrão (`defaultIntentScopes`, em `ric-plt-conflictmgr-iacm/cmf/intentaware.go`) incluem só MRO, MLB, ML e Focused. As decisões do atacante, inclusive com as identidades `Attacker-r<n>`, são recusadas desde a primeira, quase sempre por `unregistered_actor`. Por isso `attack_success` = 0 e `containment_s` = 0 mostram o efeito dessa lista, não a detecção do comportamento malicioso. Para avaliar a detecção é preciso um cenário com o atacante autorizado em `controls.cmf.intent.scopes`.
 - **Os arquivos em `/var/lib/conflictmgr/results` pertencem ao root** (gravados pelo pod). Podem ser lidos e copiados normalmente; para apagá-los use `sudo`.
 - **Cuidado ao dar `git pull` neste repositório com alterações locais não commitadas.** Se houver mudanças pendentes (por exemplo, geradas por uma sessão anterior deste mesmo projeto) e o histórico remoto tiver divergido, um `git pull` pode gerar conflitos de merge; se resolvidos incorretamente (ou commitados sem resolver), os marcadores `<<<<<<<`/`=======`/`>>>>>>>` acabam parando dentro dos arquivos versionados — inclusive em código C++/Python, quebrando o build. Antes de um `git pull`, rode `git status` e `git stash` (ou commit) qualquer alteração pendente; depois do pull, é boa prática rodar `grep -rn "^<<<<<<< \|^=======$\|^>>>>>>> "` na árvore para confirmar que nada ficou malresolvido.
 
