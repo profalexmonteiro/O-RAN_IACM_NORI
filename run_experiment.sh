@@ -59,6 +59,8 @@
 #                                           (without a terminal and without these: continue)
 #   --force                                 run again the (seed, scenario) already done
 #   --max-cm-loss 1                         % of ns-3 requests to the CM lost above which a run is not valid
+#   --no-auto-recover                       stop on errors instead of repairing the cluster and resuming
+#   --max-recoveries 3                      automatic recoveries in a row without a new finished run
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -72,6 +74,8 @@ WARMUP=150
 BUILD=1
 FORCE=0
 ON_PREVIOUS=""
+AUTO_RECOVER=1
+MAX_RECOVERIES=3
 MAX_CM_LOSS=1
 RESULTS="$ROOT/results"
 REGISTRY=127.0.0.1:5001
@@ -79,6 +83,7 @@ ALL_XAPPS="xappmro xappmlb xappml xappfocused xappattacker"
 MATRIX="iacm_nominal iacm_focused iacm_flood iacm_low_and_slow iacm_sdl_poison iacm_ml_perturbation
         iacm_framing iacm_reonboard_r1 iacm_reonboard_r2 iacm_reonboard_r5 iacm_all"
 
+ORIG_ARGS=("$@")
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --scenarios) SCENARIOS="$2"; shift 2 ;;
@@ -92,6 +97,8 @@ while [[ $# -gt 0 ]]; do
         --force) FORCE=1; shift ;;
         --resume) ON_PREVIOUS=resume; shift ;;
         --restart) ON_PREVIOUS=restart; shift ;;
+        --no-auto-recover) AUTO_RECOVER=0; shift ;;
+        --max-recoveries) MAX_RECOVERIES="$2"; shift 2 ;;
         --max-cm-loss) MAX_CM_LOSS="$2"; shift 2 ;;
         -h|--help) sed -n '2,/^set /{/^#/p}' "$0"; exit 0 ;;
         *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
@@ -102,7 +109,8 @@ done
 # die of SIGPIPE and the pipeline fail: under set -e that ends the script without a
 # message. Pipelines here read their whole input.
 log() { echo "[$(date +%H:%M:%S)] $*"; }
-die() { echo "ERROR: $*" >&2; exit 1; }
+die() { echo "ERROR: $*" >&2; exit 1; }     # may be repaired: the supervisor resumes
+fatal() { echo "ERROR: $*" >&2; exit 2; }   # usage/installation: resuming would not help
 
 # "matrix" expands to the iacm_* scenarios; "1-30" expands to 1 2 ... 30.
 SCENARIOS=$(for s in $SCENARIOS; do [[ $s == matrix ]] && echo $MATRIX || echo $s; done | tr ' ' '\n' |
@@ -110,10 +118,11 @@ SCENARIOS=$(for s in $SCENARIOS; do [[ $s == matrix ]] && echo $MATRIX || echo $
 if [[ $SEEDS =~ ^([0-9]+)-([0-9]+)$ ]]; then
     SEEDS=$(seq "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" | tr '\n' ' ')
 fi
-for s in $SEEDS; do [[ $s =~ ^[1-9][0-9]*$ ]] || die "invalid seed '$s' (positive integers)"; done
+for s in $SEEDS; do [[ $s =~ ^[1-9][0-9]*$ ]] || fatal "invalid seed '$s' (positive integers)"; done
 [[ $SIM_TIME =~ ^[0-9]+$ && $WARMUP =~ ^[0-9]+$ && $WARMUP -lt $SIM_TIME ]] ||
-    die "--sim-time and --warmup-time must be integers with warmup < sim time"
-[[ $MAX_CM_LOSS =~ ^[0-9]+$ ]] || die "--max-cm-loss must be an integer (percent)"
+    fatal "--sim-time and --warmup-time must be integers with warmup < sim time"
+[[ $MAX_CM_LOSS =~ ^[0-9]+$ ]] || fatal "--max-cm-loss must be an integer (percent)"
+[[ $MAX_RECOVERIES =~ ^[0-9]+$ ]] || fatal "--max-recoveries must be an integer"
 
 svc_ip() { kubectl get svc -n $NAMESPACE "service-$NAMESPACE-$1-http" -o jsonpath='{.spec.clusterIP}'; }
 # The submgr service is headless and exposes only port 3800: its REST API (8088)
@@ -290,6 +299,7 @@ subscribe_xapps() { # xapps: subscribe them one at a time and check each in the 
             log "$x: subscribed to $n of $total E2 nodes"
         else
             log "WARNING: $x subscribed to $n of $total E2 nodes after 240 s"
+            return 0   # the caller checks what the cells received and runs again
         fi
     done
 }
@@ -350,12 +360,23 @@ cm_loss_ok() { # ns3.log: true when ns-3 lost at most MAX_CM_LOSS % of its reque
     s=${sl% *}; l=${sl#* }
     (( l * 100 <= (s + l) * MAX_CM_LOSS ))
 }
-run_valid() { # seed scenario: run.json complete, same parameters, few requests to the CM lost
+# The submgr can accept a subscription (and list it) and fail to send it to the
+# e2term: no RIC Indication reaches the xApps and the run has no decisions. What
+# the cells received is in ns3.log: one request per cell and xApp, exactly, in
+# every sound run (more = repeated after a timeout, less = lost).
+N_CELLS=19
+ns3_subs() { { grep -ao "Received RIC-SUBSCRIPTION-REQUEST" "$1" 2>/dev/null || true; } | wc -l; } # ns3.log
+run_subs_ok() { # seed scenario
+    local n
+    n=$(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["xapps"]))' "$(run_out "$1" "$2")/run.json" 2>/dev/null) || return 1
+    [[ $(ns3_subs "$(run_ns3 "$1" "$2")/ns3.log") -eq $((n * N_CELLS)) ]]
+}
+run_valid() { # seed scenario: run.json complete, same parameters, few requests to the CM lost, all subscriptions delivered
     python3 -c 'import json, sys
 r = json.load(open(sys.argv[1]))
 sys.exit(0 if [r.get("seed"), r.get("simTime"), r.get("warmupTime")] == [int(a) for a in sys.argv[2:]] else 1)' \
         "$(run_out "$1" "$2")/run.json" "$1" "$SIM_TIME" "$WARMUP" 2>/dev/null &&
-        cm_loss_ok "$(run_ns3 "$1" "$2")/ns3.log"
+        cm_loss_ok "$(run_ns3 "$1" "$2")/ns3.log" && run_subs_ok "$1" "$2"
 }
 prev_params() { # "simTime warmupTime" of the earlier campaign (campaign.json, else a run.json)
     local f
@@ -370,7 +391,7 @@ campaign_start() {
     # One campaign at a time on this RIC. The lock is released when this shell exits
     # (ns-3 is started without it, so an orphan ns-3 does not keep it).
     exec 9>"$LOCK"
-    flock -n 9 || die "another run_experiment.sh (of this or of the other O-RAN_*_NORI project) is running"
+    flock -n 9 || fatal "another run_experiment.sh (of this or of the other O-RAN_*_NORI project) is running"
     if pgrep -f nori-cmf-default >/dev/null; then
         log "Stopping an ns-3 left running by an interrupted campaign"
         pkill -f nori-cmf-default || true
@@ -421,7 +442,7 @@ campaign_start() {
             fi
         fi
         if [[ $choice == resume ]]; then
-            [[ $mismatch -eq 0 ]] || die "the earlier campaign used other parameters: --restart, or --results-dir <new dir>"
+            [[ $mismatch -eq 0 ]] || fatal "the earlier campaign used other parameters: --restart, or --results-dir <new dir>"
             log "Continuing: finished runs are kept, the others run from their start"
             resumed=1
         else
@@ -442,9 +463,199 @@ run_finished() { state_set "current=null"; }
 campaign_completed() { state_set "current=null" "completed=$(json_str "$(date '+%F %T')")"; }
 # ------------------------------------------------------------------------------
 
+# --- Cluster health and automatic recovery -------------------------------------
+# On this VM the host sometimes freezes the whole VM for minutes (kernel "soft
+# lockup", all CPUs at once). Afterwards Kubernetes 1.16 leaves the cluster broken
+# in known ways, which this section detects and repairs:
+#   - the node went NotReady and its pods stay Ready=False although their
+#     containers run (status not refreshed): kube-dns has no endpoints, no cluster
+#     name resolves ("lookup service-ricplt-dbaas-tcp.ricplt: i/o timeout");
+#   - CoreDNS does not answer;
+#   - the submgr REST API hangs.
+# Repair: restart the kubelet when sudo allows it without a password (one line in
+# sudoers, see README), else recreate the stale pods (the SDL in dbaas is lost:
+# the RIC components that keep their state there are restarted with it).
+HEAL_TIMEOUT=600   # s to wait for the node and the pods after a repair
+
+node_name() { kubectl get nodes -o jsonpath='{.items[0].metadata.name}' 2>/dev/null; }
+node_ready() { [[ $(kubectl get nodes -o jsonpath='{.items[0].status.conditions[?(@.type=="Ready")].status}' 2>/dev/null) == True ]]; }
+pod_table() { # namespace name phase ready containersReady ownerKind, for the namespaces of the RIC
+    kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.namespace}{" "}{.metadata.name}{" "}{.status.phase}{" "}{.status.conditions[?(@.type=="Ready")].status}{" "}{.status.conditions[?(@.type=="ContainersReady")].status}{" "}{.metadata.ownerReferences[0].kind}{"\n"}{end}' 2>/dev/null |
+        awk '$1 ~ /^(kube-system|ricplt|ricinfra|ricxapp)$/'
+}
+stale_pods() { # Running pods whose containers are ready but the pod is not: "namespace name owner"
+    # DaemonSet and static pods (kube-proxy, flannel, apiserver...) work without
+    # Ready and are not recreated: they are not counted.
+    local node
+    node=$(node_name)
+    pod_table | awk -v sfx="-$node" '$3 == "Running" && $4 != "True" && $5 == "True" &&
+        $6 != "DaemonSet" && $6 != "Node" && substr($2, length($2) - length(sfx) + 1) != sfx {print $1, $2, $6}'
+}
+dns_ok() { # kube-dns has ready endpoints and resolves a name of the RIC
+    local ip
+    ip=$(kubectl get svc -n kube-system kube-dns -o jsonpath='{.spec.clusterIP}' 2>/dev/null)
+    [[ -n "$ip" ]] || return 1
+    [[ -n $(kubectl get endpoints -n kube-system kube-dns -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null) ]] || return 1
+    dig +time=3 +tries=2 +short "@$ip" kubernetes.default.svc.cluster.local 2>/dev/null | grep '^[0-9]' >/dev/null
+}
+submgr_ok() { curl -sf -m 10 "http://$(kubectl get pod -n ricplt -l app=ricplt-submgr -o jsonpath='{.items[0].status.podIP}' 2>/dev/null):8088/ric/v1/subscriptions" >/dev/null; }
+
+cluster_problems() { # one line per problem found (nothing: healthy)
+    local n
+    node_ready || echo "node not Ready"
+    n=$(stale_pods | wc -l)
+    [[ $n -eq 0 ]] || echo "$n pods Running but not Ready (status not refreshed after the node was NotReady)"
+    dns_ok || echo "cluster DNS (kube-dns) not answering"
+    submgr_ok || echo "submgr REST API not answering"
+}
+
+# Components without which a run cannot work.
+CRITICAL_RE='^(coredns-|statefulset-ricplt-dbaas-server-|deployment-ricplt-(e2mgr|e2term-alpha|submgr|rtmgr|appmgr|conflictmgr)-)'
+wait_critical_ready() { # until no stale pod and every critical pod Running and Ready (HEAL_TIMEOUT s)
+    local end=$(( $(date +%s) + HEAL_TIMEOUT ))
+    while [[ $(date +%s) -lt $end ]]; do
+        if [[ -z $(stale_pods) ]] &&
+           ! pod_table | awk -v re="$CRITICAL_RE" '$2 ~ re && ($3 != "Running" || $4 != "True")' | grep . >/dev/null; then
+            return 0
+        fi
+        sleep 10
+    done
+    return 1
+}
+
+heal_cluster() { # repairs what cluster_problems finds; false when problems remain
+    local problems end ns name owner node dbaas=0
+    problems=$(cluster_problems)
+    [[ -n "$problems" ]] || return 0
+    log "Cluster problems found:"; echo "$problems" | sed 's/^/    /'
+
+    if ! node_ready; then
+        log "Waiting for the node to be Ready (up to $HEAL_TIMEOUT s)"
+        end=$(( $(date +%s) + HEAL_TIMEOUT ))
+        until node_ready || [[ $(date +%s) -ge $end ]]; do sleep 10; done
+        node_ready || { log "the node is still not Ready"; return 1; }
+    fi
+
+    if [[ -n $(stale_pods) ]]; then
+        if sudo -n systemctl restart kubelet 2>/dev/null; then
+            log "Restarted the kubelet (refreshes the status of the pods without stopping them)"
+            sleep 60
+        else
+            log "sudo needs a password, the kubelet is not restarted: recreating the stale pods" \
+                "(see README to allow 'systemctl restart kubelet' without a password)"
+        fi
+    fi
+    if [[ -n $(stale_pods) ]]; then
+        node=$(node_name)
+        # CoreDNS first: nothing else resolves names without it. DaemonSet and
+        # static pods (kube-proxy, flannel, apiserver...) work without Ready and are kept.
+        while read -r ns name owner; do
+            [[ $owner == DaemonSet || $owner == Node || $name == *"-$node" ]] && continue
+            [[ $name == statefulset-ricplt-dbaas-server-* ]] && dbaas=1
+            log "Recreating $ns/$name"
+            kubectl delete pod -n "$ns" "$name" --wait=false >/dev/null 2>&1 || true
+        done < <(stale_pods | awk '$2 ~ /^coredns-/ {print; next} {rest = rest $0 "\n"} END {printf "%s", rest}')
+        if [[ $dbaas -eq 1 ]]; then
+            # The SDL is empty again: restart the components that keep state there.
+            log "dbaas (SDL) recreated: restarting e2mgr, submgr, rtmgr and appmgr"
+            sleep 20
+            for c in e2mgr submgr rtmgr appmgr; do
+                kubectl delete pod -n ricplt -l app=ricplt-$c --wait=false >/dev/null 2>&1 || true
+            done
+        fi
+    fi
+    # A crashing submgr does not recover by itself: repaired below, without this wait.
+    if [[ "$problems" != "submgr REST API not answering" ]]; then
+        wait_critical_ready || log "some pods are still not Ready after $HEAL_TIMEOUT s"
+    fi
+
+    if ! dns_ok; then
+        log "Recreating the CoreDNS pods"
+        kubectl delete pod -n kube-system -l k8s-app=kube-dns >/dev/null 2>&1 || true
+        wait_critical_ready || true
+    fi
+    if ! submgr_ok; then
+        log "The submgr REST API does not answer"
+        restart_messaging
+    fi
+
+    problems=$(cluster_problems)
+    if [[ -n "$problems" ]]; then
+        log "Cluster problems remain:"; echo "$problems" | sed 's/^/    /'
+        return 1
+    fi
+    log "Cluster healthy again"
+}
+
+# Supervisor: unless --no-auto-recover, the script runs itself as a child. When
+# the child stops on an error (exit 1), the supervisor repairs the cluster and
+# runs it again with --resume (finished runs are kept). It gives up after
+# MAX_RECOVERIES failures in a row without a new finished run. Ctrl-C (130),
+# success (0) and usage errors (2) end it.
+count_finished() { { find "$RESULTS" -name run.json 2>/dev/null || true; } | wc -l; }
+supervise() { # original arguments
+    local rc fails=0 before after extra=()
+    trap 'exit 130' INT TERM
+    while :; do
+        before=$(count_finished)
+        set +e
+        NORI_SUPERVISED=1 "$ROOT/$(basename "$0")" "$@" "${extra[@]}"
+        rc=$?
+        set -e
+        [[ $rc -eq 0 || $rc -eq 2 || $rc -ge 128 ]] && exit $rc
+        after=$(count_finished)
+        [[ $after -gt $before ]] && fails=0
+        fails=$((fails + 1))
+        if [[ $fails -gt $MAX_RECOVERIES ]]; then
+            log "Giving up: $MAX_RECOVERIES automatic recoveries in a row without a new finished run" \
+                "(see the messages above; run the script again to continue)"
+            exit $rc
+        fi
+        echo
+        log "==================== automatic recovery $fails of $MAX_RECOVERIES (exit $rc) ===================="
+        heal_cluster || log "WARNING: the cluster could not be fully repaired, trying anyway"
+        extra=(--resume)
+        log "Running again with --resume in 30 s (Ctrl-C stops)"
+        sleep 30
+    done
+}
+restart_messaging() { # submgr -> e2term path broken (submgr: "rmrSendToE2T: Send failed") or submgr crashing
+    # On start the submgr 0.10.1 deletes the subscriptions it finds in the SDL, and
+    # crashes (nil pointer in RMRClient.Allocate) when RMR is not ready yet: with
+    # records of finished runs it never starts. They are removed while it is stopped;
+    # the xApps subscribe again in every run.
+    log "Restarting rtmgr and submgr (subscriptions do not reach the e2term)"
+    local dep=deployment/deployment-ricplt-submgr
+    kubectl scale -n ricplt $dep --replicas=0 >/dev/null 2>&1 || true
+    kubectl wait -n ricplt --for=delete pod -l app=ricplt-submgr --timeout=90s >/dev/null 2>&1 || true
+    kubectl exec -n ricplt statefulset-ricplt-dbaas-server-0 -- sh -c \
+        "for p in '{submgr_restSubsDb}*' '{submgr_e2SubsDb}*'; do \
+             redis-cli --scan --pattern \"\$p\" | xargs -r redis-cli del >/dev/null; done" || true
+    kubectl delete pod -n ricplt -l app=ricplt-rtmgr >/dev/null 2>&1 || true
+    sleep 5
+    kubectl scale -n ricplt $dep --replicas=1 >/dev/null 2>&1 || true
+    kubectl rollout status -n ricplt $dep --timeout=180s >/dev/null 2>&1 || log "the submgr is not Ready after 180 s"
+    wait_critical_ready || log "some pods are still not Ready after $HEAL_TIMEOUT s"
+    sleep 20   # the rtmgr distributes the routes
+}
+cluster_guard() { # before the campaign and before every run
+    local p
+    if [[ $AUTO_RECOVER -eq 1 ]]; then
+        heal_cluster || die "the cluster is not healthy (see above)"
+    else
+        p=$(cluster_problems)
+        [[ -z "$p" ]] || die "the cluster is not healthy: $(echo "$p" | paste -sd ';')"
+    fi
+}
+# ------------------------------------------------------------------------------
+
+if [[ $AUTO_RECOVER -eq 1 && -z "${NORI_SUPERVISED:-}" ]]; then
+    supervise "${ORIG_ARGS[@]}"   # does not return
+fi
+
 # ---------------------------------------------------------------------------
 log "Checking the environment"
-for c in kubectl helm dms_cli docker curl python3 git; do command -v $c >/dev/null || die "$c not found"; done
+for c in kubectl helm dms_cli docker curl python3 git; do command -v $c >/dev/null || fatal "$c not found"; done
 if [[ ! -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]]; then
     git -C "$ROOT" submodule update --init ric-plt-conflictmgr-iacm >/dev/null 2>&1 || true
     [[ -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]] ||
@@ -454,16 +665,17 @@ for f in "$ROOT"/*.sh "$ROOT"/*/deploy/deploy.sh; do
     [[ $(tr -dc '\r' < "$f" | head -c 1 | wc -c) -eq 0 ]] ||
         die "$f has CRLF line endings (copied from Windows?): run ./install.sh, it lists the files to convert"
 done
-[[ -x "$NS3_DIR/ns3" ]] || die "ns-3 not found in $NS3_DIR (--ns3-dir)"
-[[ -f "$NS3_DIR/contrib/nori/examples/nori-cmf.cc" ]] || die "nori-cmf not installed in $NS3_DIR/contrib/nori (run ./install.sh)"
+[[ -x "$NS3_DIR/ns3" ]] || fatal "ns-3 not found in $NS3_DIR (--ns3-dir)"
+[[ -f "$NS3_DIR/contrib/nori/examples/nori-cmf.cc" ]] || fatal "nori-cmf not installed in $NS3_DIR/contrib/nori (run ./install.sh)"
 grep -q "e2StartSpacing" "$NS3_DIR/contrib/nori/examples/nori-cmf.cc" ||
-    die "$NS3_DIR/contrib/nori/examples/nori-cmf.cc is older than nori-cmf/examples/nori-cmf.cc: run ./install.sh"
+    fatal "$NS3_DIR/contrib/nori/examples/nori-cmf.cc is older than nori-cmf/examples/nori-cmf.cc: run ./install.sh"
 kubectl get pods -n ricplt --no-headers | grep e2term-alpha >/dev/null || die "e2term pod not found in ricplt"
 for sc in $SCENARIOS; do
-    scenario_config "$sc" >/dev/null || die "unknown scenario $sc (see --help)"
+    scenario_config "$sc" >/dev/null || fatal "unknown scenario $sc (see --help)"
 done
 mkdir -p "$RESULTS"
 campaign_start
+cluster_guard
 n_runs=$(( $(echo $SEEDS | wc -w) * $(echo $SCENARIOS | wc -w) ))
 log "Seeds: $SEEDS"
 log "Scenarios: $SCENARIOS"
@@ -503,6 +715,7 @@ run_scenario() { # seed scenario
         fi
         log "seed $seed, $sc: the earlier run is not valid, it runs again"
     fi
+    cluster_guard
     run_started "$seed" "$sc"
     IFS='|' read -r xapps attacker_env use_observer < <(scenario_config "$sc")
     echo
@@ -581,14 +794,34 @@ run_scenario() { # seed scenario
     sleep 3
     # shellcheck disable=SC2086
     subscribe_xapps $xapps
+    local n_subs=0 want_subs=$(( $(echo $xapps | wc -w) * N_CELLS ))
+    for _ in $(seq 1 15); do
+        n_subs=$(ns3_subs "$ns3_out/ns3.log")
+        [[ $n_subs -lt $want_subs ]] || break
+        sleep 2
+    done
+    if [[ $n_subs -ne $want_subs ]]; then
+        stop_ns3
+        RUN_FAILED="the cells received $n_subs of $want_subs RIC Subscription Requests"
+        restart_messaging
+        return 0
+    fi
+    log "the cells received the $want_subs RIC Subscription Requests"
 
-    local checked=0 start elapsed rows dir
+    local checked=0 unreachable=0 start elapsed rows dir
     start=$(date +%s)
     while kill -0 $NS3_PID 2>/dev/null; do
         sleep 30
         elapsed=$(( $(date +%s) - start ))
         rows=$(curl -sf "$cm/results" | cm_info_field rows 2>/dev/null || echo "?")
         log "seed $seed, $sc: ${elapsed} s elapsed, ${rows} CSV rows written by the CM"
+        # Watchdog: after a VM freeze the cluster can lose the CM (service without
+        # endpoints) and ns-3 then crawls through request timeouts for hours.
+        if [[ $rows == "?" ]]; then unreachable=$((unreachable + 1)); else unreachable=0; fi
+        if [[ $unreachable -ge 6 || $elapsed -gt $((SIM_TIME * 3 / 2 + 300)) ]]; then
+            stop_ns3
+            die "seed $seed, $sc: run stopped, the CM did not answer for 3 min or ns-3 ran ${elapsed} s for ${SIM_TIME} s simulated (cluster broken after a VM freeze?)"
+        fi
         if [[ $checked -eq 0 && $elapsed -ge $((WARMUP + 30)) ]]; then
             checked=1
             info=$(curl -sf "$cm/results" || echo '{"directory":"","files":[]}')
@@ -615,9 +848,10 @@ for f in info["files"]:
             seen.update(r["source"] for r in csv.DictReader(fh))
 print(" ".join(a for a in expected if a not in seen))' "$expected" 2>/dev/null || echo "$expected")
             if [[ -n "${missing// }" ]]; then
-                log "WARNING: no decision of${missing} has reached the CM yet: the run will not represent the" \
-                    "scenario. Check the E2 subscriptions in the xApp logs (kubectl logs -n $NAMESPACE" \
-                    "deploy/$NAMESPACE-<xapp>: 'Subscribe request ... failed') and the submgr (README, known issues)"
+                stop_ns3
+                RUN_FAILED="no decision of${missing} has reached the CM after $elapsed s"
+                restart_messaging
+                return 0
             else
                 log "xApp decisions are flowing through the CM:${expected}"
             fi
@@ -661,6 +895,12 @@ PY
     sl=$(cm_loss "$ns3_out/ns3.log")
     if ! cm_loss_ok "$ns3_out/ns3.log"; then
         RUN_FAILED="ns-3 lost ${sl#* } of $(( ${sl% *} + ${sl#* } )) requests to the CM (more than $MAX_CM_LOSS %; VM overloaded?)"
+        return 0
+    fi
+    n_subs=$(ns3_subs "$ns3_out/ns3.log")
+    if [[ $n_subs -ne $want_subs ]]; then
+        RUN_FAILED="the cells received $n_subs RIC Subscription Requests instead of $want_subs (repeated during the run)"
+        restart_messaging
         return 0
     fi
     sync   # the CSV files and logs reach the disk before run.json marks the run finished
