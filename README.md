@@ -50,16 +50,23 @@ flowchart LR
     subgraph ric["Near-RT RIC (O-RAN SC)"]
         E2T["e2term"]
         SUB["submgr"]
-        SDL[("SDL / dbaas")]
-        CM["Conflict Manager<br/>ric-plt-conflictmgr<br/>CD Agent + PMon + CR Agent"]
-    end
+        SDL[("SDL / dbaas")]        
+    
+      subgraph CM["Conflict Manager"]
+            subgraph CMF["Conflict Manager (ric-plt-conflictmgr)"]
+                CDA["CD Agent"]
+                PMON["PMon"]
+                CRA["CR Agent"]
+            end
+        end
 
-    subgraph xapps["xApps"]
-        MRO["xApp MRO<br/>Hysteresis / TTT"]
-        MLB["xApp MLB<br/>CIO"]
-        ML["xApp ML<br/>CIO (via SDL)"]
-        FOC["xApp Focused<br/>CIO (célula única)"]
-        ATK["xApp Attacker<br/>Cm-1 / Cm-2 / Cm-3"]
+        subgraph xapps["xApps"]
+            MRO["xApp MRO<br/>Hysteresis / TTT"]
+            MLB["xApp MLB<br/>CIO"]
+            ML["xApp ML<br/>CIO (via SDL)"]
+            FOC["xApp Focused<br/>CIO (célula única)"]
+            ATK["xApp Attacker<br/>Cm-1 / Cm-2 / Cm-3"]
+        end
     end
 
     BS -- "E2 / SCTP<br/>indicação KPM" --> E2T
