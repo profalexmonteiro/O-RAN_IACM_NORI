@@ -5,53 +5,93 @@
 /**
  * @ingroup examples
  * @file nori-cmf-5gLena.cc
- * @brief Cenário do nori-cmf (19 células, MRO/MLB disputando a fronteira de
- * handover) sobre a pilha completa do 5G-LENA: PHY, MAC, RLC, PDCP, RRC, X2 e
- * EPC, em vez do modelo analítico calibrado do nori-cmf.cc.
+ * @brief Cenário do nori-cmf (19 células, MRO e MLB disputando a fronteira de handover) sobre a pilha completa do 5G-LENA.
  *
- * Mesma geometria (fileiras de 3-4-5-4-3, ISD 1200 m, células 1 a 19 na mesma
- * ordem), mesmos nós E2 (função KPM 200 e RIC Control 300, mesmos nomes de
- * medida e IDs de parâmetro RAN) e o mesmo reporte ao Conflict Manager
- * (--cmUrl, também https com mTLS). Os xApps MRO/MLB e o CM funcionam sem
- * mudança. O que muda é de onde vêm os números: ocupação de PRBs, SINR,
- * vazão, handovers e falhas de enlace saem da própria pilha.
+ * O nori-cmf.cc reproduz o experimento do artigo do CMF (Adamczyk & Kliks,
+ * IEEE ComMag 2023) com um modelo analítico de RAN, calibrado contra os CSVs
+ * publicados e capaz de rodar 380 UEs em tempo real. Este arquivo roda o
+ * mesmo experimento sobre a pilha 5G NR completa do 5G-LENA (CTTC): PHY com
+ * canal 3GPP, MAC com escalonador proporcional justo, RLC, PDCP, RRC com
+ * relatórios de medida, handover pela interface X2 e núcleo EPC. Ocupação de
+ * PRBs, SINR, vazão, handovers e falhas de enlace deixam de ser fórmulas e
+ * passam a ser medidos na própria pilha.
+ *
+ * O que é igual ao nori-cmf.cc, de propósito, para que xApps, Conflict
+ * Manager e scripts funcionem sem nenhuma mudança:
+ *  - a geometria: fileiras de 3-4-5-4-3 estações base, ISD de 1200 m,
+ *    células numeradas de 1 a 19 na mesma ordem;
+ *  - os nós E2: um por célula, com as funções RAN KPM (200) e RIC Control
+ *    (300), os mesmos nomes de medida KPM e os mesmos IDs de parâmetro RAN
+ *    (1 CIO, 2 histerese, 3 TTT, em mili-unidades);
+ *  - o reporte ao Conflict Manager (--cmUrl): eventos de handover e RLF,
+ *    amostras por célula e dados de PM, em http ou em https com mTLS.
+ *
+ * Arquitetura de uma rodada com a RIC:
+ *
+ *    ns-3 (este programa)                 Near-RT RIC (Kubernetes)
+ *    +-----------------------------+      +-----------------------------+
+ *    | 19 gNBs 5G-LENA + 1 EPC     |      |                             |
+ *    | NoriA3CioHandoverAlgorithm  |  E2  | e2term <-> rtmgr <-> xApps  |
+ *    | 19 E2Termination (e2sim) ---+------+--> MRO, MLB, ML             |
+ *    |                             |      |        |  RIC Control       |
+ *    | CmReporter (thread) --------+ REST |        v                    |
+ *    +-----------------------------+------+--> Conflict Manager         |
+ *                                         +-----------------------------+
+ *
+ * Os xApps recebem indicações KPM, decidem e mandam RIC Control Requests ao
+ * Conflict Manager, que detecta e resolve conflitos e repassa as decisões
+ * aceitas ao nó E2. Este programa aplica toda RIC Control que chega, sem
+ * noção de conflito; a mitigação é papel exclusivo do CM.
  *
  * Os resultados não são comparáveis valor a valor com os CSVs do artigo de
- * referência: este cenário valida o comportamento do laço RIC/CM num modelo de
- * RAN mais realista, em escala reduzida.
+ * referência: este cenário valida o comportamento do laço RIC/CM num modelo
+ * de RAN mais realista, em escala reduzida.
  *
- * DESEMPENHO: a pilha completa não acompanha o tempo real nesta escala
- * (medido com 2 s simulados, sem tráfego, canal TwoRay: 1 UE 0,52x, 19 UEs
- * 0,19x, 60 UEs 0,04x do tempo real; com o canal ThreeGpp, cerca de 4x mais
- * lento). Com E2, o simulador de tempo real roda atrasado (BestEffort): a RIC
- * recebe as indicações KPM mais espaçadas em tempo de relógio, e as RIC
- * Control são aplicadas no instante simulado em que chegam. Use poucos UEs
- * (padrão 38, 2 por célula) e tempos curtos. Com 380 UEs a conexão
- * simultânea de todos falha no RRC do 5G-LENA (RNTI 0).
+ * DESEMPENHO. A pilha completa não acompanha o tempo real nesta escala.
+ * Medido com 2 s simulados, sem tráfego e canal TwoRay: 1 UE roda a 0,52x
+ * do tempo real, 19 UEs a 0,19x e 60 UEs a 0,04x; o canal ThreeGpp é cerca
+ * de 4x mais lento. Com tráfego: 38 UEs a cerca de 0,04x, 19 UEs a cerca de
+ * 0,08x. O custo cresce com o número de gNBs (todo gNB processa todo slot,
+ * mesmo vazio) e com o produto UEs x gNBs (cada UE recebe sinal e
+ * interferência de todas as células). Com E2, o simulador de tempo real roda
+ * atrasado (modo BestEffort): a RIC recebe as indicações KPM mais espaçadas
+ * em tempo de relógio, e as RIC Control são aplicadas no instante simulado em
+ * que chegam; nenhum evento se perde. Use poucos UEs (padrão 38, 2 por
+ * célula) e tempos curtos. Com 380 UEs, a conexão simultânea de todos falha
+ * no RRC do 5G-LENA (RNTI 0 em nr-rrc-protocol-ideal.cc).
  *
- * Handover: o NrHelper do 5G-LENA 3.3 guarda o tipo de algoritmo de handover
- * mas não o instancia, e o A3 nativo fixa histerese e TTT nos UEs. Aqui cada
- * gNB recebe um NoriA3CioHandoverAlgorithm, ligado à mão ao RRC: os UEs
- * reportam o RSRP da servidora e das vizinhas a cada 120 ms (evento A3 com
- * offset -15 dB, repetido) e o gNB avalia o A3 com os valores *atuais* da
- * célula (Mn + CIOn > Ms + CIOs + Hys durante o TTT), a regra do nori-cmf.cc.
- * O TTT tem resolução de 120 ms (intervalo dos relatórios).
+ * HANDOVER. O NrHelper do 5G-LENA 3.3 guarda o tipo do algoritmo de handover
+ * mas nunca o instancia, e o A3 nativo do LTE fixa histerese e TTT nos UEs,
+ * o que impediria mudá-los por RIC Control. Aqui cada gNB recebe um
+ * NoriA3CioHandoverAlgorithm, ligado à mão ao RRC. Os UEs reportam o RSRP da
+ * servidora e das vizinhas a cada 120 ms (evento A3 com offset de -15 dB,
+ * repetido), e o gNB avalia o A3 com os valores atuais da célula:
+ * Mn + CIOn > Ms + CIOs + Hys durante o TTT, a mesma regra do nori-cmf.cc.
+ * O TTT tem resolução de 120 ms, o intervalo dos relatórios.
  *
- * Duplexação: TDD com o padrão DL|DL|DL|UL|UL|... (--tddPattern). Com o
+ * DUPLEXAÇÃO. TDD com o padrão DL|DL|DL|UL|UL|... (--tddPattern). Com o
  * padrão do 5G-LENA (F|F|..., slots flexíveis), o UE half-duplex recebe,
- * durante um handover, ordem de transmitir controle de subida enquanto recebe
- * dados, e a simulação aborta ("Cannot TX while RX"). FDD com duas partes de
- * banda também falha, no RRC (reconfiguração fora de ordem com 19 células).
+ * durante um handover, ordem de transmitir controle de subida enquanto
+ * recebe dados, e a simulação aborta ("Cannot TX while RX"). FDD com duas
+ * partes de banda também falha, no RRC (reconfiguração fora de ordem com 19
+ * células).
  *
  * KPIs, por período de --kpiPeriod:
- *  - ocupação de PRBs: REs de dados usados / REs disponíveis (trace
- *    SlotDataStats da PHY), em porcentagem (RRU.PrbUsedDl, de 0 a 100, com
- *    RRU.PrbAvailDl = 100, a mesma escala do nori-cmf);
- *  - satisfação do UE: bytes recebidos / bytes oferecidos pela aplicação no
- *    período, para os UEs conectados com sessão ativa;
+ *  - ocupação de PRBs: elementos de recurso de dados usados sobre os
+ *    disponíveis (trace SlotDataStats da PHY), em porcentagem
+ *    (RRU.PrbUsedDl de 0 a 100, com RRU.PrbAvailDl = 100, a escala do
+ *    nori-cmf). O denominador inclui os slots de subida; com tráfego só de
+ *    descida e o padrão TDD padrão (6 slots DL em 10), a ocupação satura
+ *    perto de 60 %;
+ *  - satisfação do UE: bytes recebidos sobre bytes oferecidos pela aplicação
+ *    no período, para os UEs conectados com sessão ativa;
  *  - handovers (HandoverStart), ping-pongs (volta à célula anterior em até
- *    --pingPongPeriod) e RLFs (RadioLinkFailure) atribuídos à célula de origem.
- * Sem controle de admissão: não há bloqueio de chamada (cb).
+ *    --pingPongPeriod) e RLFs (RadioLinkFailure), atribuídos à célula de
+ *    origem.
+ * Não há controle de admissão, e por isso não há bloqueio de chamada (cb).
+ *
+ * Saídas em --outputDir: ho.csv, pp.csv, rlf.csv, kpi.csv (uma linha por
+ * célula e período, com os parâmetros de handover em vigor) e summary.txt.
  *
  * Uso:
  *   ./ns3 run "nori-cmf-5gLena --useE2=0 --simTime=60"
@@ -115,29 +155,69 @@ NS_LOG_COMPONENT_DEFINE("NoriCmf5gLena");
 namespace
 {
 
-/// Número de estações base (fileiras de 3-4-5-4-3), como no nori-cmf.cc.
+// ---------------------------------------------------------------------------
+// Constantes do cenário
+// ---------------------------------------------------------------------------
+//
+// Valores que precisam coincidir com o nori-cmf.cc e com os xApps: mudá-los
+// aqui quebra a compatibilidade com o MRO, o MLB e o Conflict Manager.
+
+/// Número de estações base (fileiras de 3-4-5-4-3), como no nori-cmf.cc. O
+/// Conflict Manager espera as 19 células na configuração de resultados.
 constexpr uint32_t N_BS = 19;
-/// Escala da ocupação reportada (porcentagem), a mesma do nori-cmf.cc.
+/// Escala da ocupação reportada (porcentagem), a mesma do nori-cmf.cc: os
+/// limiares do MLB foram calibrados para RRU.PrbUsedDl de 0 a 100, com
+/// RRU.PrbAvailDl fixo em 100, qualquer que seja a grade real de PRBs da
+/// PHY.
 constexpr uint32_t PRB_SCALE = 100;
+/// PLMN anunciada pelos nós E2 (cabeçalho KPM e relatório de recursos).
 const std::string PLMN_ID = "111";
+/// ID da função RAN do service model KPM, o mesmo que os xApps subscrevem.
 constexpr long RAN_FUNCTION_KPM = 200;
+/// ID da função RAN do service model RIC Control (E2SM-RC).
 constexpr long RAN_FUNCTION_RC = 300;
 
-/// Parâmetros de handover de uma célula, alteráveis em tempo de execução.
+// ---------------------------------------------------------------------------
+// Estado de handover compartilhado
+// ---------------------------------------------------------------------------
+//
+// Os parâmetros de handover de cada célula ficam numa tabela global porque
+// dois lados precisam deles: a simulação os escreve quando chega uma RIC
+// Control, e os algoritmos de handover dos 19 gNBs os leem a cada relatório
+// de medida. O A3 da célula servidora usa também o CIO das vizinhas, então
+// um algoritmo lê parâmetros de outras células. Todo acesso acontece na
+// thread do simulador (as RIC Control chegam por ScheduleWithContext), por
+// isso a tabela dispensa trava.
+
+/// Parâmetros de handover de uma célula, alteráveis em tempo de execução
+/// por RIC Control. Os valores iniciais vêm de --defaultCio,
+/// --defaultHysteresis e --defaultTtt.
 struct CellHoParams
 {
-    double cioDb{0.0};
-    double hysteresisDb{1.0};
-    double tttS{0.08};
+    double cioDb{0.0};        //!< Cell Individual Offset [dB], escrito pelo MLB
+    double hysteresisDb{1.0}; //!< histerese do A3 [dB], escrita pelo MRO
+    double tttS{0.08};        //!< Time-To-Trigger [s], escrito pelo MRO
 };
 
-/// Parâmetros por cellId, lidos pelos algoritmos de handover de todos os gNBs
-/// (o A3 da servidora usa o CIO das vizinhas).
+/// Parâmetros por cellId do 5G-LENA (não pelo id 1..19 da grade), a chave
+/// que o RRC usa nos relatórios de medida.
 std::map<uint16_t, CellHoParams> g_cellParams;
 
+/// Handovers disparados pelos algoritmos (TriggerHandover). Comparado com
+/// os HandoverStart vistos nos UEs, mostra se algum pedido se perdeu no
+/// caminho X2 (preparação recusada, por exemplo).
 uint64_t g_hoTriggered = 0;
 
-// Copiado do nori-cmf.cc (CmTlsConfig, CmReporter, JsonNum, WallClockRfc3339).
+// ---------------------------------------------------------------------------
+// Cliente REST do Conflict Manager
+// ---------------------------------------------------------------------------
+//
+// Copiado do nori-cmf.cc (CmTlsConfig, CmReporter, JsonNum,
+// WallClockRfc3339); mudanças devem ser feitas nos dois arquivos. O cliente
+// é deliberadamente mínimo, com sockets POSIX e OpenSSL, para não acrescentar
+// dependências ao ns-3: uma conexão por requisição (Connection: close), sem
+// keep-alive nem chunked encoding, o que basta para algumas dezenas de POSTs
+// por segundo.
 
 /// Credenciais do cliente para --cmUrl=https://... (mTLS com o CM do IACM:
 /// a identidade do cliente é o SAN URI urn:uuid do certificado).
@@ -157,6 +237,12 @@ struct CmTlsConfig
 /// http://host:port envia em claro, como antes. https://host:port exige TLS
 /// 1.3 com certificado de cliente (CmTlsConfig) e verifica o certificado do
 /// CM contra a CA e o nome do servidor.
+///
+/// Modelo de threads: Post() é chamado pela thread do simulador e só
+/// enfileira (custo de uma cópia de string sob trava); Worker() consome a
+/// fila numa thread própria. A fila é limitada a MAX_QUEUE requisições: se o
+/// CM ficar inacessível, o excedente é descartado e contado em Failed(), em
+/// vez de a memória crescer sem limite.
 class CmReporter
 {
   public:
@@ -191,6 +277,8 @@ class CmReporter
         {
             hostPort.pop_back();
         }
+        // Os caminhos são fixos (/ric/v1/cmf/...): a URL só pode ter host e
+        // porta.
         if (hostPort.find('/') != std::string::npos)
         {
             return false;
@@ -203,6 +291,8 @@ class CmReporter
             error = "expected http://host:port or https://host:port";
             return false;
         }
+        // O contexto TLS é preparado aqui, antes da simulação: um certificado
+        // ilegível aborta já na partida, e não no primeiro envio.
         if (m_tls && !InitTls(tls, error))
         {
             return false;
@@ -212,11 +302,15 @@ class CmReporter
         return true;
     }
 
+    /// Verdadeiro entre Start() e Stop(): a simulação só monta os documentos
+    /// JSON quando há para quem enviá-los.
     bool Enabled() const
     {
         return m_running;
     }
 
+    /// Enfileira um POST de body em path. Não bloqueia: retorna antes de
+    /// qualquer acesso à rede. Com a fila cheia, descarta e conta.
     void Post(const std::string& path, std::string body)
     {
         if (!m_running)
@@ -249,19 +343,29 @@ class CmReporter
         m_running = false;
     }
 
+    /// Requisições aceitas pelo CM (HTTP 200).
     uint64_t Sent() const
     {
         return m_sent;
     }
 
+    /// Requisições perdidas: recusadas pelo CM, sem resposta após três
+    /// tentativas ou descartadas com a fila cheia.
     uint64_t Failed() const
     {
         return m_failed + m_dropped;
     }
 
   private:
+    /// Limite da fila: mais de uma hora de reporte com 19 células (até 21
+    /// POSTs por período de 1 s).
     static constexpr size_t MAX_QUEUE = 100000;
 
+    /// Laço da thread de trabalho. Política de reenvio: até três tentativas
+    /// com espera crescente (200, 400 ms) para falhas de rede e respostas
+    /// 5xx; nenhuma nova tentativa para 4xx, porque a própria requisição
+    /// está errada (JSON inválido, cliente sem autorização) e repeti-la não
+    /// mudaria a resposta. Ao parar, a fila é esvaziada antes de sair.
     void Worker()
     {
         for (;;)
@@ -306,6 +410,8 @@ class CmReporter
     }
 
 #if NORI_CM_TLS
+    /// Mensagem de erro com o motivo da fila de erros do OpenSSL, que é
+    /// esvaziada em seguida para não contaminar a próxima chamada.
     static std::string TlsError(const std::string& what)
     {
         char buf[256] = "";
@@ -320,6 +426,8 @@ class CmReporter
 #endif
 
     /// Prepara o contexto TLS 1.3 com o certificado do cliente e a CA do CM.
+    /// O contexto é compartilhado por todas as conexões; cada POST cria só a
+    /// sessão (SSL*).
     bool InitTls(const CmTlsConfig& tls, std::string& error)
     {
 #if NORI_CM_TLS
@@ -335,6 +443,7 @@ class CmReporter
             error = TlsError("SSL_CTX_new");
             return false;
         }
+        // O CM em modo enforce só aceita TLS 1.3 (O-RAN WG11).
         SSL_CTX_set_min_proto_version(m_ctx, TLS1_3_VERSION);
         if (SSL_CTX_load_verify_locations(m_ctx, tls.ca.c_str(), nullptr) != 1)
         {
@@ -348,6 +457,8 @@ class CmReporter
             error = TlsError("cannot load the client certificate " + tls.cert);
             return false;
         }
+        // Verifica a cadeia do servidor; o nome é verificado por sessão, em
+        // Send() (SSL_set1_host).
         SSL_CTX_set_verify(m_ctx, SSL_VERIFY_PEER, nullptr);
         return true;
 #else
@@ -358,6 +469,9 @@ class CmReporter
     }
 
     /// Um POST HTTP/1.1; preenche o código de status (0 quando não há resposta).
+    /// Retorna falso só em erro de transporte (DNS, conexão, TLS, envio);
+    /// um HTTP 4xx ou 5xx retorna verdadeiro com o status e o início do
+    /// corpo da resposta em error.
     bool Send(const std::string& path, const std::string& body, int& status, std::string& error)
     {
         addrinfo hints{};
@@ -369,6 +483,9 @@ class CmReporter
             error = "cannot resolve " + m_host;
             return false;
         }
+        // Tenta cada endereço resolvido (IPv4 e IPv6) até um conectar. Os
+        // timeouts de 5 s limitam quanto a thread de trabalho pode ficar
+        // presa num CM que aceita a conexão mas não responde.
         int fd = -1;
         for (addrinfo* ai = res; ai != nullptr; ai = ai->ai_next)
         {
@@ -394,6 +511,10 @@ class CmReporter
             return false;
         }
 
+        // Handshake TLS sobre o socket já conectado: SNI e verificação do
+        // nome do servidor (SSL_set1_host) com --cmTlsServerName, que pode
+        // diferir do host da URL quando se conecta por IP de serviço.
+        // write/read/finish escondem a diferença entre TLS e texto claro.
 #if NORI_CM_TLS
         SSL* ssl = nullptr;
         if (m_tls)
@@ -443,6 +564,8 @@ class CmReporter
         auto finish = [&]() { close(fd); };
 #endif
 
+        // MSG_NOSIGNAL: um CM que fecha a conexão no meio do envio não pode
+        // derrubar o processo com SIGPIPE.
         std::ostringstream req;
         req << "POST " << path << " HTTP/1.1\r\n"
             << "Host: " << m_host << ":" << m_port << "\r\n"
@@ -464,6 +587,9 @@ class CmReporter
             off += static_cast<size_t>(n);
         }
 
+        // Com Connection: close, a resposta termina quando o servidor fecha
+        // a conexão. Lê no máximo 64 KiB: só interessam o status e o começo
+        // do corpo (mensagem de erro do CM).
         std::string resp;
         char buf[2048];
         ssize_t n;
@@ -484,22 +610,22 @@ class CmReporter
         return true;
     }
 
-    std::string m_host;
-    std::string m_port;
-    bool m_tls{false};
-    std::string m_serverName;
+    std::string m_host;       //!< host da URL (nome ou IP)
+    std::string m_port;       //!< porta da URL (padrão 80 ou 443)
+    bool m_tls{false};        //!< https://
+    std::string m_serverName; //!< nome verificado no certificado do CM
 #if NORI_CM_TLS
-    SSL_CTX* m_ctx{nullptr};
+    SSL_CTX* m_ctx{nullptr}; //!< contexto TLS compartilhado pelas conexões
 #endif
-    std::thread m_worker;
-    std::mutex m_mutex;
-    std::condition_variable m_cv;
-    std::deque<std::pair<std::string, std::string>> m_queue;
-    bool m_stopping{false};
-    bool m_running{false};
-    std::atomic<uint64_t> m_sent{0};
-    std::atomic<uint64_t> m_failed{0};
-    std::atomic<uint64_t> m_dropped{0};
+    std::thread m_worker;        //!< thread de envio
+    std::mutex m_mutex;          //!< protege m_queue e m_stopping
+    std::condition_variable m_cv; //!< acorda o Worker
+    std::deque<std::pair<std::string, std::string>> m_queue; //!< (caminho, corpo)
+    bool m_stopping{false};                                  //!< Stop() pedido
+    bool m_running{false};                                   //!< entre Start() e Stop()
+    std::atomic<uint64_t> m_sent{0};                         //!< HTTP 200
+    std::atomic<uint64_t> m_failed{0};  //!< recusadas ou sem resposta
+    std::atomic<uint64_t> m_dropped{0}; //!< descartadas com a fila cheia
 };
 
 /// Número JSON com precisão de ida e volta (o CM o reescreve com a
@@ -513,6 +639,8 @@ JsonNum(double v)
 }
 
 /// Hora de relógio UTC, RFC 3339 com milissegundos (timestamp dos dados de PM).
+/// É o relógio de parede, não o simulado: o CM correlaciona os dados de PM
+/// com as decisões dos xApps, que têm carimbo de tempo real.
 std::string
 WallClockRfc3339()
 {
@@ -541,18 +669,55 @@ WallClockRfc3339()
 namespace ns3
 {
 
+// ---------------------------------------------------------------------------
+// Algoritmo de handover A3 com CIO
+// ---------------------------------------------------------------------------
+//
+// No 5G-LENA, como no módulo LTE do qual herda o RRC, o algoritmo de handover
+// é um objeto do gNB que conversa com o RRC por um par de SAPs (Service
+// Access Points): o RRC oferece NrHandoverManagementSapUser (configurar
+// medidas nos UEs, disparar um handover) e consome
+// NrHandoverManagementSapProvider (receber os relatórios de medida). O
+// algoritmo fica entre os dois: o RRC entrega cada relatório, e o algoritmo
+// decide se e para onde o UE deve ir.
+//
+// A divisão de trabalho escolhida é a de um gNB "inteligente": o UE só mede
+// e reporta, e toda a regra do evento A3 (TS 38.331, 5.5.4.4) é avaliada no
+// gNB com os parâmetros atuais da célula. Isso permite que uma RIC Control
+// mude CIO, histerese e TTT a qualquer momento, sem reconfigurar o RRC dos
+// UEs.
+
 /**
  * A3 avaliado no gNB com CIO, histerese e TTT da célula, lidos a cada
  * relatório de medida (podem mudar durante a simulação).
+ *
+ * Condição de entrada, com M em dBm e os demais termos em dB:
+ *
+ *     Mn + CIOn > Ms + CIOs + Hys
+ *
+ * onde Ms é o RSRP da servidora, Mn o da melhor vizinha, CIOs e CIOn os
+ * offsets individuais das duas células e Hys a histerese da servidora. Os
+ * termos Ofn, Ofs (offsets de frequência) e Off (offset do A3) da norma são
+ * zero: todas as células estão na mesma portadora. Se a condição vale para a
+ * mesma vizinha durante o TTT da servidora, o algoritmo pede o handover ao
+ * RRC, que segue o procedimento X2 normal (Handover Request, Ack,
+ * RRCReconfiguration, Path Switch).
+ *
+ * O TTT é avaliado na chegada dos relatórios (a cada 120 ms), então um TTT
+ * configurado de 80 ms equivale, na prática, a dois relatórios seguidos.
  */
 class NoriA3CioHandoverAlgorithm : public NrHandoverAlgorithm
 {
   public:
+    /// Cria o SAP provider que o RRC usará para entregar os relatórios.
     NoriA3CioHandoverAlgorithm();
     ~NoriA3CioHandoverAlgorithm() override;
+    /// Registro no sistema de tipos do ns-3 (ns3::NoriA3CioHandoverAlgorithm).
     static TypeId GetTypeId();
 
+    /// Recebe o SAP do RRC (configurar medidas, disparar handovers).
     void SetNrHandoverManagementSapUser(NrHandoverManagementSapUser* s) override;
+    /// Entrega ao RRC o SAP pelo qual ele chama DoReportUeMeas().
     NrHandoverManagementSapProvider* GetNrHandoverManagementSapProvider() override;
 
     /// Célula servida por este gNB.
@@ -564,23 +729,28 @@ class NoriA3CioHandoverAlgorithm : public NrHandoverAlgorithm
     friend class MemberNrHandoverManagementSapProvider<NoriA3CioHandoverAlgorithm>;
 
   protected:
+    /// Configura nos UEs o relatório periódico de medidas usado pelo A3.
+    /// Precisa rodar antes de qualquer UE conectar, porque o RRC só envia a
+    /// configuração de medidas na conexão (e no handover).
     void DoInitialize() override;
+    /// Libera o SAP provider.
     void DoDispose() override;
+    /// Avalia o A3 a cada relatório de medida de um UE desta célula.
     void DoReportUeMeas(uint16_t rnti, NrRrcSap::MeasResults measResults) override;
 
   private:
     /// Candidata ao A3 de um UE e desde quando a condição vale.
     struct Pending
     {
-        uint16_t target{0};
-        Time since;
+        uint16_t target{0}; //!< cellId da vizinha que satisfaz o A3
+        Time since;         //!< início da contagem do TTT
     };
 
-    uint16_t m_cellId{0};
-    std::vector<uint8_t> m_measIds;
+    uint16_t m_cellId{0};                  //!< cellId do 5G-LENA desta célula
+    std::vector<uint8_t> m_measIds;        //!< measIds configurados por este algoritmo
     std::map<uint16_t, Pending> m_pending; //!< por RNTI
-    NrHandoverManagementSapUser* m_sapUser{nullptr};
-    NrHandoverManagementSapProvider* m_sapProvider{nullptr};
+    NrHandoverManagementSapUser* m_sapUser{nullptr};         //!< RRC (configurar, disparar)
+    NrHandoverManagementSapProvider* m_sapProvider{nullptr}; //!< oferecido ao RRC
 };
 
 NS_OBJECT_ENSURE_REGISTERED(NoriA3CioHandoverAlgorithm);
@@ -620,6 +790,12 @@ NoriA3CioHandoverAlgorithm::DoInitialize()
     // Evento A3 com offset -15 dB, sem histerese nem TTT no UE: toda vizinha
     // a menos de 15 dB da servidora entra no relatório, repetido a cada
     // 120 ms enquanto a condição vale. A decisão fica no gNB.
+    //
+    // Por que um A3 e não um relatório periódico: o RRC do 5G-LENA não
+    // aceita o critério PERIODICAL (NS_ASSERT). Um A3 com offset bem
+    // negativo tem o mesmo efeito, porque a condição vale para qualquer
+    // vizinha audível, e o 5G-LENA repete o relatório a cada reportInterval
+    // (reportAmount infinito) enquanto ela valer.
     NrRrcSap::ReportConfigEutra rc;
     rc.eventId = NrRrcSap::ReportConfigEutra::EVENT_A3;
     rc.a3Offset = -30; // IE em passos de 0,5 dB
@@ -643,14 +819,21 @@ NoriA3CioHandoverAlgorithm::DoDispose()
 void
 NoriA3CioHandoverAlgorithm::DoReportUeMeas(uint16_t rnti, NrRrcSap::MeasResults mr)
 {
+    // O RRC entrega aqui todos os relatórios do UE, inclusive os de medidas
+    // configuradas por outros componentes: só interessam os nossos measIds.
     if (std::find(m_measIds.begin(), m_measIds.end(), mr.measId) == m_measIds.end())
     {
         return;
     }
+    // Lado direito do A3: RSRP da servidora mais o seu CIO. O relatório traz
+    // o RSRP quantizado (TS 36.133, 9.1.4: faixa 0..97, passos de 1 dB);
+    // RsrpRange2Dbm converte de volta para dBm.
     const CellHoParams& serving = g_cellParams[m_cellId];
     const double servingQ =
         nr::EutranMeasurementMapping::RsrpRange2Dbm(mr.measResultPCell.rsrpResult) +
         serving.cioDb;
+    // Lado esquerdo: a melhor vizinha já com o seu CIO. No 5G-LENA o
+    // physCellId reportado é o próprio cellId, a chave de g_cellParams.
     uint16_t best = 0;
     double bestQ = -1e9;
     if (mr.haveMeasResultNeighCells)
@@ -670,11 +853,15 @@ NoriA3CioHandoverAlgorithm::DoReportUeMeas(uint16_t rnti, NrRrcSap::MeasResults 
             }
         }
     }
+    // Condição de entrada falsa: cancela qualquer TTT em curso deste UE.
     if (best == 0 || bestQ <= servingQ + serving.hysteresisDb)
     {
         m_pending.erase(rnti);
         return;
     }
+    // Condição verdadeira: conta o TTT a partir da primeira vez em que esta
+    // vizinha venceu. Trocar de candidata reinicia a contagem, como na
+    // norma, em que o TTT é por célula.
     Pending& p = m_pending[rnti];
     if (p.target != best)
     {
@@ -694,99 +881,138 @@ NoriA3CioHandoverAlgorithm::DoReportUeMeas(uint16_t rnti, NrRrcSap::MeasResults 
 namespace
 {
 
-/// Configuração do cenário (linha de comando).
+// ---------------------------------------------------------------------------
+// Configuração e modelo de dados
+// ---------------------------------------------------------------------------
+//
+// LenaConfig reúne as opções de linha de comando. Cell e Ue guardam o estado
+// que a simulação acumula entre dois períodos de KPI: contadores que os
+// traces da pilha incrementam e CollectKpis() zera.
+
+/// Configuração do cenário (linha de comando). Os nomes das opções estão em
+/// main(); os padrões abaixo reproduzem o nori-cmf.cc onde faz sentido.
 struct LenaConfig
 {
-    double simTime{120.0};
-    double warmupTime{20.0};
-    double kpiPeriod{1.0};
-    uint32_t rngRun{1};
-    std::string outputDir{"cmf-5glena-output"};
-    uint32_t nUe{38};
-    double isd{1200.0};
-    double frequency{2.1e9};
-    double bandwidth{20e6};
-    uint16_t numerology{0};
-    double txPowerDbm{46.0};
-    double bsHeight{25.0};
-    double ueHeight{1.5};
-    std::string channelModel{"TwoRay"};
+    double simTime{120.0};   //!< tempo simulado [s]
+    double warmupTime{20.0}; //!< descartado das médias do resumo [s]
+    double kpiPeriod{1.0};   //!< período de KPIs e de reporte ao CM [s]
+    uint32_t rngRun{1};      //!< execução do gerador (sementes independentes)
+    std::string outputDir{"cmf-5glena-output"}; //!< diretório dos CSVs
+    uint32_t nUe{38};                           //!< UEs (2 por célula)
+    double isd{1200.0};                         //!< distância entre sítios [m]
+    double frequency{2.1e9};                    //!< frequência central [Hz]
+    double bandwidth{20e6};                     //!< largura de banda [Hz]
+    uint16_t numerology{0};                     //!< numerologia NR (0: 15 kHz)
+    double txPowerDbm{46.0};                    //!< potência do gNB [dBm]
+    double bsHeight{25.0};                      //!< altura do gNB [m] (UMa)
+    double ueHeight{1.5};                       //!< altura do UE [m]
+    std::string channelModel{"TwoRay"};         //!< TwoRay, ThreeGpp ou NYU
     /// Padrão TDD só com slots DL e UL: nenhum slot mistura dados de descida
     /// com controle de subida (os slots S e F misturam), e o UE half-duplex
     /// não recebe ordem de transmitir enquanto recebe, mesmo de duas células
     /// durante um handover ("Cannot TX while RX" com o padrão F|F|...).
     std::string tddPattern{"DL|DL|DL|UL|UL|DL|DL|DL|UL|UL|"};
-    std::string scenario{"UMa"};
-    bool shadowing{true};
-    double pedestrianShare{0.8};
-    double pedestrianSpeed{5.0};
-    double vehicleSpeed{25.0};
-    bool traffic{true};
-    double defaultCio{0.0};
-    double defaultHysteresis{1.0};
-    double defaultTtt{0.08};
-    double pingPongPeriod{10.0};
+    std::string scenario{"UMa"};  //!< cenário 3GPP do pathloss (TR 38.901)
+    bool shadowing{true};         //!< sombreamento log-normal no pathloss
+    double pedestrianShare{0.8};  //!< fração de UEs pedestres
+    double pedestrianSpeed{5.0};  //!< velocidade dos pedestres [m/s]
+    double vehicleSpeed{25.0};    //!< velocidade dos veículos [m/s]
+    bool traffic{true};           //!< tráfego de descida (OnOff UDP)
+    double defaultCio{0.0};       //!< CIO inicial de todas as células [dB]
+    double defaultHysteresis{1.0}; //!< histerese inicial [dB]
+    double defaultTtt{0.08};       //!< TTT inicial [s]
+    double pingPongPeriod{10.0};   //!< janela de detecção de ping-pong [s]
+    /// Janela das contagens de HO, ping-pong e RLF enviadas ao MRO nas
+    /// indicações KPM [s]. A mesma do nori-cmf.cc; sem opção de linha de
+    /// comando, porque precisa casar com a janela configurada no xApp.
     double mroWindow{240.0};
-    bool useE2{true};
-    std::string ricIp{"10.244.0.108"};
-    uint16_t ricPort{36422};
-    uint16_t e2LocalPort{38470};
-    uint32_t e2StartSpacingMs{500};
-    double e2Periodicity{1.0};
-    std::string cmUrl;
-    std::string cmTlsCert;
-    std::string cmTlsKey;
-    std::string cmTlsCa;
-    std::string cmTlsServerName;
-    bool cmPmData{true};
-    double progressEvery{10.0};
+    bool useE2{true};                    //!< conecta as células à Near-RT RIC
+    std::string ricIp{"10.244.0.108"};   //!< IP do e2term (pod, não serviço)
+    uint16_t ricPort{36422};             //!< porta SCTP do E2 (padrão O-RAN)
+    uint16_t e2LocalPort{38470};         //!< base das portas locais (+ id da célula)
+    uint32_t e2StartSpacingMs{500};      //!< intervalo entre as conexões E2 [ms]
+    double e2Periodicity{1.0};           //!< período das indicações KPM [s]
+    std::string cmUrl;                   //!< REST do CM; vazio: sem reporte
+    std::string cmTlsCert;               //!< https: certificado do cliente
+    std::string cmTlsKey;                //!< https: chave do cliente
+    std::string cmTlsCa;                 //!< https: CA do certificado do CM
+    std::string cmTlsServerName;         //!< https: nome no certificado do CM
+    bool cmPmData{true};                 //!< também envia PM data (ImCD1)
+    double progressEvery{10.0};          //!< intervalo do progresso [s simulados]
 };
 
 /// Parâmetro RAN de uma RIC Control (IDs do nori-cmf.cc).
 struct ControlDecision
 {
-    uint16_t cellId{0};
+    uint16_t cellId{0}; //!< id da célula na grade (1..19)
     int parameter{0}; //!< 1 CIO, 2 histerese, 3 TTT
-    double value{0.0};
+    double value{0.0}; //!< em dB ou em s (já convertido das mili-unidades)
 };
 
 /// Uma célula: dispositivo, contadores do período, janelas do MRO e estado E2.
+///
+/// Cada célula tem dois identificadores. O id (1..19) é a posição na grade:
+/// é o que os xApps, o CM e os CSVs conhecem. O nrCellId é o atribuído pelo
+/// 5G-LENA, usado pelo RRC, pelos relatórios de medida e pelos traces; não é
+/// consecutivo (o gNB 1 recebe o cellId 3, por exemplo). A conversão é feita
+/// por CmfLenaSimulation::CellById() e por m_cells[id - 1].
 struct Cell
 {
     uint16_t id{0};       //!< posição na grade (1..19): nó E2, CM e CSVs
     uint16_t nrCellId{0}; //!< cellId do 5G-LENA (RRC, handover, traces)
-    Ptr<NrGnbNetDevice> dev;
-    Vector pos;
+    Ptr<NrGnbNetDevice> dev; //!< dispositivo NR do gNB
+    Vector pos;              //!< posição do gNB [m]
     uint64_t usedRe{0};  //!< REs de dados usados no período
     uint64_t availRe{0}; //!< REs disponíveis no período
     uint32_t prbUsed{0}; //!< ocupação do último período, 0..PRB_SCALE
-    std::deque<double> hoWindow;
-    std::deque<double> ppWindow;
-    std::deque<double> rlfWindow;
-    uint64_t hoTotal{0};
-    uint64_t ppTotal{0};
-    uint64_t rlfTotal{0};
-    Ptr<E2Termination> e2Term;
-    bool e2Subscribed{false};
+    std::deque<double> hoWindow;  //!< instantes dos handovers de saída (janela do MRO)
+    std::deque<double> ppWindow;  //!< instantes dos ping-pongs de saída
+    std::deque<double> rlfWindow; //!< instantes das falhas de enlace
+    uint64_t hoTotal{0};  //!< handovers de saída na rodada
+    uint64_t ppTotal{0};  //!< ping-pongs na rodada
+    uint64_t rlfTotal{0}; //!< RLFs na rodada
+    Ptr<E2Termination> e2Term; //!< nó E2 desta célula (nulo sem --useE2)
+    bool e2Subscribed{false};  //!< já há subscrição KPM: indicações correndo
+    /// Subscrições KPM ativas, por actionId: cada xApp subscrito recebe a
+    /// sua cópia de cada indicação.
     std::map<uint8_t, E2Termination::RicSubscriptionRequest_rval_s> e2Subs;
 };
 
 /// Um UE: dispositivo, tráfego do período e histórico de handover.
 struct Ue
 {
-    uint32_t id{0};
-    Ptr<Node> node;
-    Ptr<NrUeNetDevice> dev;
+    uint32_t id{0};       //!< 1..nUe, o "user" dos CSVs e dos eventos do CM
+    Ptr<Node> node;       //!< nó (mobilidade, pilha IP)
+    Ptr<NrUeNetDevice> dev; //!< dispositivo NR (RRC, PHY, IMSI)
     uint64_t txBytes{0}; //!< oferecidos pela aplicação no período
     uint64_t rxBytes{0}; //!< recebidos no período
-    double sinrDb{std::numeric_limits<double>::quiet_NaN()};
-    int32_t previousCell{-1};
-    double lastHoTime{-1e9};
-    double satisfaction{0.0};
-    bool active{false};
+    double sinrDb{std::numeric_limits<double>::quiet_NaN()}; //!< SINR do último DL CTRL [dB]
+    int32_t previousCell{-1}; //!< célula de origem do último handover (ping-pong)
+    double lastHoTime{-1e9};  //!< instante do último handover [s]
+    double satisfaction{0.0}; //!< satisfação do último período, 0..1
+    bool active{false};       //!< conectado e com tráfego oferecido no período
     int32_t cellIdx{-1}; //!< servidora no último período (-1: sem conexão)
 };
 
+// ---------------------------------------------------------------------------
+// Simulação
+// ---------------------------------------------------------------------------
+//
+// CmfLenaSimulation monta a rede, liga os traces da pilha e conduz três
+// laços periódicos, todos na thread do simulador:
+//
+//   CollectKpis       a cada --kpiPeriod: fecha o período, escreve kpi.csv e
+//                     reporta ao CM;
+//   SendKpmIndication a cada --e2Periodicity, por célula subscrita;
+//   Progress          a cada --progressEvery: uma linha no terminal.
+//
+// Há outras duas fontes de eventos, fora da thread do simulador: as threads
+// do e2sim, que entregam subscrições e RIC Control, e a thread do
+// CmReporter. As do e2sim nunca tocam o estado diretamente: agendam o
+// trabalho com Simulator::ScheduleWithContext, que o RealtimeSimulatorImpl
+// aceita de outras threads.
+
+/// O cenário completo: rede, traces, KPIs, E2 e reporte ao CM.
 class CmfLenaSimulation
 {
   public:
@@ -795,15 +1021,25 @@ class CmfLenaSimulation
     {
     }
 
+    /// Monta tudo antes de Simulator::Run(): rede, arquivos, traces, cliente
+    /// do CM, nós E2 (que já conectam à RIC) e os laços periódicos.
     void Setup();
+    /// Roda a simulação, esvazia o reporte ao CM e escreve o resumo.
     void Run();
 
   private:
+    /// Gera a grade, os UEs com mobilidade, a pilha NR com os algoritmos de
+    /// handover, o EPC, a rede IP e o tráfego de descida.
     void BuildNetwork();
+    /// Liga os traces de PHY e RRC aos métodos On*().
     void ConnectTraces();
+    /// Cria --outputDir e os CSVs com os cabeçalhos.
     void OpenFiles();
+    /// Cria um nó E2 por célula e o conecta ao e2term.
     void SetupE2Terminations();
 
+    /// Trace SlotDataStats da PHY do gNB, uma vez por slot: acumula os REs
+    /// de dados usados e disponíveis da célula.
     void OnSlot(const SfnSf&,
                 uint32_t,
                 uint32_t usedReg,
@@ -812,29 +1048,50 @@ class CmfLenaSimulation
                 uint32_t availSym,
                 uint16_t,
                 uint16_t cellId);
+    /// Trace HandoverStart do RRC do UE: registra o handover (ho.csv, CM),
+    /// detecta ping-pong e conta na célula de origem.
     void OnHandoverStart(uint64_t imsi, uint16_t cellId, uint16_t rnti, uint16_t target);
+    /// Trace HandoverEndOk: o UE completou o acesso à célula de destino.
     void OnHandoverEndOk(uint64_t imsi, uint16_t cellId, uint16_t rnti);
+    /// Trace HandoverEndError: o acesso à célula de destino falhou.
     void OnHandoverEndError(uint64_t imsi, uint16_t cellId, uint16_t rnti);
+    /// Trace RadioLinkFailure: registra a falha de enlace (rlf.csv, CM).
     void OnRlf(uint64_t imsi, uint16_t cellId, uint16_t rnti);
 
+    /// Fecha o período de KPIs: satisfação por UE e por célula, ocupação de
+    /// PRBs, kpi.csv, médias do resumo e reporte ao CM.
     void CollectKpis();
+    /// Imprime o progresso e a razão entre tempo simulado e real.
     void Progress();
+    /// Envia ao CM os eventos acumulados, a amostra do período e os dados de
+    /// PM por célula.
     void ReportToCm();
+    /// Acumula um evento (objeto JSON) para o próximo envio em lote.
     void AddCmEvent(const std::string& json);
+    /// Envia os eventos acumulados num único POST.
     void FlushCmEvents();
+    /// Escreve summary.txt e o repete no terminal.
     void WriteSummary();
 
+    /// Callback de subscrição KPM do e2sim (thread do e2sim).
     void KpmSubscriptionCallback(uint32_t idx, E2AP_PDU_t* pdu);
+    /// Registra a subscrição e inicia as indicações (thread do simulador).
     void AddKpmSubscription(uint32_t idx, E2Termination::RicSubscriptionRequest_rval_s params);
+    /// Monta e envia uma indicação KPM a cada subscrição da célula.
     void SendKpmIndication(uint32_t idx);
+    /// Callback de RIC Control do e2sim (thread do e2sim): decodifica os
+    /// parâmetros RAN e agenda a aplicação.
     void RicControlCallback(uint32_t idx, E2AP_PDU_t* pdu);
+    /// Aplica um parâmetro RAN à célula (thread do simulador).
     void ApplyDecision(ControlDecision d);
 
+    /// Tempo simulado atual [s].
     double Now() const
     {
         return Simulator::Now().GetSeconds();
     }
 
+    /// Descarta da janela os instantes mais antigos que --mroWindow.
     void PruneWindow(std::deque<double>& w, double now) const
     {
         while (!w.empty() && w.front() < now - m_cfg.mroWindow)
@@ -850,50 +1107,59 @@ class CmfLenaSimulation
         return it == m_cellByNr.end() ? nullptr : &m_cells[it->second];
     }
 
+    /// UE pelo IMSI, a chave dos traces de RRC.
     Ue* UeByImsi(uint64_t imsi)
     {
         auto it = m_ueByImsi.find(imsi);
         return it == m_ueByImsi.end() ? nullptr : &m_ues[it->second];
     }
 
+    /// Posição atual do UE [m].
     Vector Position(const Ue& ue) const
     {
         return ue.node->GetObject<MobilityModel>()->GetPosition();
     }
 
-    LenaConfig m_cfg;
-    std::vector<Cell> m_cells;
+    LenaConfig m_cfg;                       //!< configuração da rodada
+    std::vector<Cell> m_cells;              //!< células na ordem da grade
     std::map<uint16_t, size_t> m_cellByNr; //!< cellId do 5G-LENA -> índice
-    std::vector<Ue> m_ues;
-    std::map<uint64_t, size_t> m_ueByImsi;
-    NodeContainer m_gnbNodes;
-    NodeContainer m_ueNodes;
-    Ptr<NrHelper> m_nr;
-    Ptr<NrPointToPointEpcHelper> m_epc;
-    std::vector<Ptr<NoriA3CioHandoverAlgorithm>> m_hoAlgos;
+    std::vector<Ue> m_ues;                  //!< UEs na ordem de criação
+    std::map<uint64_t, size_t> m_ueByImsi;  //!< IMSI -> índice
+    NodeContainer m_gnbNodes;               //!< nós dos gNBs
+    NodeContainer m_ueNodes;                //!< nós dos UEs
+    Ptr<NrHelper> m_nr;                     //!< helper do 5G-LENA
+    Ptr<NrPointToPointEpcHelper> m_epc;     //!< núcleo EPC (PGW, SGW, MME)
+    std::vector<Ptr<NoriA3CioHandoverAlgorithm>> m_hoAlgos; //!< mantém os algoritmos vivos
 
-    CmReporter m_cm;
-    std::string m_cmEvents;
-    uint64_t m_pmEventId{0};
+    CmReporter m_cm;          //!< cliente REST do CM
+    std::string m_cmEvents;   //!< eventos acumulados, separados por vírgula
+    uint64_t m_pmEventId{0};  //!< contador dos ids "PerfNNNNNNNN" do PM data
 
-    std::ofstream m_hoFile;
-    std::ofstream m_ppFile;
-    std::ofstream m_rlfFile;
-    std::ofstream m_kpiFile;
+    std::ofstream m_hoFile;  //!< ho.csv
+    std::ofstream m_ppFile;  //!< pp.csv
+    std::ofstream m_rlfFile; //!< rlf.csv
+    std::ofstream m_kpiFile; //!< kpi.csv
 
-    uint64_t m_hoStart{0};
-    uint64_t m_hoOk{0};
-    uint64_t m_hoError{0};
-    uint64_t m_pingPongs{0};
-    uint64_t m_rlfs{0};
-    double m_satisAcc{0.0};
-    uint64_t m_satisSamples{0};
-    double m_utilAcc{0.0};
-    uint64_t m_utilSamples{0};
-    std::chrono::steady_clock::time_point m_wallStart;
+    uint64_t m_hoStart{0};       //!< handovers iniciados (todos os UEs)
+    uint64_t m_hoOk{0};          //!< handovers concluídos
+    uint64_t m_hoError{0};       //!< handovers que falharam
+    uint64_t m_pingPongs{0};     //!< ping-pongs
+    uint64_t m_rlfs{0};          //!< falhas de enlace
+    double m_satisAcc{0.0};      //!< soma das satisfações médias após o aquecimento
+    uint64_t m_satisSamples{0};  //!< períodos somados em m_satisAcc
+    double m_utilAcc{0.0};       //!< soma das ocupações médias após o aquecimento
+    uint64_t m_utilSamples{0};   //!< períodos somados em m_utilAcc
+    std::chrono::steady_clock::time_point m_wallStart; //!< início de Run() em tempo real
 };
 
 // ---------------------------------------------------------------------------
+// Construção da rede
+// ---------------------------------------------------------------------------
+//
+// A ordem em Setup() importa: os algoritmos de handover são inicializados
+// dentro de BuildNetwork(), antes de os UEs conectarem; o cliente do CM
+// precisa existir antes do primeiro evento; e os nós E2 conectam por último,
+// já com tudo pronto para atender uma subscrição.
 
 void
 CmfLenaSimulation::Setup()
@@ -923,7 +1189,9 @@ CmfLenaSimulation::BuildNetwork()
 
     // Fileiras de 3-4-5-4-3 a uma ISD umas das outras, centradas em (1000,
     // 1000): a mesma grade e a mesma numeração de BuildBaseStations() do
-    // nori-cmf.cc.
+    // nori-cmf.cc. A fileira r tem rows[r] sítios, centrados em x; as
+    // fileiras distam uma ISD em y. A célula 1 fica no canto inferior
+    // esquerdo e a 19 no superior direito.
     const Vector centre(1000.0, 1000.0, 0.0);
     const std::array<int, 5> rows{3, 4, 5, 4, 3};
     Ptr<ListPositionAllocator> bsAlloc = CreateObject<ListPositionAllocator>();
@@ -944,6 +1212,11 @@ CmfLenaSimulation::BuildNetwork()
     bsMob.Install(m_gnbNodes);
 
     // UEs uniformes no retângulo que cobre a grade, em passeio aleatório.
+    // Cada UE anda em linha reta por 30 s com velocidade constante, depois
+    // sorteia nova direção; nas bordas, reflete. A mistura de 80 % de
+    // pedestres (5 m/s) e 20 % de veículos (25 m/s) é a do nori-cmf.cc. O
+    // stream 1 fixo torna posições, velocidades e perfis de tráfego
+    // reprodutíveis para um mesmo --rngRun.
     Rectangle bounds(centre.x - 2.5 * m_cfg.isd,
                      centre.x + 2.5 * m_cfg.isd,
                      centre.y - 2.5 * m_cfg.isd,
@@ -974,6 +1247,13 @@ CmfLenaSimulation::BuildNetwork()
     }
 
     // --- pilha NR ---
+    //
+    // Antenas de um elemento isotrópico, nos gNBs e nos UEs: células
+    // omnidirecionais, como as do nori-cmf.cc (sem setorização). Com um
+    // único elemento não há ganho de arranjo, e o beamforming ideal por
+    // caminho direto é apenas o que o helper exige para montar a PHY. O
+    // escalonador é o proporcional justo em OFDMA, que divide os PRBs entre
+    // os UEs em cada slot.
     m_epc = CreateObject<NrPointToPointEpcHelper>();
     Ptr<IdealBeamformingHelper> bf = CreateObject<IdealBeamformingHelper>();
     m_nr = CreateObject<NrHelper>();
@@ -994,6 +1274,14 @@ CmfLenaSimulation::BuildNetwork()
     m_nr->SetGnbPhyAttribute("TxPower", DoubleValue(m_cfg.txPowerDbm));
     m_nr->SetGnbPhyAttribute("Pattern", StringValue(m_cfg.tddPattern));
 
+    // Espectro: uma banda de operação com uma portadora e uma parte de banda
+    // (BWP), compartilhada por todas as células (reuso 1, como numa rede
+    // macro real: a interferência entre células vem daí). A grade de PRBs é
+    // derivada pela PHY a partir da banda e da numerologia. O canal combina
+    // o cenário de pathloss 3GPP (UMa), a condição de visada padrão do
+    // cenário e o modelo de canal escolhido: TwoRay é um modelo estatístico
+    // rápido; ThreeGpp é o modelo de canal estocástico do TR 38.901,
+    // completo e cerca de 4x mais caro.
     CcBwpCreator ccBwpCreator;
     CcBwpCreator::SimpleOperationBandConf bandConf(m_cfg.frequency, m_cfg.bandwidth, 1);
     bandConf.m_numBwp = 1;
@@ -1004,6 +1292,8 @@ CmfLenaSimulation::BuildNetwork()
     channel->AssignChannelsToBands({band});
     BandwidthPartInfoPtrVector bwps = CcBwpCreator::GetAllBwps({band});
 
+    // Streams fixos para as variáveis aleatórias da pilha (canal,
+    // escalonador, acesso aleatório): a rodada só depende de --rngRun.
     NetDeviceContainer gnbDevs = m_nr->InstallGnbDevice(m_gnbNodes, bwps);
     NetDeviceContainer ueDevs = m_nr->InstallUeDevice(m_ueNodes, bwps);
     int64_t stream = 100;
@@ -1022,6 +1312,9 @@ CmfLenaSimulation::BuildNetwork()
         c.pos = bsPos[i];
         m_cellByNr[c.nrCellId] = i;
         // Handover: um algoritmo por gNB, ligado ao RRC (o helper não o faz).
+        // Os dois SAPs são trocados nos dois sentidos, e Initialize() roda
+        // agora, em t = 0, para que a configuração de medidas já esteja no
+        // RRC quando os UEs conectarem.
         Ptr<NrGnbRrc> rrc = c.dev->GetRrc();
         Ptr<NoriA3CioHandoverAlgorithm> algo = CreateObject<NoriA3CioHandoverAlgorithm>();
         algo->SetCellId(c.nrCellId);
@@ -1044,6 +1337,12 @@ CmfLenaSimulation::BuildNetwork()
     }
 
     // --- EPC, internet e tráfego ---
+    //
+    // Topologia IP clássica dos exemplos do 5G-LENA: um host remoto ligado
+    // ao PGW por um enlace ponto a ponto ideal (100 Gb/s, atraso zero), para
+    // que o gargalo seja sempre a rádio. Os UEs recebem endereços do pool
+    // 7.0.0.0/8 do EPC; o host remoto alcança esse pool pela interface 1, a
+    // do enlace com o PGW.
     Ptr<Node> pgw = m_epc->GetPgwNode();
     NodeContainer remoteHostContainer;
     remoteHostContainer.Create(1);
@@ -1069,6 +1368,12 @@ CmfLenaSimulation::BuildNetwork()
             ->SetDefaultRoute(m_epc->GetUeDefaultGatewayAddress(), 1);
     }
 
+    // Conexão inicial: cada UE ao gNB mais próximo em distância (não em
+    // RSRP). Com sombreamento, essa célula pode não ser a melhor, e os
+    // primeiros relatórios de medida corrigem isso com handovers logo no
+    // início; por isso o --warmupTime. As interfaces X2 ligam todos os pares
+    // de gNBs (19 x 18 / 2 = 171 enlaces), condição para o handover X2 entre
+    // quaisquer vizinhas.
     m_nr->AttachToClosestGnb(ueDevs, gnbDevs);
     m_nr->AddX2Interface(m_gnbNodes);
 
@@ -1077,12 +1382,22 @@ CmfLenaSimulation::BuildNetwork()
         // Perfis do nori-cmf.cc: 96 kb/s (60 %), 5 Mb/s (30 %), 24 Mb/s (10 %);
         // sessões de ~60 s separadas por ~20 s (a primeira começa depois de
         // uma pausa, como as tentativas de conexão do nori-cmf).
+        //
+        // O tráfego é UDP de descida, do host remoto para o UE: o que a
+        // aplicação oferece (trace Tx do OnOff) e o que chega (trace Rx do
+        // PacketSink) definem a satisfação. A aplicação OnOff começa no
+        // estado desligado, então a primeira sessão de cada UE começa depois
+        // de um OffTime, em torno de 20 s (desvio padrão de 3 s). As durações
+        // seguem normais truncadas: Bound limita o desvio em torno da média.
         const uint16_t port = 9000;
         for (uint32_t i = 0; i < m_cfg.nUe; ++i)
         {
             PacketSinkHelper sink("ns3::UdpSocketFactory",
                                   InetSocketAddress(Ipv4Address::GetAny(), port));
             ApplicationContainer s = sink.Install(m_ueNodes.Get(i));
+            // MakeBoundCallback com lambda sem captura (+[]): o ponteiro do
+            // UE vai como primeiro argumento. Ponteiros para m_ues são
+            // estáveis porque o vetor não muda de tamanho depois daqui.
             s.Get(0)->TraceConnectWithoutContext(
                 "Rx",
                 MakeBoundCallback(
@@ -1116,12 +1431,18 @@ CmfLenaSimulation::BuildNetwork()
 void
 CmfLenaSimulation::ConnectTraces()
 {
+    // GetPhy(0): a PHY da única parte de banda. O SlotDataStats é disparado
+    // uma vez por slot, para os slots de descida e de subida.
     for (Cell& c : m_cells)
     {
         c.dev->GetPhy(0)->TraceConnectWithoutContext(
             "SlotDataStats",
             MakeCallback(&CmfLenaSimulation::OnSlot, this));
     }
+    // Os traces de handover e RLF são do RRC do UE, não do gNB: o UE é quem
+    // sabe de onde saiu e para onde foi. O SINR guardado é o do último
+    // controle de descida recebido (linear no trace, convertido para dB),
+    // usado só para anotar os eventos.
     for (Ue& ue : m_ues)
     {
         Ptr<NrUeRrc> rrc = ue.dev->GetRrc();
@@ -1147,6 +1468,8 @@ CmfLenaSimulation::ConnectTraces()
 void
 CmfLenaSimulation::OpenFiles()
 {
+    // Colunas compatíveis com os CSVs do nori-cmf.cc onde o significado é o
+    // mesmo (ho, pp, rlf); kpi.csv é próprio deste cenário.
     SystemPath::MakeDirectories(m_cfg.outputDir);
     auto open = [&](std::ofstream& f, const std::string& name, const std::string& header) {
         f.open(m_cfg.outputDir + "/" + name);
@@ -1164,6 +1487,10 @@ CmfLenaSimulation::OpenFiles()
 // ---------------------------------------------------------------------------
 // Traces da pilha
 // ---------------------------------------------------------------------------
+//
+// Os métodos abaixo são chamados pela própria pilha, no instante simulado do
+// evento. Eles só acumulam: contam, anotam o CSV e enfileiram o evento para o
+// CM. Toda conversão para KPI fica em CollectKpis().
 
 void
 CmfLenaSimulation::OnSlot(const SfnSf&,
@@ -1175,6 +1502,12 @@ CmfLenaSimulation::OnSlot(const SfnSf&,
                           uint16_t,
                           uint16_t cellId)
 {
+    // usedReg: blocos de recurso x símbolos OFDM alocados a dados (e Msg3)
+    // no slot. availRb x availSym: o total disponível para dados, já sem os
+    // símbolos de controle. A razão dos dois somados no período é a
+    // ocupação. Nos slots de subida o denominador conta inteiro, mas o
+    // numerador só tem dados de subida: com tráfego só de descida a
+    // ocupação fica limitada pela fração de slots DL do padrão TDD.
     if (Cell* c = CellById(cellId))
     {
         c->usedRe += usedReg;
@@ -1205,6 +1538,10 @@ CmfLenaSimulation::OnHandoverStart(uint64_t imsi, uint16_t cellId, uint16_t, uin
                ",\"currentBs\":" + std::to_string(dest->id) + ",\"connSinr\":" +
                JsonNum(std::isnan(ue->sinrDb) ? 0.0 : ue->sinrDb) + ",\"x\":" + JsonNum(p.x) +
                ",\"y\":" + JsonNum(p.y) + "}");
+    // Ping-pong: o UE volta para a célula de onde saiu no handover anterior
+    // em até --pingPongPeriod. É contado na célula de origem deste segundo
+    // handover, a que "devolveu" o UE, como no nori-cmf.cc; é o sinal que o
+    // MRO usa para aumentar histerese e TTT.
     if (ue->previousCell == dest->id && now - ue->lastHoTime <= m_cfg.pingPongPeriod)
     {
         source->ppWindow.push_back(now);
@@ -1232,6 +1569,9 @@ CmfLenaSimulation::OnHandoverEndError(uint64_t, uint16_t, uint16_t)
 void
 CmfLenaSimulation::OnRlf(uint64_t imsi, uint16_t cellId, uint16_t)
 {
+    // A detecção de RLF (NrUePhy::EnableRlfDetection, ligada em main())
+    // segue o procedimento do 3GPP: indicações de fora de sincronismo
+    // consecutivas disparam o temporizador T310, cuja expiração é a falha.
     ++m_rlfs;
     Ue* ue = UeByImsi(imsi);
     Cell* c = CellById(cellId);
@@ -1254,11 +1594,21 @@ CmfLenaSimulation::OnRlf(uint64_t imsi, uint16_t cellId, uint16_t)
 // ---------------------------------------------------------------------------
 // KPIs
 // ---------------------------------------------------------------------------
+//
+// CollectKpis() fecha um período de --kpiPeriod: transforma os contadores
+// acumulados pelos traces em KPIs, grava kpi.csv, atualiza as médias do
+// resumo e dispara o reporte ao CM. As indicações KPM (SendKpmIndication)
+// leem os KPIs do último período fechado; não recalculam nada.
 
 void
 CmfLenaSimulation::CollectKpis()
 {
     const double now = Now();
+    // Satisfação: para cada UE conectado (CONNECTED_NORMALLY, ou seja, fora
+    // de handover e de restabelecimento) e com tráfego oferecido no período,
+    // a razão entre bytes recebidos e oferecidos, limitada a 1 (bytes
+    // enfileirados num período podem chegar no seguinte). A média por
+    // célula é a dos seus UEs ativos.
     std::vector<uint32_t> active(N_BS, 0);
     std::vector<double> satis(N_BS, 0.0);
     for (Ue& ue : m_ues)
@@ -1278,6 +1628,9 @@ CmfLenaSimulation::CollectKpis()
         ue.txBytes = 0;
         ue.rxBytes = 0;
     }
+    // Ocupação de PRBs por célula, na escala de 0 a PRB_SCALE, e uma linha
+    // de kpi.csv por célula com os parâmetros de handover em vigor. Uma
+    // célula sem UE ativo grava "nan" na satisfação.
     double satisSum = 0.0;
     uint32_t activeSum = 0;
     double utilSum = 0.0;
@@ -1297,6 +1650,8 @@ CmfLenaSimulation::CollectKpis()
         activeSum += active[b];
         utilSum += c.prbUsed;
     }
+    // Médias do resumo, só depois do aquecimento: a ocupação média das 19
+    // células e a satisfação média por UE ativo (não por célula).
     if (now >= m_cfg.warmupTime)
     {
         m_utilAcc += utilSum / N_BS;
@@ -1321,6 +1676,8 @@ CmfLenaSimulation::CollectKpis()
 void
 CmfLenaSimulation::Progress()
 {
+    // A razão tempo simulado / tempo real é o número a observar: abaixo de
+    // 1, a RIC vê a rede mais lenta do que ela é.
     const double wall =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - m_wallStart).count();
     const double now = Now();
@@ -1335,8 +1692,21 @@ CmfLenaSimulation::Progress()
 }
 
 // ---------------------------------------------------------------------------
-// Relatórios ao Conflict Manager (mesmo formato do nori-cmf.cc)
+// Relatórios ao Conflict Manager
 // ---------------------------------------------------------------------------
+//
+// Mesmo formato do nori-cmf.cc. O CM recebe da RAN o que só ela sabe e o
+// grava nos CSVs de resultado do experimento:
+//
+//   POST /ric/v1/cmf/results/events   lote de eventos de handover e RLF
+//   POST /ric/v1/cmf/results/samples  disponibilidade por célula e
+//                                     satisfação média, uma vez por período
+//   POST /ric/v1/cmf/pmdata           dados de PM por célula (ImCD1), que o
+//                                     CM usa para avaliar o efeito das
+//                                     decisões dos xApps
+//
+// Os eventos são acumulados e enviados em lote a cada período (ou antes, se
+// passarem de 1 MiB), para não gerar um POST por handover.
 
 void
 CmfLenaSimulation::AddCmEvent(const std::string& json)
@@ -1390,6 +1760,9 @@ CmfLenaSimulation::ReportToCm()
             totalActive++;
         }
     }
+    // Amostra do período: disponibilidade = 1 - ocupação, por célula (a
+    // grandeza dos CSVs "availability" do artigo), e satisfação média dos
+    // UEs ativos, omitida quando não há nenhum.
     std::ostringstream sample;
     sample << "{\"time\":" << JsonNum(now) << ",\"cells\":[";
     for (uint32_t b = 0; b < N_BS; ++b)
@@ -1409,6 +1782,9 @@ CmfLenaSimulation::ReportToCm()
     {
         return;
     }
+    // Dados de PM no formato de evento perfStream (estilo VES), um por
+    // célula com UE ativo. O timestamp é de relógio de parede: é com ele que
+    // o CM alinha os dados de PM às decisões dos xApps.
     const std::string ts = WallClockRfc3339();
     for (uint32_t b = 0; b < N_BS; ++b)
     {
@@ -1433,8 +1809,25 @@ CmfLenaSimulation::ReportToCm()
 }
 
 // ---------------------------------------------------------------------------
-// E2 (mesmos nós, funções e medidas do nori-cmf.cc)
+// Interface E2
 // ---------------------------------------------------------------------------
+//
+// Mesmos nós, funções e medidas do nori-cmf.cc. Cada célula é um nó E2
+// independente (ns3::E2Termination do módulo NORI, sobre o e2sim), com
+// gNB-ID igual ao id da grade. O ciclo de vida é o da O-RAN WG3:
+//
+//   1. E2 Setup: o nó conecta ao e2term por SCTP e anuncia as funções RAN
+//      KPM (200) e RIC Control (300);
+//   2. RIC Subscription: um xApp subscreve a função KPM; a partir daí a
+//      célula manda uma RIC Indication por período a cada subscrição;
+//   3. RIC Control: um xApp, via Conflict Manager, pede a mudança de um
+//      parâmetro RAN; o nó aplica e o e2sim responde com o ACK (o CM espera
+//      por ele no modo awaitAck).
+//
+// Os callbacks do e2sim rodam nas threads dele. O padrão usado em todos é:
+// decodificar o PDU na própria thread do e2sim e agendar o efeito com
+// Simulator::ScheduleWithContext(…, Seconds(0), …), que o
+// RealtimeSimulatorImpl executa na thread do simulador no instante atual.
 
 void
 CmfLenaSimulation::SetupE2Terminations()
@@ -1446,6 +1839,8 @@ CmfLenaSimulation::SetupE2Terminations()
     for (uint32_t b = 0; b < N_BS; ++b)
     {
         Cell& c = m_cells[b];
+        // Porta local distinta por célula (base + id), para que cada
+        // associação SCTP tenha o seu próprio par de portas.
         c.e2Term = CreateObject<E2Termination>(m_cfg.ricIp,
                                                m_cfg.ricPort,
                                                static_cast<uint16_t>(m_cfg.e2LocalPort + c.id),
@@ -1489,6 +1884,9 @@ void
 CmfLenaSimulation::AddKpmSubscription(uint32_t idx,
                                       E2Termination::RicSubscriptionRequest_rval_s params)
 {
+    // Uma nova subscrição (outro xApp, ou o mesmo depois de reiniciar)
+    // entra no mapa; o laço de indicações só é iniciado na primeira, para
+    // não haver dois laços na mesma célula.
     Cell& c = m_cells[idx];
     c.e2Subs[params.actionId] = params;
     if (!c.e2Subscribed)
@@ -1507,6 +1905,8 @@ CmfLenaSimulation::SendKpmIndication(uint32_t idx)
         return;
     }
     const double now = Now();
+    // Contagens de mobilidade na janela do MRO (--mroWindow): o xApp calcula
+    // as razões de ping-pong e de RLF sobre os handovers da janela.
     PruneWindow(c.hoWindow, now);
     PruneWindow(c.ppWindow, now);
     PruneWindow(c.rlfWindow, now);
@@ -1522,6 +1922,8 @@ CmfLenaSimulation::SendKpmIndication(uint32_t idx)
     }
     const CellHoParams& hp = g_cellParams[c.nrCellId];
 
+    // Cabeçalho da indicação (E2SM-KPM): PLMN, gNB e célula, com o instante
+    // simulado em milissegundos.
     KpmIndicationHeader::KpmRicIndicationHeaderValues headerValues;
     headerValues.m_plmId = PLMN_ID;
     headerValues.m_gnbId = std::to_string(c.id);
@@ -1530,6 +1932,8 @@ CmfLenaSimulation::SendKpmIndication(uint32_t idx)
     auto header =
         Create<KpmIndicationHeader>(KpmIndicationHeader::GlobalE2nodeType::gNB, headerValues);
 
+    // Contêiner de PM do O-DU: relatório de recursos da célula (PRBs usados
+    // e disponíveis), na estrutura que o service model KPM do NORI exige.
     auto qciReport = Create<EpcDuPmContainer>();
     qciReport->m_qci = 1;
     qciReport->m_dlPrbUsage = static_cast<long>(c.prbUsed);
@@ -1547,6 +1951,10 @@ CmfLenaSimulation::SendKpmIndication(uint32_t idx)
     auto duValues = Create<ODuContainerValues>();
     duValues->m_cellResourceReportItems.insert(cellReport);
 
+    // Medidas nomeadas da célula, as que os xApps de fato leem. As
+    // primeiras seguem a nomenclatura do 3GPP TS 28.552; as de prefixo MLB.,
+    // MRO. e QoS. são do experimento e expõem o estado atual dos parâmetros
+    // de handover, para que cada xApp veja também o que o outro decidiu.
     auto cellItems = Create<MeasurementItemList>();
     cellItems->AddItem<long>("RRU.PrbUsedDl", static_cast<long>(c.prbUsed));
     cellItems->AddItem<long>("RRU.PrbAvailDl", static_cast<long>(PRB_SCALE));
@@ -1566,6 +1974,9 @@ CmfLenaSimulation::SendKpmIndication(uint32_t idx)
     msgValues.m_cellMeasurementItems = cellItems;
     auto message = Create<KpmIndicationMessage>(msgValues);
 
+    // Uma RIC Indication por subscrição, com os identificadores dela
+    // (requestor, instance, função, ação): é por eles que o e2term encaminha
+    // a indicação ao xApp certo.
     for (const auto& [actionId, sp] : c.e2Subs)
     {
         auto* pdu = new E2AP_PDU;
@@ -1597,6 +2008,10 @@ CmfLenaSimulation::RicControlCallback(uint32_t idx, E2AP_PDU_t* pdu)
 {
     // E2SM-RC Format1: 1 = HOMeasurementOffset (CIO), 2 = HOHysteresis,
     // 3 = HOTimeToTrigger, em mili-unidades (mili-dB, ms).
+    //
+    // Uma RIC Control pode trazer vários parâmetros; cada um vira uma
+    // ControlDecision. Tipos e IDs desconhecidos são ignorados com aviso, e
+    // não derrubam a simulação: um xApp com defeito não deve abortar a RAN.
     Ptr<RicControlMessage> msg = Create<RicControlMessage>(pdu);
     for (const RANParameterItem& item : msg->m_valuesExtracted)
     {
@@ -1614,6 +2029,10 @@ CmfLenaSimulation::RicControlCallback(uint32_t idx, E2AP_PDU_t* pdu)
 void
 CmfLenaSimulation::ApplyDecision(ControlDecision d)
 {
+    // Basta escrever na tabela: o algoritmo de handover lê os valores no
+    // próximo relatório de medida (em até 120 ms) e o kpi.csv os registra no
+    // próximo período. Nenhum valor é validado aqui; limites e conflitos são
+    // responsabilidade dos xApps e do CM.
     CellHoParams& hp = g_cellParams[m_cells[d.cellId - 1].nrCellId];
     switch (d.parameter)
     {
@@ -1631,10 +2050,14 @@ CmfLenaSimulation::ApplyDecision(ControlDecision d)
 }
 
 // ---------------------------------------------------------------------------
+// Execução e resumo
+// ---------------------------------------------------------------------------
 
 void
 CmfLenaSimulation::WriteSummary()
 {
+    // "triggered" conta os pedidos dos algoritmos; "started" os que o RRC do
+    // UE de fato iniciou. A diferença revela preparações X2 recusadas.
     std::ofstream f(m_cfg.outputDir + "/summary.txt");
     std::ostringstream s;
     s << "nori-cmf-5gLena: " << N_BS << " gNBs, " << m_cfg.nUe << " UEs, "
@@ -1664,6 +2087,9 @@ CmfLenaSimulation::Run()
     m_wallStart = std::chrono::steady_clock::now();
     Simulator::Stop(Seconds(m_cfg.simTime));
     Simulator::Run();
+    // Depois de Run(): envia os últimos eventos e espera a fila do CM
+    // esvaziar (Stop() bloqueia até lá), para que os contadores do resumo
+    // sejam finais.
     FlushCmEvents();
     m_cm.Stop();
     const double wall =
@@ -1676,6 +2102,19 @@ CmfLenaSimulation::Run()
 
 } // namespace
 
+// ---------------------------------------------------------------------------
+// Programa principal
+// ---------------------------------------------------------------------------
+
+/// Lê as opções, ajusta os padrões globais da pilha, escolhe o simulador
+/// (tempo real com E2, de eventos discretos sem) e roda o cenário.
+///
+/// Dois padrões do 5G-LENA são alterados para todo o programa: o buffer de
+/// transmissão do RLC UM sobe para 10 MiB, para que os perfis de 24 Mb/s não
+/// percam pacotes no RLC antes de a rádio ter chance de escoá-los; e a
+/// detecção de RLF na PHY do UE, sem a qual o trace RadioLinkFailure nunca
+/// dispara, é ligada explicitamente (já é o padrão no 5G-LENA 3.3, mas o
+/// cenário não deve depender disso).
 int
 main(int argc, char* argv[])
 {

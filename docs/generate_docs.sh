@@ -5,7 +5,8 @@
 #   1. Pacotes Go do Conflict Manager: ric-plt-conflictmgr/docs/tools/godocgen
 #      (go/doc; o mesmo gerador do site próprio do CM), com o Go local se houver
 #      um >= 1.19 no PATH, senão dentro da imagem golang:1.19.
-#   2. Python (xApps, compute_results.py) e C++ (nori-cmf.cc), mais o índice:
+#   2. Python (xApps, compute_results.py) e C++ (nori-cmf.cc, nori-cmf-5gLena.cc),
+#      mais o índice:
 #      docs/generate_docs.py (só biblioteca padrão).
 #
 # Uso: docs/generate_docs.sh            (de qualquer diretório)

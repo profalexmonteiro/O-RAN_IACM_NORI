@@ -243,7 +243,7 @@ Devolve (cellObjectID, {pmType: pmVal}) a partir de uma indicação KPM já deco
 ##### <a id="XappMro.run_mro_step"></a>XappMro.run_mro_step()
 
 ```python
-    def run_mro_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf):
+    def run_mro_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf, meid=None):
 ```
 
 Lê os contadores de handover/ping-pong/RLF e a histerese/TTT ativos informados pela célula, calcula a decisão do MRO para este período de controle e envia um RIC Control Request de volta à mesma célula só quando a decisão difere do que já está ativo (e o CMF a permite).
@@ -257,6 +257,22 @@ Lê os contadores de handover/ping-pong/RLF e a histerese/TTT ativos informados 
 ```
 
 Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Falha de comunicação ou ausência de célula recusa a decisão.
+
+##### <a id="XappMro._e2_node"></a>XappMro._e2_node()
+
+```python
+    def _e2_node(self, meid) -> Optional[E2NodeId]:
+```
+
+Global E2 Node ID do E2 Node com este MEID, lido do R-NIB (com cache; a lista é relida quando o nó não está nela).
+
+##### <a id="XappMro._control_through_cm"></a>XappMro._control_through_cm()
+
+```python
+    def _control_through_cm(self, meid, cell_object_id: str, decisions: List[Tuple[int, float]]):
+```
+
+Envia cada decisão num E2 CONTROL da E2_Control_API do CM. O CM avalia, envia o RIC Control ao E2 Node e responde; nada sai pelo RMR. Falha ou recusa só é registrada: a decisão é refeita na próxima indicação, como no caminho HTTP.
 
 ##### <a id="XappMro.build_ric_control_pdu"></a>XappMro.build_ric_control_pdu()
 

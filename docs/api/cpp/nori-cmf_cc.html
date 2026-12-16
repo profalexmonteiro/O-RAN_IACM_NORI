@@ -22,11 +22,15 @@
 <p>Com --cmUrl (endereço REST do Conflict Manager, ric-plt-conflictmgr) a simulação também informa ao CM o que só a RAN sabe: eventos de handover, RLF e bloqueio de chamada e as amostras por célula de disponibilidade / satisfação dos usuários (/ric/v1/cmf/results/events e /samples, gravados pelo CM no formato CSV do repositório de referência) e os dados de PM por célula (/ric/v1/cmf/pmdata, ImCD1). Para o experimento com os xApps reais use --emulateXapps=0, para que toda mudança de parâmetro passe pelo CM.</p>
 <p>Uso:</p>
 <pre>  ./ns3 run &quot;nori-cmf -- --ipE2TermRic=10.244.0.108&quot;
-  ./ns3 run &quot;nori-cmf -- --ipE2TermRic=10.244.0.108 --emulateXapps=0 --cmUrl=http://10.96.0.10:8080&quot;
-  ./ns3 run &quot;nori-cmf -- --useE2=0 --simTime=1000&quot;</pre>
+  ./ns3 run &quot;nori-cmf -- --ipE2TermRic=10.244.0.108 --emulateXapps=0 --cmUrl=http://10.96.0.10:8080&quot;</pre>
+<p>Com o CM do IACM em modo enforce (mTLS obrigatório), use a porta mTLS e o certificado do cliente (ric-plt-conflictmgr-iacm/deploy/pki/gen-pki.sh):</p>
+<pre>  --cmUrl=https://10.96.0.10:8445 --cmTlsCert=ns3.crt --cmTlsKey=ns3.key
+  --cmTlsCa=ca.crt --cmTlsServerName=service-ricplt-conflictmgr-http.ricplt</pre>
+<p>(exige OpenSSL na compilação: libssl-dev)</p>
+<pre>  ./ns3 run &quot;nori-cmf -- --useE2=0 --simTime=1000&quot;</pre>
 <h2 id="opcoes">Opções de linha de comando</h2>
 <p>Extraídas das chamadas <code>cmd.AddValue</code> de <code>main()</code>; as descrições são as do <code>--help</code>. Os valores padrão estão em <code>CmfConfig</code>.</p>
-<table><thead><tr><th>Opção</th><th>Descrição</th><th>Campo</th></tr></thead><tbody><tr><td><code>--simTime</code></td><td>Total simulated time in seconds</td><td><code>cfg.simTime</code></td></tr><tr><td><code>--stepTime</code></td><td>UE position and measurement update period in seconds</td><td><code>cfg.stepTime</code></td></tr><tr><td><code>--kpiPeriod</code></td><td>KPI polling period in seconds</td><td><code>cfg.kpiPeriod</code></td></tr><tr><td><code>--controlPeriod</code></td><td>xApp decision period in seconds</td><td><code>cfg.controlPeriod</code></td></tr><tr><td><code>--warmupTime</code></td><td>Initial time discarded from the averages</td><td><code>cfg.warmupTime</code></td></tr><tr><td><code>--nUe</code></td><td>Number of user equipments</td><td><code>cfg.nUe</code></td></tr><tr><td><code>--isd</code></td><td>Inter-site distance in meters</td><td><code>cfg.isd</code></td></tr><tr><td><code>--rxSensitivity</code></td><td>UE receiver sensitivity in dBm</td><td><code>cfg.rxSensitivityDbm</code></td></tr><tr><td><code>--rlfSinrThreshold</code></td><td>SINR below which the link fails, in dB</td><td><code>cfg.rlfSinrThresholdDb</code></td></tr><tr><td><code>--pingPongPeriod</code></td><td>Ping-pong handover detection window in seconds</td><td><code>cfg.pingPongPeriod</code></td></tr><tr><td><code>--mroWindow</code></td><td>Statistics window of the MRO xApp in seconds</td><td><code>cfg.mroWindow</code></td></tr><tr><td><code>--outputDir</code></td><td>Directory receiving the CSV and JSON traces</td><td><code>cfg.outputDir</code></td></tr><tr><td><code>--rngSeed</code></td><td>RNG seed</td><td><code>cfg.rngSeed</code></td></tr><tr><td><code>--rngRun</code></td><td>RNG run number</td><td><code>cfg.rngRun</code></td></tr><tr><td><code>--useE2</code></td><td>Connect every cell to the Near-RT RIC over E2</td><td><code>cfg.useE2</code></td></tr><tr><td><code>--ipE2TermRic</code></td><td>IP address of the RIC E2 termination</td><td><code>cfg.ricIp</code></td></tr><tr><td><code>--e2Periodicity</code></td><td>KPM indication period in seconds</td><td><code>cfg.e2Periodicity</code></td></tr><tr><td><code>--e2StartSpacing</code></td><td>Interval in ms between the E2 connections of consecutive cells (the e2term accepts only some of simultaneous SCTP associations)</td><td><code>cfg.e2StartSpacingMs</code></td></tr><tr><td><code>--emulateXapps</code></td><td>Run the built-in MRO/MLB emulation for parameters no real xApp drives (disable it in the experiment with the real xApps)</td><td><code>cfg.emulateXapps</code></td></tr><tr><td><code>--cmUrl</code></td><td>REST address of the Conflict Manager (<a href="http://host:port">http://host:port</a>) receiving the RAN events, KPI samples and PM data; empty: no reporting</td><td><code>cfg.cmUrl</code></td></tr><tr><td><code>--cmPmData</code></td><td>Also send per-cell PM data (ImCD1) to the Conflict Manager</td><td><code>cfg.cmPmData</code></td></tr></tbody></table>
+<table><thead><tr><th>Opção</th><th>Descrição</th><th>Campo</th></tr></thead><tbody><tr><td><code>--simTime</code></td><td>Total simulated time in seconds</td><td><code>cfg.simTime</code></td></tr><tr><td><code>--stepTime</code></td><td>UE position and measurement update period in seconds</td><td><code>cfg.stepTime</code></td></tr><tr><td><code>--kpiPeriod</code></td><td>KPI polling period in seconds</td><td><code>cfg.kpiPeriod</code></td></tr><tr><td><code>--controlPeriod</code></td><td>xApp decision period in seconds</td><td><code>cfg.controlPeriod</code></td></tr><tr><td><code>--warmupTime</code></td><td>Initial time discarded from the averages</td><td><code>cfg.warmupTime</code></td></tr><tr><td><code>--nUe</code></td><td>Number of user equipments</td><td><code>cfg.nUe</code></td></tr><tr><td><code>--isd</code></td><td>Inter-site distance in meters</td><td><code>cfg.isd</code></td></tr><tr><td><code>--rxSensitivity</code></td><td>UE receiver sensitivity in dBm</td><td><code>cfg.rxSensitivityDbm</code></td></tr><tr><td><code>--rlfSinrThreshold</code></td><td>SINR below which the link fails, in dB</td><td><code>cfg.rlfSinrThresholdDb</code></td></tr><tr><td><code>--pingPongPeriod</code></td><td>Ping-pong handover detection window in seconds</td><td><code>cfg.pingPongPeriod</code></td></tr><tr><td><code>--mroWindow</code></td><td>Statistics window of the MRO xApp in seconds</td><td><code>cfg.mroWindow</code></td></tr><tr><td><code>--outputDir</code></td><td>Directory receiving the CSV and JSON traces</td><td><code>cfg.outputDir</code></td></tr><tr><td><code>--rngSeed</code></td><td>RNG seed</td><td><code>cfg.rngSeed</code></td></tr><tr><td><code>--rngRun</code></td><td>RNG run number</td><td><code>cfg.rngRun</code></td></tr><tr><td><code>--useE2</code></td><td>Connect every cell to the Near-RT RIC over E2</td><td><code>cfg.useE2</code></td></tr><tr><td><code>--ipE2TermRic</code></td><td>IP address of the RIC E2 termination</td><td><code>cfg.ricIp</code></td></tr><tr><td><code>--e2Periodicity</code></td><td>KPM indication period in seconds</td><td><code>cfg.e2Periodicity</code></td></tr><tr><td><code>--e2StartSpacing</code></td><td>Interval in ms between the E2 connections of consecutive cells (the e2term accepts only some of simultaneous SCTP associations)</td><td><code>cfg.e2StartSpacingMs</code></td></tr><tr><td><code>--emulateXapps</code></td><td>Run the built-in MRO/MLB emulation for parameters no real xApp drives (disable it in the experiment with the real xApps)</td><td><code>cfg.emulateXapps</code></td></tr><tr><td><code>--cmUrl</code></td><td>REST address of the Conflict Manager (<a href="http://host:port">http://host:port</a>, or <a href="https://host:port">https://host:port</a> with --cmTls*) receiving the RAN events, KPI samples and PM data; empty: no reporting</td><td><code>cfg.cmUrl</code></td></tr><tr><td><code>--cmTlsCert</code></td><td>https --cmUrl: client certificate (PEM, SAN urn:uuid:&lt;id&gt;)</td><td><code>cfg.cmTlsCert</code></td></tr><tr><td><code>--cmTlsKey</code></td><td>https --cmUrl: client private key (PEM)</td><td><code>cfg.cmTlsKey</code></td></tr><tr><td><code>--cmTlsCa</code></td><td>https --cmUrl: CA of the Conflict Manager certificate (PEM)</td><td><code>cfg.cmTlsCa</code></td></tr><tr><td><code>--cmTlsServerName</code></td><td>https --cmUrl: name in the Conflict Manager certificate (default: URL host), e.g. service-ricplt-conflictmgr-http.ricplt when the URL uses the ClusterIP</td><td><code>cfg.cmTlsServerName</code></td></tr><tr><td><code>--cmPmData</code></td><td>Also send per-cell PM data (ImCD1) to the Conflict Manager</td><td><code>cfg.cmPmData</code></td></tr></tbody></table>
 <h2 id="declaracoes">Declarações</h2>
 <h3 id="Constantes-do-cenario">Constantes do cenário</h3>
 <h4 id="N_BS">N_BS</h4>
@@ -160,6 +164,10 @@
 
     // --- Conflict Manager (ric-plt-conflictmgr) ---
     std::string cmUrl;  //!&lt; p.ex. http://10.96.0.10:8080; vazio: sem relatórios
+    std::string cmTlsCert;       //!&lt; https: certificado do cliente (PEM)
+    std::string cmTlsKey;        //!&lt; https: chave do cliente (PEM)
+    std::string cmTlsCa;         //!&lt; https: CA do certificado do CM (PEM)
+    std::string cmTlsServerName; //!&lt; https: nome no certificado do CM (padrão: host)
     bool cmPmData{true}; //!&lt; também envia ao CM os dados de PM por célula (ImCD1)
 };</code></pre>
 <h3 id="Modelo-de-radio-3GPP-TR-38.901-macro-urbano">Modelo de rádio (3GPP TR 38.901, macro urbano)</h3>
@@ -212,22 +220,45 @@ InsidePolygon(const std::vector&lt;Vector&gt;&amp; poly, const Vector&amp; p)</c
 <pre><code class="cpp">double
 JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
 <h3 id="Relatorios-ao-Conflict-Manager">Relatórios ao Conflict Manager</h3>
+<h4 id="CmTlsConfig">struct CmTlsConfig</h4>
+<p>Credenciais do cliente para --cmUrl=https://... (mTLS com o CM do IACM: a identidade do cliente é o SAN URI urn:uuid do certificado).</p>
+<pre><code class="cpp">struct CmTlsConfig
+{
+    std::string cert;       //!&lt; certificado do cliente (PEM)
+    std::string key;        //!&lt; chave do cliente (PEM)
+    std::string ca;         //!&lt; CA que assinou o certificado do CM (PEM)
+    std::string serverName; //!&lt; nome no certificado do CM; vazio: o host da URL
+};</code></pre>
 <h4 id="CmReporter">class CmReporter</h4>
 <p>Envia documentos JSON (POST) à interface REST do Conflict Manager (ric-plt-conflictmgr). As requisições são enfileiradas e enviadas em ordem por uma thread de trabalho, para que a rede nunca bloqueie o simulador de tempo real.</p>
+<p><a href="http://host:port">http://host:port</a> envia em claro, como antes. <a href="https://host:port">https://host:port</a> exige TLS 1.3 com certificado de cliente (CmTlsConfig) e verifica o certificado do CM contra a CA e o nome do servidor.</p>
 <pre><code class="cpp">class CmReporter
 {
   public:
     ~CmReporter()
     {
         Stop();
+#if NORI_CM_TLS
+        if (m_ctx != nullptr)
+        {
+            SSL_CTX_free(m_ctx);
+        }
+#endif
     }
 
-    /// Interpreta http://host:port[/] e inicia a thread de trabalho.
-    bool Start(const std::string&amp; url)
+    /// Interpreta http[s]://host:port[/] e inicia a thread de trabalho. Em
+    /// caso de erro, error explica o motivo.
+    bool Start(const std::string&amp; url, const CmTlsConfig&amp; tls, std::string&amp; error)
     {
-        const std::string scheme = &quot;http://&quot;;
-        if (url.compare(0, scheme.size(), scheme) != 0)
+        std::string scheme = &quot;http://&quot;;
+        if (url.compare(0, 8, &quot;https://&quot;) == 0)
         {
+            scheme = &quot;https://&quot;;
+            m_tls = true;
+        }
+        else if (url.compare(0, scheme.size(), scheme) != 0)
+        {
+            error = &quot;expected http://host:port or https://host:port&quot;;
             return false;
         }
         std::string hostPort = url.substr(scheme.size());
@@ -241,8 +272,13 @@ JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
         }
         const size_t colon = hostPort.rfind(&#x27;:&#x27;);
         m_host = (colon == std::string::npos) ? hostPort : hostPort.substr(0, colon);
-        m_port = (colon == std::string::npos) ? &quot;80&quot; : hostPort.substr(colon + 1);
+        m_port = (colon == std::string::npos) ? (m_tls ? &quot;443&quot; : &quot;80&quot;) : hostPort.substr(colon + 1);
         if (m_host.empty() || m_port.empty())
+        {
+            error = &quot;expected http://host:port or https://host:port&quot;;
+            return false;
+        }
+        if (m_tls &amp;&amp; !InitTls(tls, error))
         {
             return false;
         }
@@ -344,6 +380,58 @@ JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
         }
     }
 
+#if NORI_CM_TLS
+    static std::string TlsError(const std::string&amp; what)
+    {
+        char buf[256] = &quot;&quot;;
+        const unsigned long e = ERR_get_error();
+        if (e != 0)
+        {
+            ERR_error_string_n(e, buf, sizeof(buf));
+        }
+        ERR_clear_error();
+        return what + (e != 0 ? std::string(&quot;: &quot;) + buf : std::string());
+    }
+#endif
+
+    /// Prepara o contexto TLS 1.3 com o certificado do cliente e a CA do CM.
+    bool InitTls(const CmTlsConfig&amp; tls, std::string&amp; error)
+    {
+#if NORI_CM_TLS
+        if (tls.cert.empty() || tls.key.empty() || tls.ca.empty())
+        {
+            error = &quot;https requires --cmTlsCert, --cmTlsKey and --cmTlsCa&quot;;
+            return false;
+        }
+        m_serverName = tls.serverName.empty() ? m_host : tls.serverName;
+        m_ctx = SSL_CTX_new(TLS_client_method());
+        if (m_ctx == nullptr)
+        {
+            error = TlsError(&quot;SSL_CTX_new&quot;);
+            return false;
+        }
+        SSL_CTX_set_min_proto_version(m_ctx, TLS1_3_VERSION);
+        if (SSL_CTX_load_verify_locations(m_ctx, tls.ca.c_str(), nullptr) != 1)
+        {
+            error = TlsError(&quot;cannot load the CA &quot; + tls.ca);
+            return false;
+        }
+        if (SSL_CTX_use_certificate_chain_file(m_ctx, tls.cert.c_str()) != 1 ||
+            SSL_CTX_use_PrivateKey_file(m_ctx, tls.key.c_str(), SSL_FILETYPE_PEM) != 1 ||
+            SSL_CTX_check_private_key(m_ctx) != 1)
+        {
+            error = TlsError(&quot;cannot load the client certificate &quot; + tls.cert);
+            return false;
+        }
+        SSL_CTX_set_verify(m_ctx, SSL_VERIFY_PEER, nullptr);
+        return true;
+#else
+        (void)tls;
+        error = &quot;https needs OpenSSL: install libssl-dev and rebuild nori-cmf&quot;;
+        return false;
+#endif
+    }
+
     /// Um POST HTTP/1.1; preenche o código de status (0 quando não há resposta).
     bool Send(const std::string&amp; path, const std::string&amp; body, int&amp; status, std::string&amp; error)
     {
@@ -381,6 +469,55 @@ JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
             return false;
         }
 
+#if NORI_CM_TLS
+        SSL* ssl = nullptr;
+        if (m_tls)
+        {
+            ssl = SSL_new(m_ctx);
+            if (ssl == nullptr || SSL_set_fd(ssl, fd) != 1 ||
+                SSL_set_tlsext_host_name(ssl, m_serverName.c_str()) != 1 ||
+                SSL_set1_host(ssl, m_serverName.c_str()) != 1 || SSL_connect(ssl) != 1)
+            {
+                error = TlsError(&quot;TLS handshake with &quot; + m_host + &quot;:&quot; + m_port + &quot; (&quot; +
+                                 m_serverName + &quot;)&quot;);
+                if (ssl != nullptr)
+                {
+                    SSL_free(ssl);
+                }
+                close(fd);
+                return false;
+            }
+        }
+        auto write = [&amp;](const char* p, size_t n) -&gt; ssize_t {
+            if (ssl != nullptr)
+            {
+                return SSL_write(ssl, p, static_cast&lt;int&gt;(n));
+            }
+            return send(fd, p, n, MSG_NOSIGNAL);
+        };
+        auto read = [&amp;](char* p, size_t n) -&gt; ssize_t {
+            if (ssl != nullptr)
+            {
+                return SSL_read(ssl, p, static_cast&lt;int&gt;(n));
+            }
+            return recv(fd, p, n, 0);
+        };
+        auto finish = [&amp;]() {
+            if (ssl != nullptr)
+            {
+                SSL_shutdown(ssl);
+                SSL_free(ssl);
+            }
+            close(fd);
+        };
+#else
+        auto write = [&amp;](const char* p, size_t n) -&gt; ssize_t {
+            return send(fd, p, n, MSG_NOSIGNAL);
+        };
+        auto read = [&amp;](char* p, size_t n) -&gt; ssize_t { return recv(fd, p, n, 0); };
+        auto finish = [&amp;]() { close(fd); };
+#endif
+
         std::ostringstream req;
         req &lt;&lt; &quot;POST &quot; &lt;&lt; path &lt;&lt; &quot; HTTP/1.1\r\n&quot;
             &lt;&lt; &quot;Host: &quot; &lt;&lt; m_host &lt;&lt; &quot;:&quot; &lt;&lt; m_port &lt;&lt; &quot;\r\n&quot;
@@ -392,10 +529,10 @@ JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
         size_t off = 0;
         while (off &lt; data.size())
         {
-            const ssize_t n = send(fd, data.data() + off, data.size() - off, MSG_NOSIGNAL);
+            const ssize_t n = write(data.data() + off, data.size() - off);
             if (n &lt;= 0)
             {
-                close(fd);
+                finish();
                 error = &quot;send failed&quot;;
                 return false;
             }
@@ -405,11 +542,11 @@ JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
         std::string resp;
         char buf[2048];
         ssize_t n;
-        while ((n = recv(fd, buf, sizeof(buf), 0)) &gt; 0 &amp;&amp; resp.size() &lt; 65536)
+        while ((n = read(buf, sizeof(buf))) &gt; 0 &amp;&amp; resp.size() &lt; 65536)
         {
             resp.append(buf, static_cast&lt;size_t&gt;(n));
         }
-        close(fd);
+        finish();
         // &quot;HTTP/1.1 200 OK&quot;
         if (resp.size() &lt; 12 || resp.compare(0, 5, &quot;HTTP/&quot;) != 0)
         {
@@ -424,6 +561,11 @@ JainFairness(const std::vector&lt;double&gt;&amp; x)</code></pre>
 
     std::string m_host;
     std::string m_port;
+    bool m_tls{false};
+    std::string m_serverName;
+#if NORI_CM_TLS
+    SSL_CTX* m_ctx{nullptr};
+#endif
     std::thread m_worker;
     std::mutex m_mutex;
     std::condition_variable m_cv;

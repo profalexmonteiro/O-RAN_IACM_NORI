@@ -99,13 +99,19 @@
 <pre><code class="python">    def _extract_cell_pm(self, ric_indication_data: dict) -&gt; Tuple[str, Dict[str, object]]:</code></pre>
 <p>Devolve (cellObjectID, {pmType: pmVal}) a partir de uma indicação KPM já decodificada.</p>
 <h5 id="XappMlb.run_mlb_step">XappMlb.run_mlb_step()</h5>
-<pre><code class="python">    def run_mlb_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf):</code></pre>
+<pre><code class="python">    def run_mlb_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf, meid=None):</code></pre>
 <p>Lê a utilização de PRBs e o CIO ativo informados pela célula, calcula a decisão do MLB para este período de controle e envia um RIC Control Request de volta à mesma célula só quando a decisão difere do que já está ativo (e o CMF a permite).</p>
 <h5 id="XappMlb._filter_through_cmf">XappMlb._filter_through_cmf()</h5>
 <pre><code class="python">    def _filter_through_cmf(
         self, cell_id: Optional[int], decisions: List[Tuple[int, float]]
     ) -&gt; List[Tuple[int, float]]:</code></pre>
 <p>Submete cada decisão (parameter_id, value) ao componente CM (CMF_EVALUATE_URL) como mensagem de controle RAN do CMF e mantém só as permitidas. Falha de comunicação ou ausência de célula recusa a decisão.</p>
+<h5 id="XappMlb._e2_node">XappMlb._e2_node()</h5>
+<pre><code class="python">    def _e2_node(self, meid) -&gt; Optional[E2NodeId]:</code></pre>
+<p>Global E2 Node ID do E2 Node com este MEID, lido do R-NIB (com cache; a lista é relida quando o nó não está nela).</p>
+<h5 id="XappMlb._control_through_cm">XappMlb._control_through_cm()</h5>
+<pre><code class="python">    def _control_through_cm(self, meid, cell_object_id: str, decisions: List[Tuple[int, float]]):</code></pre>
+<p>Envia cada decisão num E2 CONTROL da E2_Control_API do CM. O CM avalia, envia o RIC Control ao E2 Node e responde; nada sai pelo RMR. Falha ou recusa só é registrada: a decisão é refeita na próxima indicação, como no caminho HTTP.</p>
 <h5 id="XappMlb.build_ric_control_pdu">XappMlb.build_ric_control_pdu()</h5>
 <pre><code class="python">    def build_ric_control_pdu(self, decisions: List[Tuple[int, float]]) -&gt; bytes:</code></pre>
 <p>Codifica uma PDU E2AP RIC Control Request com uma E2SM-RC-ControlMessage-Format1 cuja ranParameters-List traz um RANParameter-Item por decisão (parameter_id, value). Os valores vão em mili-unidades (mili-dB para o CIO), na convenção decodificada por RicControlCallback() em nori-cmf.cc.</p>

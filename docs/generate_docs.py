@@ -11,9 +11,10 @@ Fontes documentadas
   - Python: compute_results.py e os xApps MLB/MRO (xapp-*/src/*.py), lidos
             com o módulo ast, sem importar nada (os xApps dependem do
             xapp-frame e do RMR, que não precisam estar instalados).
-  - C++:    nori-cmf/examples/nori-cmf.cc, o cenário ns-3, lido por um
-            extrator simples de comentários no estilo Doxygen (///, //!< e o
-            bloco /** ... */ do cabeçalho).
+  - C++:    nori-cmf/examples/nori-cmf.cc (modelo analítico) e
+            nori-cmf-5gLena.cc (pilha 5G-LENA), os cenários ns-3, lidos por
+            um extrator simples de comentários no estilo Doxygen (///, //!<,
+            blocos /** ... */ e as réguas "// ----" de seção).
 
 Saída (docs/api/)
   index.md, index.html            índice geral
@@ -397,8 +398,9 @@ def cpp_page(path, rel):
             desc = "".join(re.findall(r'"((?:\\.|[^"\\])*)"', desc)).replace('\\"', '"')
             rows.append(("`--%s`" % name, desc, "`%s`" % " ".join(var.split())))
         blocks.append(("h", 2, "opcoes", "Opções de linha de comando"))
+        cfg_type = re.search(r"^\s*(\w+)\s+cfg\s*;", src, re.M)
         blocks.append(("p", "Extraídas das chamadas `cmd.AddValue` de `main()`; as descrições são as do `--help`. "
-                            "Os valores padrão estão em `CmfConfig`."))
+                            "Os valores padrão estão em `%s`." % (cfg_type.group(1) if cfg_type else "main()")))
         blocks.append(("table", ["Opção", "Descrição", "Campo"], rows))
 
     # 3) Declarações do escopo do arquivo, agrupadas pelas réguas de seção
@@ -421,7 +423,7 @@ def cpp_page(path, rel):
             # Texto introdutório logo após a régua ("//" seguido de parágrafo).
             intro = []
             while j < len(lines) and lines[j].strip().startswith("//"):
-                intro.append(lines[j].strip()[2:].lstrip("/ ").rstrip() if lines[j].strip() != "//" else "")
+                intro.append(re.sub(r"^//+ ?", "", lines[j].strip()).rstrip())
                 j += 1
             if any(intro):
                 blocks += text_blocks("\n".join(intro).strip())
@@ -432,6 +434,27 @@ def cpp_page(path, rel):
             pending.append(re.sub(r"^//[/!<]*\s?", "", s))
             j += 1
             continue
+        if depth <= 1 and s.startswith("/**"):
+            # Bloco Doxygen "/** ... */" acima da declaração. O recuo depois
+            # do " * " é preservado: fórmulas e tabelas viram texto
+            # pré-formatado.
+            body, k = [], j
+            while True:
+                text = lines[k]
+                end = "*/" in text
+                text = text.split("*/", 1)[0]
+                text = text.split("/**", 1)[1] if k == j else re.sub(r"^\s*\* ?", "", text)
+                body.append(text.rstrip())
+                if end:
+                    break
+                k += 1
+            while body and not body[0].strip():
+                body.pop(0)
+            while body and not body[-1].strip():
+                body.pop()
+            pending = body
+            j = k + 1
+            continue
         if not s:
             if depth <= 1:
                 pending = []
@@ -439,7 +462,7 @@ def cpp_page(path, rel):
             continue
 
         at_top = depth <= 1 and not line.startswith((" ", "\t", "#", "}", "{"))
-        m_type = re.match(r"^(struct|class|enum class)\s+(\w+)\s*$", s) if at_top else None
+        m_type = re.match(r"^(struct|class|enum class)\s+(\w+)(?:\s+final)?(?:\s*:\s*[\w:<>,\s]+)?\s*$", s) if at_top else None
         m_func = re.match(r"^(~?[\w:]+)\(", s) if at_top else None
         m_const = re.match(r"^(constexpr|const)\s", s) if at_top else None
 
@@ -474,7 +497,17 @@ def cpp_page(path, rel):
             j += 1
             continue
 
-        if m_func and m_func.group(1) not in ("NS_LOG_COMPONENT_DEFINE",):
+        m_global = re.match(r"^(?:static\s+)?[\w:<>,\s]+?\s(g_\w+)\b[^(]*;$", s) if at_top else None
+        if m_global:
+            blocks.append(("h", 4, m_global.group(1), m_global.group(1)))
+            if pending:
+                blocks += text_blocks("\n".join(pending))
+            blocks.append(("code", "cpp", line.rstrip()))
+            pending = []
+            j += 1
+            continue
+
+        if m_func and m_func.group(1) not in ("NS_LOG_COMPONENT_DEFINE", "NS_OBJECT_ENSURE_REGISTERED"):
             # Estilo GNU: o tipo de retorno fica na linha anterior.
             prev = lines[j - 1].strip() if j else ""
             ret = prev if prev and not prev.startswith(("//", "}", "{")) and not prev.endswith((";", "}")) else ""
@@ -567,7 +600,7 @@ PYTHON_SOURCES = [
     "xapp-MRO/src/custom_xapp.py",
     "xapp-MRO/src/main.py",
 ]
-CPP_SOURCES = ["nori-cmf/examples/nori-cmf.cc"]
+CPP_SOURCES = ["nori-cmf/examples/nori-cmf.cc", "nori-cmf/examples/nori-cmf-5gLena.cc"]
 
 
 def main():

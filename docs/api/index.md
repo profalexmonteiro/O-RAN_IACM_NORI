@@ -24,7 +24,7 @@ xApps MLB e MRO e o cálculo dos resultados da Fig. 6.
 
 | Fonte | Resumo |
 |---|---|
-| [compute_results.py](python/compute_results.md) | Calcula os resultados de avaliação de Adamczyk & Kliks, "Conflict Mitigation Framework and Conflict Detection in O-RAN Near-RT RIC" (IEEE ComMag 2023), seção "Evaluation results" e Fig. 6, a partir dos arquivos CSV gravados pelo Conflict Manager (ric-plt-conflictmgr) ou publicados pelos autores (<https://github.com/czezy/O-RAN_CMF_CM2023>, simulation_results/). |
+| [compute_results.py](python/compute_results.md) | Calcula os resultados do experimento do Intent-Aware CMF a partir dos arquivos CSV gravados pelo Conflict Manager (ric-plt-conflictmgr-iacm), com o desenho do simulador CHORD: os cenários rodam sobre as mesmas sementes do ns-3 e cada cenário de ataque é comparado, semente a semente, com o seu cenário de referência benigno. |
 | [xapp-MLB/src/custom_xapp.py](python/xapp-MLB_src_custom_xapp.md) | Converte a carga da célula (0..1) em Cell Individual Offset (CIO) [dB]. |
 | [xapp-MLB/src/main.py](python/xapp-MLB_src_main.md) | Ponto de entrada chamado pelo Dockerfile do xApp. |
 | [xapp-MRO/src/custom_xapp.py](python/xapp-MRO_src_custom_xapp.md) | Converte a razão ping-pong/handover em Time-To-Trigger (TTT) [s]. |
@@ -37,3 +37,4 @@ RAN simulada com 19 estações base, ligada à RIC pela interface E2.
 | Fonte | Resumo |
 |---|---|
 | [nori-cmf/examples/nori-cmf.cc](cpp/nori-cmf_cc.md) | Cenário de rede O-RAN com controle de handover MRO/MLB em conflito. |
+| [nori-cmf/examples/nori-cmf-5gLena.cc](cpp/nori-cmf-5gLena_cc.md) | Cenário do nori-cmf (19 células, MRO e MLB disputando a fronteira de handover) sobre a pilha completa do 5G-LENA. |

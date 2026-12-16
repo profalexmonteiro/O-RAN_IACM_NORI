@@ -645,6 +645,17 @@ Use poucos UEs e rodadas curtas.
 | Sem RIC, 38 UEs, 40 s (0,037× o tempo real) | 104 handovers, todos concluídos; 47 ping-pongs; nenhum RLF; ocupação média de 43 % dos PRBs; satisfação de 0,60 |
 | Com RIC e CM (mTLS, `awaitAck`), 19 UEs, 60 s (0,080×) | E2 Setup das 19 células; MRO, MLB e ML subscritos. CM: 1697 RIC Control confirmadas pelo nó, 426 recusadas por conflito de prioridade, 2442 linhas de resultado gravadas. Na simulação: CIO de 1 dB em todas as células (MLB), TTT de 0,256 a 5,12 s em cinco células (MRO), 57 handovers concluídos, nenhum RLF |
 
+**Referência do código.** O fonte é comentado classe a classe, com o
+porquê de cada decisão. A referência gerada a partir desses comentários está
+em [`docs/api/cpp/nori-cmf-5gLena_cc.md`](../../docs/api/cpp/nori-cmf-5gLena_cc.md)
+(e `.html`, navegável a partir de `docs/api/index.html`).
+
+**Limitação de medida.** A ocupação de PRBs vem do trace `SlotDataStats`,
+que soma todos os slots, inclusive os de subida. Com tráfego só de descida e
+o padrão TDD padrão (6 slots DL em 10), ela satura perto de 60 %, e não de
+100 %. Os limiares do MLB, calibrados no modelo analítico, devem ser lidos
+com isso em mente.
+
 **Uso:**
 
 ```bash
