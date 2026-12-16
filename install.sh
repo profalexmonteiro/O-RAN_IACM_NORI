@@ -113,6 +113,7 @@ fi
 [[ -d "$NORI/.git" ]] || die "$NORI is not a git checkout: the patch needs one"
 # examples/nori-cmf.cc is left out of the patch check and apply: the copy below
 # installs the version of this repository, newer than the one in the patch.
+# examples/nori-cmf-5gLena.cc is not in the patch: it is copied below too.
 NOEX=--exclude=examples/nori-cmf.cc
 if (cd "$NORI" && git apply --reverse --check $NOEX "$PATCH" 2>/dev/null); then
     ok "patch already applied"
@@ -125,9 +126,25 @@ else
 (cd $NORI && git status && git log -1)"
 fi
 # A newer nori-cmf.cc in this repository (e.g. after git pull) wins over the patched copy.
-if ! cmp -s "$ROOT/nori-cmf/examples/nori-cmf.cc" "$NORI/examples/nori-cmf.cc"; then
-    cp "$ROOT/nori-cmf/examples/nori-cmf.cc" "$NORI/examples/nori-cmf.cc"
-    ok "examples/nori-cmf.cc updated from $ROOT/nori-cmf/examples"
+for ex in nori-cmf.cc nori-cmf-5gLena.cc; do
+    if ! cmp -s "$ROOT/nori-cmf/examples/$ex" "$NORI/examples/$ex"; then
+        cp "$ROOT/nori-cmf/examples/$ex" "$NORI/examples/$ex"
+        ok "examples/$ex updated from $ROOT/nori-cmf/examples"
+    fi
+done
+# nori-cmf-5gLena (full 5G-LENA stack with handover) needs the scheduler fix in
+# contrib/nr (patches/nr/README.md). It only replaces an abort by a discard.
+NR_PATCH="$ROOT/patches/nr/0001-scheduler-ignore-released-rnti.patch"
+NR="$NS3_DIR/contrib/nr"
+if [[ -d "$NR/.git" ]]; then
+    if (cd "$NR" && git apply --reverse --check "$NR_PATCH" 2>/dev/null); then
+        ok "5G-LENA scheduler patch already applied"
+    elif (cd "$NR" && git apply --check "$NR_PATCH" 2>/dev/null); then
+        (cd "$NR" && git apply "$NR_PATCH")
+        ok "5G-LENA scheduler patch applied ($NR)"
+    else
+        echo "  WARNING: patches/nr does not apply to $NR: nori-cmf-5gLena may abort at handovers (see patches/nr/README.md)"
+    fi
 fi
 mkdir -p "$NORI/docs"
 cp "$ROOT/nori-cmf/docs/nori-cmf.md" "$NORI/docs/"

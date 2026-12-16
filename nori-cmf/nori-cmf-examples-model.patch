@@ -1,16 +1,17 @@
 diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
-index 8e93188..9603796 100644
+index 8e93188..f0be3c7 100644
 --- a/examples/CMakeLists.txt
 +++ b/examples/CMakeLists.txt
-@@ -3,6 +3,7 @@ set(base_examples
+@@ -3,6 +3,8 @@ set(base_examples
      #oran-interface-example
      nori-mimo-demo
      nori-simple-rl-sched
 +    nori-cmf
++    nori-cmf-5gLena
  )
  
  foreach(
-@@ -18,3 +19,10 @@ build_lib_example(
+@@ -18,3 +20,12 @@ build_lib_example(
                        ${liblte}
    )
  endforeach()
@@ -18,9 +19,11 @@ index 8e93188..9603796 100644
 +# nori-cmf --cmUrl=https://...: mTLS até o Conflict Manager do IACM. Só com
 +# OpenSSL (libssl-dev); sem ele, o nori-cmf compila como antes e recusa https.
 +find_package(OpenSSL QUIET)
-+if(OPENSSL_FOUND AND TARGET nori-cmf)
-+  target_link_libraries(nori-cmf ${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY})
-+endif()
++foreach(tls_example nori-cmf nori-cmf-5gLena)
++  if(OPENSSL_FOUND AND TARGET ${tls_example})
++    target_link_libraries(${tls_example} ${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY})
++  endif()
++endforeach()
 diff --git a/examples/nori-cmf.cc b/examples/nori-cmf.cc
 new file mode 100644
 index 0000000..f778f98

@@ -19,6 +19,7 @@
 15. [Calibração e desvios da especificação original](#15-calibração-e-desvios-da-especificação-original)
 16. [Limitações conhecidas](#16-limitações-conhecidas)
 17. [Mapa do código-fonte](#17-mapa-do-código-fonte)
+18. [Variante com a pilha 5G-LENA](#18-variante-com-a-pilha-5g-lena-nori-cmf-5glenacc)
 
 ---
 
@@ -574,6 +575,92 @@ Referência rápida de onde encontrar cada assunto dentro de [`nori-cmf.cc`](../
 O CD Agent, o CR Agent e o PMon (DCD/ICD/ImCD) não estão neste arquivo — veja `ric-plt-conflictmgr/cmf/` (`cdagent.go`, `cragent.go`, `pmon.go`, `framework.go`). O reporte ao CM está em `CmReporter` e em `CmfSimulation::AddCmEvent()`, `FlushCmEvents()` e `ReportToCm()`.
 
 ---
+
+## 18. Variante com a pilha 5G-LENA (`nori-cmf-5gLena.cc`)
+
+O `nori-cmf-5gLena.cc` roda o mesmo experimento sobre a pilha completa do
+5G-LENA (PHY, MAC, RLC, PDCP, RRC, X2 e EPC), em vez do modelo analítico
+calibrado deste documento.
+
+**O que é igual ao `nori-cmf`:**
+- a grade de 19 células (fileiras de 3-4-5-4-3, ISD 1200 m, ids 1 a 19 na mesma ordem);
+- os nós E2 (KPM 200, RIC Control 300) com os mesmos nomes de medida e IDs de parâmetro RAN;
+- o reporte ao CM (`--cmUrl`, também `https://` com mTLS) com os mesmos eventos, amostras e PM data;
+- os perfis de tráfego e a regra do A3.
+
+Por isso os xApps MRO/MLB e o Conflict Manager funcionam sem mudança.
+
+**O que muda:** os números vêm da pilha. A ocupação de PRBs vem dos REs de
+dados usados sobre os disponíveis (trace `SlotDataStats`). A satisfação é o
+que o UE recebeu sobre o que a aplicação ofereceu no período. Handovers e RLFs
+vêm dos traces do RRC. Não há controle de admissão, então não há bloqueio de
+chamada. **Os resultados não são comparáveis valor a valor com os CSVs do
+artigo:** o cenário serve para validar o laço RIC/CM num modelo de RAN mais
+realista.
+
+**Handover.** No 5G-LENA 3.3 o `NrHelper` não instancia o algoritmo de
+handover, e o A3 nativo fixa histerese e TTT nos UEs. O cenário liga ao RRC de
+cada gNB um algoritmo próprio (`NoriA3CioHandoverAlgorithm`):
+- os UEs reportam o RSRP da servidora e das vizinhas a cada 120 ms (evento A3
+  com offset de −15 dB, repetido);
+- o gNB aplica o A3 com o CIO, a histerese e o TTT *atuais* da célula, que as
+  RIC Control mudam durante a simulação;
+- o TTT tem resolução de 120 ms.
+
+O handover do 5G-LENA ainda aborta com relatórios atrasados de UEs que já
+saíram da célula. O patch `patches/nr/` do O-RAN_IACM_NORI corrige isso, e o
+`install.sh` o aplica.
+
+**Duplexação.** TDD com o padrão `DL|DL|DL|UL|UL|DL|DL|DL|UL|UL|`
+(`--tddPattern`), só com slots de descida e de subida. Com o padrão do
+5G-LENA (`F|F|…`, slots flexíveis), a PHY half-duplex do UE recebe, durante
+um handover, ordem de transmitir controle de subida enquanto ainda recebe
+dados, e a simulação aborta ("Cannot TX while RX"). Com 38 UEs isso
+aconteceu aos 25 s simulados. Os slots S e F misturam as duas coisas; DL e UL,
+não. FDD com duas partes de banda também foi tentado e falha no RRC
+(reconfiguração fora de ordem com 19 células).
+
+**Desempenho.** A pilha completa não acompanha o tempo real nesta escala.
+Medido nesta VM com 2 s simulados, sem tráfego:
+
+| UEs | TwoRay (padrão) | ThreeGpp |
+|---|---|---|
+| 1 | 0,52× o tempo real | 0,13× |
+| 19 | 0,19× | 0,043× |
+| 60 | 0,041× | 0,009× |
+
+Com tráfego e 38 UEs (2 por célula), o padrão do cenário, a velocidade cai para
+cerca de 0,016×, ou 1 segundo simulado por minuto real. Com 380 UEs a conexão
+simultânea de todos falha no RRC do 5G-LENA (RNTI 0).
+
+Com E2, o simulador de tempo real roda atrasado sem perder eventos
+(BestEffort). A RIC recebe as indicações KPM mais espaçadas em tempo de
+relógio, e as RIC Control são aplicadas no instante simulado em que chegam.
+Use poucos UEs e rodadas curtas.
+
+**Validação** (2026-12-16, canal TwoRay):
+
+| Rodada | Resultado |
+|---|---|
+| Sem RIC, 38 UEs, 40 s (0,037× o tempo real) | 104 handovers, todos concluídos; 47 ping-pongs; nenhum RLF; ocupação média de 43 % dos PRBs; satisfação de 0,60 |
+| Com RIC e CM (mTLS, `awaitAck`), 19 UEs, 60 s (0,080×) | E2 Setup das 19 células; MRO, MLB e ML subscritos. CM: 1697 RIC Control confirmadas pelo nó, 426 recusadas por conflito de prioridade, 2442 linhas de resultado gravadas. Na simulação: CIO de 1 dB em todas as células (MLB), TTT de 0,256 a 5,12 s em cinco células (MRO), 57 handovers concluídos, nenhum RLF |
+
+**Uso:**
+
+```bash
+./ns3 run "nori-cmf-5gLena --useE2=0 --simTime=60"                 # sem RIC
+./ns3 run "nori-cmf-5gLena --ipE2TermRic=<IP do pod do e2term> --cmUrl=http://<IP do CM>:8080 --simTime=120"
+```
+
+Opções próprias: `--nUe` (padrão 38), `--tddPattern`, `--channelModel` (`TwoRay`, `ThreeGpp`,
+`NYU`), `--scenario` (`UMa`), `--txPower` (46 dBm na portadora),
+`--numerology`, `--defaultCio`, `--defaultHysteresis`, `--defaultTtt`,
+`--progressEvery`.
+
+**Saídas** em `--outputDir`:
+- `ho.csv`, `pp.csv`, `rlf.csv`;
+- `kpi.csv`, por célula e período: ocupação de PRBs, UEs ativos, satisfação e parâmetros atuais;
+- `summary.txt`.
 
 ## Referências
 

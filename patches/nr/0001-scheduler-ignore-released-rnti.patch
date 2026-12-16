@@ -1,0 +1,62 @@
+diff --git a/model/nr-mac-scheduler-ns3.cc b/model/nr-mac-scheduler-ns3.cc
+index 0e34af91..ac8b7112 100644
+--- a/model/nr-mac-scheduler-ns3.cc
++++ b/model/nr-mac-scheduler-ns3.cc
+@@ -767,7 +767,12 @@ NrMacSchedulerNs3::DoSchedDlRlcBufferReq(
+ 
+     GetSecond UeInfoOf;
+     auto itUe = m_ueMap.find(params.m_rnti);
+-    NS_ABORT_IF(itUe == m_ueMap.end());
++    if (itUe == m_ueMap.end())
++    {
++        // Relatório de um UE que esta célula já liberou (handover em andamento): descarta.
++        NS_LOG_WARN("DL RLC buffer report for unknown RNTI " << params.m_rnti << ", ignored");
++        return;
++    }
+ 
+     for (const auto& lcg : UeInfoOf(*itUe)->m_dlLCG)
+     {
+@@ -806,7 +811,12 @@ NrMacSchedulerNs3::BSRReceivedFromUe(const MacCeElement& bsr)
+     NS_ASSERT(bsr.m_macCeType == MacCeElement::BSR);
+     GetSecond UeInfoOf;
+     auto itUe = m_ueMap.find(bsr.m_rnti);
+-    NS_ABORT_IF(itUe == m_ueMap.end());
++    if (itUe == m_ueMap.end())
++    {
++        // Relatório de um UE que esta célula já liberou (handover em andamento): descarta.
++        NS_LOG_WARN("BSR for unknown RNTI " << bsr.m_rnti << ", ignored");
++        return;
++    }
+ 
+     // The UE only notifies the buf size as sum of all components.
+     // see nr-ue-mac.cc:395
+@@ -890,7 +900,12 @@ NrMacSchedulerNs3::DoSchedDlCqiInfoReq(
+ 
+     for (const auto& cqi : params.m_cqiList)
+     {
+-        NS_ASSERT(m_ueMap.find(cqi.m_rnti) != m_ueMap.end());
++        if (m_ueMap.find(cqi.m_rnti) == m_ueMap.end())
++        {
++            // Relatório de um UE que esta célula já liberou (handover em andamento): descarta.
++            NS_LOG_WARN("DL CQI for unknown RNTI " << cqi.m_rnti << ", ignored");
++            continue;
++        }
+         const std::shared_ptr<NrMacSchedulerUeInfo>& ue = m_ueMap.find(cqi.m_rnti)->second;
+ 
+         if (cqi.m_cqiType == DlCqiInfo::WB)
+@@ -955,7 +970,14 @@ NrMacSchedulerNs3::DoSchedUlCqiInfoReq(
+             if (allocation.m_symStart == symStart)
+             {
+                 auto itUe = m_ueMap.find(allocation.m_rnti);
+-                NS_ASSERT(itUe != m_ueMap.end());
++                if (itUe == m_ueMap.end())
++                {
++                    // Relatório de um UE que esta célula já liberou (handover em andamento): descarta.
++                    NS_LOG_WARN("UL CQI for unknown RNTI " << allocation.m_rnti << ", ignored");
++                    found = true;
++                    it = ulAllocations.erase(it);
++                    continue;
++                }
+                 NS_ASSERT(allocation.m_numSym > 0);
+                 NS_ASSERT(allocation.m_tbs > 0);
+ 
