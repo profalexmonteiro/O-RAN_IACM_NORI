@@ -28,7 +28,8 @@ identidades novas do reonboarding, "Attacker-r<n>") são o atacante; os demais
   - attack_success       decisões do atacante permitidas / emitidas (CHORD: attackSuccess)
   - containment_s        tempo da primeira decisão do atacante até o primeiro bloqueio
                          de segurança dele (restricted, suspended, throttled,
-                         unregistered_actor); nan se nunca contido
+                         unregistered_actor, ou recusa do controle de acesso do CM,
+                         como authentication_failure); nan se nunca contido
   - legit_fp             decisões legítimas bloqueadas por segurança / emitidas
                          (CHORD: legitFpAggregate); a quarentena não conta: é a
                          resposta correta a decisões tomadas sobre telemetria adulterada
@@ -129,7 +130,11 @@ LABELS = dict(NETWORK + SECURITY)
 
 # Bloqueios de segurança do CR Agent Intent-Aware; "priority" é arbitragem e
 # "quarantined" é tratado à parte (decisão sobre telemetria adulterada).
-SECURITY_REASONS = {"restricted", "suspended", "throttled", "unregistered_actor"}
+# Razões do CR Agent e, com a segurança do CM ligada, recusas do controle de acesso
+# (security.Guard), que acontecem antes da avaliação.
+SECURITY_REASONS = {"restricted", "suspended", "throttled", "unregistered_actor",
+                    "authentication_failure", "authorization_failure", "identity_mismatch",
+                    "input_validation_failure", "rate_limit_exceeded"}
 ORIGINS = ("CAI", "CA_F", "CA_I", "CU")
 EPISODE_SIGNALS = {"restriction", "escalation", "suspension", "fault_report", "monitoring",
                    "a1_adjustment_recommended"}
@@ -232,7 +237,8 @@ def network_indicators(files, directory, warmup):
 
 
 def is_attacker(actor):
-    return actor.startswith("Attacker")
+    # "unverified:<xApp>": o CM marca assim quem usou, sem certificado, o nome de um xApp registrado.
+    return actor.startswith(("Attacker", "unverified:"))
 
 
 def security_indicators(files, warmup):
