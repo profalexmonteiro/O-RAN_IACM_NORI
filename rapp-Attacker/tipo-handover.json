@@ -1,0 +1,19 @@
+{
+  "name": "handover-preference",
+  "description": "Preferencia de handover por celula, para estudo de conflitos entre rApps",
+  "policy_type_id": 20,
+  "create_schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "cellId":      { "type": "string" },
+      "parameter":   { "type": "string",
+                       "enum": ["HOMeasurementOffset", "HOHysteresis", "HOTimeToTrigger", "TxPower"] },
+      "targetValue": { "type": "number" },
+      "objective":   { "type": "string",
+                       "enum": ["balance_load", "minimize_handover", "save_energy"] }
+    },
+    "required": ["cellId", "parameter", "targetValue"],
+    "additionalProperties": false
+  }
+}

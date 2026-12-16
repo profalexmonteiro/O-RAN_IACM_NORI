@@ -12,6 +12,7 @@ Este repositório reúne tudo o que é necessário para executar, em um ambiente
   - **`xapp-ML/`** (`MLxApp`, `source="ML"`): lê estimativas de carga no namespace `kpimon` do SDL e ajusta o CIO em passos de `±1 dB`;
   - **`xapp-Focused/`** (`FocusedXApp`, `source="Focused"`): foca na célula mais carregada e emite decisões de CIO em todo ciclo (teste de falso positivo);
   - **`xapp-Attacker/`** (`AttackerXApp`, `source="Attacker"`): xApp adversarial com modos `flood` (Cm-1), `sdl_poison` (Cm-2), `ml_perturbation` (Cm-3), `low_and_slow`, `framing` e rotação de identidade (`ATTACKER_REONBOARD_EVERY`);
+- **`rapp-Attacker/`** — contraparte no **Non-RT RIC**: um rApp adversarial que ataca pela interface **A1** (políticas no PMS), com os modos `overlap_direct`, `group_indirect`, `stealth_implicit`, `flap`, `framing` e `scope_creep`, mais um rApp vítima e um detector simples. Gera conflitos **horizontais (rApp ↔ rApp)** reproduzíveis hoje; o efeito vertical na RAN dependeria de um adaptador A1 → CM inexistente. Roda isolado dos experimentos acima (veja o `README.md` do diretório);
 - **`ric-plt-conflictmgr-iacm/`** — o componente CM da Near-RT RIC em Go, implementando o Intent-Aware do chord (CD Agent, PMon, CR Agent e tabelas no SDL). Instalado como componente da plataforma no namespace `ricplt` (chart Helm `r4-conflictmgr`, como e2mgr/submgr), ele arbitra cada decisão dos xApps e grava os resultados em `.csv` no mesmo formato do `simulation_results` do autor;
 - **`run_experiment.sh`** — executa a matriz de cenários do Intent-Aware (benignos e de ataque) sobre as mesmas sementes do ns-3, como no simulador CHORD; a campanha é retomável e se recupera sozinha de falhas do cluster;
 - **`compute_results.py`** — calcula os indicadores de rede (Adamczyk & Kliks) e de segurança (sucesso do ataque, bloqueio indevido, tempo até a contenção, origem atribuída) e compara cada cenário de ataque com a referência benigna, semente a semente (Wilcoxon + Holm).
@@ -153,8 +154,10 @@ O-RAN_IACM_NORI/
 │   └── ... (xApp baseado em ML / MLxApp do CHORD; lê carga no SDL)
 ├── xapp-Focused/
 │   └── ... (xApp CCO focado em célula única / FocusedXApp do CHORD)
-└── xapp-Attacker/
-    └── ... (xApp adversarial / AttackerXApp do CHORD: flood, sdl_poison, ml_perturbation, low_and_slow, framing)
+├── xapp-Attacker/
+│   └── ... (xApp adversarial / AttackerXApp do CHORD: flood, sdl_poison, ml_perturbation, low_and_slow, framing)
+└── rapp-Attacker/
+    └── ... (rApp adversarial Non-RT RIC / conflitos A1 horizontais: overlap_direct, group_indirect, stealth_implicit, flap, framing, scope_creep)
 ```
 
 Os `.patch` aplicam com `patch -p1` (ou `git apply`) sobre um clone limpo do projeto-base; as árvores prontas são equivalentes. O `run_experiment.sh` usa diretamente as árvores deste repositório para construir as imagens dos xApps e do CM, e o ns-3 instalado em `~/ns-3-dev` (passo 1).

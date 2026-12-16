@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rapp-benigno
+  namespace: nonrtric
+  labels: { app: rapp-benigno, estudo: conflitos-a1 }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: rapp-benigno } }
+  template:
+    metadata: { labels: { app: rapp-benigno, estudo: conflitos-a1 } }
+    spec:
+      containers:
+        - name: rapp-benigno
+          image: nexus3.o-ran-sc.org:10002/o-ran-sc/a1-simulator:2.8.1
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "/opt/rapp/rapp-benigno.py"]
+          args: ["--ric", "$(RIC)", "--tipo", "$(TIPO)", "--celula", "$(CELULA)",
+                 "--valor", "$(VALOR)", "--loop", "$(LOOP)"]
+          env:
+            - { name: PMS,    value: "http://policymanagementservice.nonrtric:8081/a1-policy/v2" }
+            - { name: RIC,    value: "blueprint-v1" }
+            - { name: TIPO,   value: "20" }
+            - { name: CELULA, value: "5" }
+            - { name: VALOR,  value: "0" }
+            - { name: LOOP,   value: "30" }
+          volumeMounts: [{ name: code, mountPath: /opt/rapp }]
+      volumes:
+        - name: code
+          configMap: { name: rapp-attacker-code }
