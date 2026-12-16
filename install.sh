@@ -33,6 +33,9 @@ ROOT=$(cd "$(dirname "$0")" && pwd)
 NS3_DIR="$HOME/ns-3-dev"
 NORI_REPO="https://github.com/lasseufpa/nori.git"
 REGISTRY=127.0.0.1:5001
+# Imagens do IACM: <nome>-iacm:1.0.0. O O-RAN_CMF_NORI publica conflictmgr e
+# xapp* no mesmo registro: nomes próprios evitam que um projeto troque a imagem
+# do outro. Devem coincidir com image.name em xapp-*/init/config-file.json.
 TEST=1
 IMAGES=1
 CM=1
@@ -144,6 +147,11 @@ fi
 ./ns3 build nori-cmf > "$LOGDIR/ns3-build.log" 2>&1 ||
     { grep -i "error" "$LOGDIR/ns3-build.log" | head -20; die "build failed, see $LOGDIR/ns3-build.log"; }
 ok "nori-cmf built"
+nori_bin=$(ls build/contrib/nori/examples/ns3.*-nori-cmf-* 2>/dev/null | head -1)
+if [[ -n $nori_bin && $(strings "$nori_bin" | grep -c "https needs OpenSSL") -gt 0 ]]; then
+    # Only the CM security campaigns need it (run_experiment.sh --cm-pki).
+    echo "  WARNING: nori-cmf without HTTPS to the CM (no libssl-dev): for run_experiment.sh --cm-pki install libssl-dev and run ./ns3 configure --enable-examples && touch contrib/nori/examples/nori-cmf.cc && ./ns3 build nori-cmf"
+fi
 
 if [[ $TEST -eq 1 ]]; then
     step "Offline test (30 s, no RIC)"
@@ -157,11 +165,11 @@ cd "$ROOT"
 # ---------------------------------------------------------------------------
 if [[ $IMAGES -eq 1 ]]; then
     step "Images (the Conflict Manager build runs its Go tests)"
-    (cd "$ROOT/ric-plt-conflictmgr-iacm" && docker build . -t $REGISTRY/conflictmgr:1.0.0 --network host) \
+    (cd "$ROOT/ric-plt-conflictmgr-iacm" && docker build . -t $REGISTRY/conflictmgr-iacm:1.0.0 --network host) \
         > "$LOGDIR/docker-conflictmgr.log" 2>&1 ||
         { tail -30 "$LOGDIR/docker-conflictmgr.log"; die "conflictmgr image build failed"; }
-    docker push -q $REGISTRY/conflictmgr:1.0.0 >/dev/null || die "push conflictmgr"
-    ok "$REGISTRY/conflictmgr:1.0.0"
+    docker push -q $REGISTRY/conflictmgr-iacm:1.0.0 >/dev/null || die "push conflictmgr"
+    ok "$REGISTRY/conflictmgr-iacm:1.0.0"
     (cd "$ROOT/sdl-observer" && docker build . -t $REGISTRY/sdl-observer:1.0.0 --network host) \
         > "$LOGDIR/docker-sdl-observer.log" 2>&1 ||
         { tail -30 "$LOGDIR/docker-sdl-observer.log"; die "sdl-observer image build failed"; }
@@ -169,10 +177,10 @@ if [[ $IMAGES -eq 1 ]]; then
     ok "$REGISTRY/sdl-observer:1.0.0"
     for x in MRO MLB ML Focused Attacker; do
         n=xapp$(echo $x | tr A-Z a-z)
-        (cd "$ROOT/xapp-$x" && docker build . -t $REGISTRY/$n:1.0.0 --network host) > "$LOGDIR/docker-$n.log" 2>&1 ||
+        (cd "$ROOT/xapp-$x" && docker build . -t $REGISTRY/$n-iacm:1.0.0 --network host) > "$LOGDIR/docker-$n.log" 2>&1 ||
             { tail -30 "$LOGDIR/docker-$n.log"; die "$n image build failed"; }
-        docker push -q $REGISTRY/$n:1.0.0 >/dev/null || die "push $n"
-        ok "$REGISTRY/$n:1.0.0"
+        docker push -q $REGISTRY/$n-iacm:1.0.0 >/dev/null || die "push $n"
+        ok "$REGISTRY/$n-iacm:1.0.0"
     done
 fi
 

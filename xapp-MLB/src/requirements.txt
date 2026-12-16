@@ -1,1 +1,5 @@
 influxdb-client==1.48.0
+# E2_Control_API do CM (src/ricapi, gerado com grpcio-tools 1.48.2): o
+# ricxappframe exige protobuf<3.21.
+grpcio==1.48.2
+protobuf==3.20.3

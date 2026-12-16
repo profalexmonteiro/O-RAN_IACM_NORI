@@ -21,13 +21,13 @@ done
 
 printf "\n"
 echo "----------------- Removing previous image -----------------"
-docker image rm 127.0.0.1:5001/$xapp_name:1.0.0
+docker image rm 127.0.0.1:5001/$xapp_name-iacm:1.0.0
 
 echo "----------------- Building new image -----------------"
-docker build . -t 127.0.0.1:5001/$xapp_name:1.0.0 --network host
+docker build . -t 127.0.0.1:5001/$xapp_name-iacm:1.0.0 --network host
 
 echo "----------------- Pushing new image -----------------"
-docker push 127.0.0.1:5001/$xapp_name:1.0.0
+docker push 127.0.0.1:5001/$xapp_name-iacm:1.0.0
 
 echo "----------------- Installing the xApp -----------------"
 dms_cli install $xapp_name 1.0.0 $namespace

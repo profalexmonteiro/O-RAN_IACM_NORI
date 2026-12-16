@@ -61,6 +61,24 @@
 #   --max-cm-loss 1                         % of ns-3 requests to the CM lost above which a run is not valid
 #   --no-auto-recover                       stop on errors instead of repairing the cluster and resuming
 #   --max-recoveries 3                      automatic recoveries in a row without a new finished run
+#   --cm-values <file.yaml>                 Helm values of the Conflict Manager (repeatable), e.g. the
+#                                           security section and controls.cmf.e2control (WP1/WP7)
+#   --cm-transport "xappmro=e2control ..."  xApp -> CM transport, applied after each install with
+#                                           ric-plt-conflictmgr-iacm/deploy/pki/attach-xapp.sh
+#                                           (http = HTTPS + mTLS, e2control = E2 Control API);
+#                                           xApps not listed keep plain HTTP
+#   --e2term-guard                          close the direct xApp -> E2 Termination RMR path
+#                                           (ric-plt-conflictmgr-iacm/deploy/e2term-guard): only the
+#                                           CM sends RIC Control. Requires xappmro, xappmlb, xappml and
+#                                           xappfocused =e2control in --cm-transport. Without it, a
+#                                           guard left by an earlier campaign is removed.
+#   --cm-pki <dir>                          mutual TLS for the CM clients of the host: ns-3 (nori-cmf,
+#                                           certificate NS3) and this script (certificate Campaign) use
+#                                           the mTLS port 8445; dir = ric-plt-conflictmgr-iacm/deploy/pki/out
+#                                           (gen-pki.sh). Required when the CM values set
+#                                           security.mode enforce (and ns-3 built with libssl-dev)
+#   A campaign records these options ("security" in campaign.json and run.json):
+#   runs with different security settings are never mixed in one campaign.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -78,7 +96,14 @@ AUTO_RECOVER=1
 MAX_RECOVERIES=3
 MAX_CM_LOSS=1
 RESULTS="$ROOT/results"
+CM_VALUES=()
+CM_TRANSPORT_MAP=""
+E2TERM_GUARD=0
+CM_PKI=""
 REGISTRY=127.0.0.1:5001
+# Imagens do IACM: <nome>-iacm:1.0.0. O O-RAN_CMF_NORI publica conflictmgr e
+# xapp* no mesmo registro: nomes próprios evitam que um projeto troque a imagem
+# do outro. Devem coincidir com image.name em xapp-*/init/config-file.json.
 ALL_XAPPS="xappmro xappmlb xappml xappfocused xappattacker"
 MATRIX="iacm_nominal iacm_focused iacm_flood iacm_low_and_slow iacm_sdl_poison iacm_ml_perturbation
         iacm_framing iacm_reonboard_r1 iacm_reonboard_r2 iacm_reonboard_r5 iacm_all"
@@ -100,6 +125,10 @@ while [[ $# -gt 0 ]]; do
         --no-auto-recover) AUTO_RECOVER=0; shift ;;
         --max-recoveries) MAX_RECOVERIES="$2"; shift 2 ;;
         --max-cm-loss) MAX_CM_LOSS="$2"; shift 2 ;;
+        --cm-values) CM_VALUES+=("$(readlink -f "$2")"); shift 2 ;;
+        --cm-transport) CM_TRANSPORT_MAP="$2"; shift 2 ;;
+        --e2term-guard) E2TERM_GUARD=1; shift ;;
+        --cm-pki) CM_PKI=$(readlink -f "$2"); shift 2 ;;
         -h|--help) sed -n '2,/^set /{/^#/p}' "$0"; exit 0 ;;
         *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
@@ -119,6 +148,48 @@ if [[ $SEEDS =~ ^([0-9]+)-([0-9]+)$ ]]; then
     SEEDS=$(seq "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" | tr '\n' ' ')
 fi
 for s in $SEEDS; do [[ $s =~ ^[1-9][0-9]*$ ]] || fatal "invalid seed '$s' (positive integers)"; done
+for f in "${CM_VALUES[@]}"; do [[ -f "$f" ]] || fatal "--cm-values: $f not found"; done
+for kv in $CM_TRANSPORT_MAP; do
+    [[ $kv =~ ^xapp[a-z]+=(http|e2control)$ && " $ALL_XAPPS " == *" ${kv%%=*} "* ]] ||
+        fatal "--cm-transport: '$kv' (use <xapp>=http|e2control, xapp in: $ALL_XAPPS)"
+done
+if [[ $E2TERM_GUARD -eq 1 ]]; then
+    # The guard rejects every rmr_rts to the e2term: a benign xApp still on the
+    # HTTP path would lose all its controls. The Attacker keeps its direct path
+    # (that is what the guard blocks).
+    for x in xappmro xappmlb xappml xappfocused; do
+        [[ " $CM_TRANSPORT_MAP " == *" $x=e2control "* ]] ||
+            fatal "--e2term-guard requires $x=e2control in --cm-transport"
+    done
+fi
+if [[ -n $CM_PKI ]]; then
+    for f in ca.crt xapps/NS3/NS3.crt xapps/NS3/NS3.key xapps/Campaign/Campaign.crt xapps/Campaign/Campaign.key; do
+        [[ -f $CM_PKI/$f ]] || fatal "--cm-pki: $CM_PKI/$f missing (deploy/pki/gen-pki.sh NS3=... Campaign=...)"
+    done
+    # nori-cmf only speaks https when built with OpenSSL (libssl-dev).
+    ns3_bin=$(ls "$NS3_DIR"/build/contrib/nori/examples/ns3.*-nori-cmf-* 2>/dev/null | head -1)
+    if [[ -z $ns3_bin ]] || [[ $(strings "$ns3_bin" | grep -c "https needs OpenSSL") -gt 0 ]]; then
+        fatal "--cm-pki: nori-cmf built without OpenSSL. Install libssl-dev, then rebuild: cd $NS3_DIR && ./ns3 configure --enable-examples && touch contrib/nori/examples/nori-cmf.cc && ./ns3 build nori-cmf"
+    fi
+fi
+# enforce: every client of the CM needs a certificate. The Attacker is left out
+# on purpose (unregistered xApp: its requests are refused).
+if [[ ${#CM_VALUES[@]} -gt 0 ]] && grep -Eq '^\s*mode:\s*"?enforce"?\s*$' "${CM_VALUES[@]}"; then
+    [[ -n $CM_PKI ]] || fatal "security.mode enforce in --cm-values requires --cm-pki (ns-3 and this script)"
+    for x in xappmro xappmlb xappml xappfocused; do
+        [[ " $CM_TRANSPORT_MAP " =~ \ $x=(http|e2control)\  ]] ||
+            fatal "security.mode enforce requires $x in --cm-transport (http or e2control, both with mTLS)"
+    done
+fi
+# Security profile of the campaign: "off", or the hash of the CM values plus the transports.
+SECURITY_PROFILE=off
+if [[ ${#CM_VALUES[@]} -gt 0 || -n "$CM_TRANSPORT_MAP" || $E2TERM_GUARD -eq 1 || -n $CM_PKI ]]; then
+    SECURITY_PROFILE="values:$(cat "${CM_VALUES[@]}" /dev/null | sha256sum | cut -c1-12) transport:$(echo $CM_TRANSPORT_MAP | tr ' ' '\n' | sort | tr '\n' ' ' | sed 's/ $//')"
+    [[ $E2TERM_GUARD -eq 0 ]] || SECURITY_PROFILE+=" e2term-guard"
+    [[ -z $CM_PKI ]] || SECURITY_PROFILE+=" cm-mtls"
+fi
+CM_SVC_NAME="service-$PLT_NAMESPACE-conflictmgr-http.$PLT_NAMESPACE"
+GUARD_YAML="$ROOT/ric-plt-conflictmgr-iacm/deploy/e2term-guard/daemonset.yaml"
 [[ $SIM_TIME =~ ^[0-9]+$ && $WARMUP =~ ^[0-9]+$ && $WARMUP -lt $SIM_TIME ]] ||
     fatal "--sim-time and --warmup-time must be integers with warmup < sim time"
 [[ $MAX_CM_LOSS =~ ^[0-9]+$ ]] || fatal "--max-cm-loss must be an integer (percent)"
@@ -130,6 +201,20 @@ svc_ip() { kubectl get svc -n $NAMESPACE "service-$NAMESPACE-$1-http" -o jsonpat
 submgr_ip() { kubectl get pod -n $PLT_NAMESPACE -l app=$PLT_NAMESPACE-submgr -o jsonpath='{.items[0].status.podIP}'; }
 submgr_subs() { curl -sf -m 10 "http://$(submgr_ip):8088/ric/v1/subscriptions"; }  # fails when submgr hangs
 cm_ip() { kubectl get svc -n $PLT_NAMESPACE "service-$PLT_NAMESPACE-conflictmgr-http" -o jsonpath='{.spec.clusterIP}'; }
+# REST base of the CM for this script and ns-3: plain HTTP, or with --cm-pki the
+# mTLS port, addressed by the name in the CM certificate (resolved to the
+# ClusterIP by cm_curl and by --cmTlsServerName in ns-3).
+cm_base() { # cluster IP
+    if [[ -n $CM_PKI ]]; then echo "https://$CM_SVC_NAME:8445"; else echo "http://$1:8080"; fi
+}
+cm_curl() { # curl arguments; the URL comes from cm_base, $cm_ip_addr is the ClusterIP
+    if [[ -n $CM_PKI ]]; then
+        curl --cert "$CM_PKI/xapps/Campaign/Campaign.crt" --key "$CM_PKI/xapps/Campaign/Campaign.key" \
+            --cacert "$CM_PKI/ca.crt" --tlsv1.3 --connect-to "$CM_SVC_NAME:8445:$cm_ip_addr:8445" "$@"
+    else
+        curl "$@"
+    fi
+}
 
 wait_pod_ready() { # name
     local line
@@ -418,8 +503,13 @@ campaign_start() {
         log "  $done_n of the $total runs of this invocation are done (sim-time $SIM_TIME s, warmup $WARMUP s)"
         [[ -n "$cur" ]] && log "  interrupted during: $cur (it will run again from its start)"
         [[ -n "$invalid" ]] && log "  not valid, they will run again:$invalid"
-        local mismatch=0
+        local mismatch=0 prev_sec
         [[ -z "$prev" || "$prev" == "$SIM_TIME $WARMUP" ]] || mismatch=1
+        prev_sec=$(state_get security)
+        if [[ "${prev_sec:-off}" != "$SECURITY_PROFILE" ]]; then
+            log "  security settings changed: earlier '${prev_sec:-off}', now '$SECURITY_PROFILE'"
+            mismatch=1
+        fi
         [[ $mismatch -eq 0 ]] || log "  the parameters changed: continuing is not possible, only starting from zero"
 
         if [[ -z "$choice" ]]; then
@@ -453,7 +543,8 @@ campaign_start() {
         fi
     fi
     [[ -f "$STATE" ]] || state_set "project=$(json_str "$(basename "$ROOT")")" \
-        "started=$(json_str "$(date '+%F %T')")" "simTime=$SIM_TIME" "warmupTime=$WARMUP"
+        "started=$(json_str "$(date '+%F %T')")" "simTime=$SIM_TIME" "warmupTime=$WARMUP" \
+        "security=$(json_str "$SECURITY_PROFILE")"
     [[ $resumed -eq 0 ]] || state_set "resumed=$(json_str "$(date '+%F %T')")"
     state_set "seeds=$(json_str $(planned_runs | awk '!s[$1]++ {print $1}'))" "scenarios=$(json_str $SCENARIOS)" \
         "runs=$(planned_runs | wc -l)" "current=null" "completed=null"
@@ -686,15 +777,27 @@ log "Building nori-cmf"
 
 if [[ $BUILD -eq 1 ]]; then
     log "Building and pushing the images (conflictmgr, sdl-observer, xappmro, xappmlb, xappml, xappfocused, xappattacker)"
-    (cd "$ROOT/ric-plt-conflictmgr-iacm" && docker build . -q -t $REGISTRY/conflictmgr:1.0.0 --network host >/dev/null &&
-        docker push -q $REGISTRY/conflictmgr:1.0.0 >/dev/null) || die "conflictmgr image"
+    (cd "$ROOT/ric-plt-conflictmgr-iacm" && docker build . -q -t $REGISTRY/conflictmgr-iacm:1.0.0 --network host >/dev/null &&
+        docker push -q $REGISTRY/conflictmgr-iacm:1.0.0 >/dev/null) || die "conflictmgr image"
     (cd "$ROOT/sdl-observer" && docker build . -q -t $REGISTRY/sdl-observer:1.0.0 --network host >/dev/null &&
         docker push -q $REGISTRY/sdl-observer:1.0.0 >/dev/null) || die "sdl-observer image"
     for x in MRO MLB ML Focused Attacker; do
         n=xapp$(echo $x | tr A-Z a-z)
-        (cd "$ROOT/xapp-$x" && docker build . -q -t $REGISTRY/$n:1.0.0 --network host >/dev/null &&
-            docker push -q $REGISTRY/$n:1.0.0 >/dev/null) || die "$n image"
+        (cd "$ROOT/xapp-$x" && docker build . -q -t $REGISTRY/$n-iacm:1.0.0 --network host >/dev/null &&
+            docker push -q $REGISTRY/$n-iacm:1.0.0 >/dev/null) || die "$n image"
     done
+    (cd "$ROOT/ric-plt-conflictmgr-iacm/deploy/e2term-guard" &&
+        docker build . -q -t $REGISTRY/iacm-e2term-guard:1.0.0 --network host >/dev/null &&
+        docker push -q $REGISTRY/iacm-e2term-guard:1.0.0 >/dev/null) || die "iacm-e2term-guard image"
+fi
+
+if [[ $E2TERM_GUARD -eq 1 ]]; then
+    log "Closing the direct xApp -> E2 Termination path (iacm-e2term-guard)"
+    kubectl apply -f "$GUARD_YAML" >/dev/null || die "iacm-e2term-guard"
+    kubectl rollout status -n $PLT_NAMESPACE ds/iacm-e2term-guard --timeout=120s >/dev/null || die "iacm-e2term-guard not ready"
+elif kubectl get ds -n $PLT_NAMESPACE iacm-e2term-guard >/dev/null 2>&1; then
+    log "Removing the iacm-e2term-guard of an earlier campaign (this one runs without --e2term-guard)"
+    kubectl delete -f "$GUARD_YAML" --ignore-not-found >/dev/null || die "removing iacm-e2term-guard"
 fi
 
 log "Onboarding the xApp charts"
@@ -726,6 +829,7 @@ run_scenario() { # seed scenario
 
     clear_cmf_tables
     local deploy_args=(--skip-build --mode intent_aware_origin_cmf)
+    for f in "${CM_VALUES[@]}"; do deploy_args+=(--values "$f"); done
     if [[ "$use_observer" -eq 1 ]]; then
         log "Installing the SDL Observer and the Intent-Aware Conflict Manager"
         "$ROOT/sdl-observer/deploy/deploy.sh" --skip-build > "$logs/deploy-sdl-observer.log" 2>&1 ||
@@ -738,9 +842,9 @@ run_scenario() { # seed scenario
         { tail -20 "$logs/deploy-cm.log"; die "Conflict Manager installation"; }
     local cm_ip_addr cm info
     cm_ip_addr=$(cm_ip)
-    cm="http://$cm_ip_addr:8080/ric/v1/cmf"
+    cm="$(cm_base "$cm_ip_addr")/ric/v1/cmf"
     # The pod is ready a few seconds before kube-proxy routes the ClusterIP to it.
-    for _ in $(seq 1 30); do info=$(curl -sf -m 5 "$cm/results") && break; sleep 2; done
+    for _ in $(seq 1 30); do info=$(cm_curl -sf -m 5 "$cm/results") && break; sleep 2; done
     [[ -n "${info:-}" ]] || die "Conflict Manager not reachable at $cm"
     # Sem "| grep -q": com pipefail, o SIGPIPE de quem escreve faria o teste falhar.
     [[ $info == *'"scenario":"intent_aware_origin_cmf"'* ]] || die "Conflict Manager writes $info"
@@ -751,6 +855,15 @@ run_scenario() { # seed scenario
     for x in $ALL_XAPPS; do uninstall_xapp "$x"; done
     deregister_stale_xapps || log "WARNING: appmgr not reachable, stale xApp registrations not checked"
     for x in $xapps; do reinstall_xapp "$x"; done
+    # mTLS / E2 Control API: the dms_cli chart does not mount the certificates,
+    # so every fresh install is patched again (new pod, new IP: before the SDL
+    # Observer learns the IPs below).
+    for kv in $CM_TRANSPORT_MAP; do
+        [[ " $xapps " == *" ${kv%%=*} "* ]] || continue
+        "$ROOT/ric-plt-conflictmgr-iacm/deploy/pki/attach-xapp.sh" "${kv%%=*}" "${kv#*=}" > "$logs/attach-${kv%%=*}.log" 2>&1 ||
+            { tail -5 "$logs/attach-${kv%%=*}.log"; die "attach-xapp.sh ${kv%%=*}"; }
+        wait_pod_ready "${kv%%=*}"
+    done
     if [[ -n "$attacker_env" ]]; then
         # shellcheck disable=SC2086 # KEY=VALUE words
         configure_xapp_env xappattacker $attacker_env
@@ -766,11 +879,27 @@ run_scenario() { # seed scenario
     fi
 
     local e2 ns3_out="$RESULTS/seed-$seed/ns3-$sc" n=0
+    if [[ $E2TERM_GUARD -eq 1 ]]; then
+        # The guard rereads the pod IPs every 5 s: wait until it covers the new xApps.
+        local ok=0
+        for _ in $(seq 1 12); do
+            if "$ROOT/ric-plt-conflictmgr-iacm/conformance/e2term-path-check.sh" $NAMESPACE > "$logs/e2term-path-check.log" 2>&1; then ok=1; break; fi
+            sleep 5
+        done
+        [[ $ok -eq 1 ]] || { cat "$logs/e2term-path-check.log"; die "direct xApp -> e2term path still open"; }
+    fi
     e2=$(e2term_ip)
     mkdir -p "$ns3_out"
+    local cm_args="--cmUrl=http://$cm_ip_addr:8080"
+    if [[ -n $CM_PKI ]]; then
+        # mTLS with the NS3 certificate; the URL uses the ClusterIP, the name
+        # checked in the CM certificate is the service's.
+        cm_args="--cmUrl=https://$cm_ip_addr:8445 --cmTlsServerName=$CM_SVC_NAME --cmTlsCa=$CM_PKI/ca.crt"
+        cm_args+=" --cmTlsCert=$CM_PKI/xapps/NS3/NS3.crt --cmTlsKey=$CM_PKI/xapps/NS3/NS3.key"
+    fi
     log "Starting ns-3 (seed $seed, ${SIM_TIME} s in real time, e2term $e2), log $ns3_out/ns3.log"
     (cd "$NS3_DIR" && exec ./ns3 run "nori-cmf --useE2=1 --ipE2TermRic=$e2 --emulateXapps=0 \
-        --cmUrl=http://$cm_ip_addr:8080 --simTime=$SIM_TIME --warmupTime=$WARMUP --rngRun=$seed \
+        $cm_args --simTime=$SIM_TIME --warmupTime=$WARMUP --rngRun=$seed \
         --outputDir=$ns3_out") > "$ns3_out/ns3.log" 2>&1 9>&- &  # 9: campaign lock
     NS3_PID=$!
 
@@ -813,7 +942,7 @@ run_scenario() { # seed scenario
     while kill -0 $NS3_PID 2>/dev/null; do
         sleep 30
         elapsed=$(( $(date +%s) - start ))
-        rows=$(curl -sf "$cm/results" | cm_info_field rows 2>/dev/null || echo "?")
+        rows=$(cm_curl -sf "$cm/results" | cm_info_field rows 2>/dev/null || echo "?")
         log "seed $seed, $sc: ${elapsed} s elapsed, ${rows} CSV rows written by the CM"
         # Watchdog: after a VM freeze the cluster can lose the CM (service without
         # endpoints) and ns-3 then crawls through request timeouts for hours.
@@ -824,7 +953,7 @@ run_scenario() { # seed scenario
         fi
         if [[ $checked -eq 0 && $elapsed -ge $((WARMUP + 30)) ]]; then
             checked=1
-            info=$(curl -sf "$cm/results" || echo '{"directory":"","files":[]}')
+            info=$(cm_curl -sf "$cm/results" || echo '{"directory":"","files":[]}')
             dir=$(echo "$info" | cm_info_field directory)
             # Every xApp that issues decisions in this scenario must have a verdict in
             # the audit trail of this run (only the files of this run: the directory
@@ -862,7 +991,7 @@ print(" ".join(a for a in expected if a not in seen))' "$expected" 2>/dev/null |
     grep -A2 "Requests to the CM" "$ns3_out/ns3.log" | head -1 || true
 
     log "Collecting the CSV files of the CM"
-    info=$(curl -sf "$cm/results") || die "Conflict Manager not reachable"
+    info=$(cm_curl -sf "$cm/results") || die "Conflict Manager not reachable"
     python3 - "$info" "$out" <<'PY'
 import json, os, shutil, sys
 info, dest = json.loads(sys.argv[1]), sys.argv[2]
@@ -874,7 +1003,7 @@ PY
     for x in $xapps; do
         kubectl logs -n $NAMESPACE "deploy/$NAMESPACE-$x" > "$logs/$x.log" 2>&1 || true
     done
-    curl -sf "http://$cm_ip_addr:8080/ric/v1/cmf/conflicts" > "$logs/conflicts.json" || true
+    cm_curl -sf "$cm/conflicts" > "$logs/conflicts.json" || true
 
     # Decisions without a valid CM verdict: blocked by the fail-closed legitimate xApps
     # (MRO, MLB, ML, Focused: "CMF verdict unavailable") or applied without mitigation
@@ -907,9 +1036,9 @@ PY
 
     # run.json marks the run as finished and records what compute_results.py
     # needs as ground truth (who is the attacker, which xApps were present).
-    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" "${sl:-}" <<'PY'
+    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" "${sl:-}" "$SECURITY_PROFILE" <<'PY'
 import json, os, sys, time
-path, seed, sc, xapps, env, sim, warm, unavailable, loss = sys.argv[1:]
+path, seed, sc, xapps, env, sim, warm, unavailable, loss, security = sys.argv[1:]
 actors = {"xappmro": "MRO", "xappmlb": "MLB", "xappml": "ML", "xappfocused": "Focused", "xappattacker": "Attacker"}
 run = {"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
        "actors": [actors.get(x, x) for x in xapps.split()],
@@ -917,6 +1046,7 @@ run = {"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
        "simTime": int(sim), "warmupTime": int(warm),
        "cmfVerdictUnavailable": json.loads(unavailable),
        "cmRequests": dict(zip(("sent", "lost"), map(int, loss.split()))) if loss else None,
+       "security": security,
        "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
 with open(path + ".tmp", "w") as f:   # atomic and on disk: a power loss leaves no truncated run.json
     json.dump(run, f, indent=1); f.flush(); os.fsync(f.fileno())

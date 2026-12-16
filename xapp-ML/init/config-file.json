@@ -6,7 +6,7 @@
             "name": "xappmlcontainer",
             "image": {
                 "registry": "127.0.0.1:5001",
-                "name": "xappml",
+                "name": "xappml-iacm",
                 "tag": "1.0.0"
             }
         }

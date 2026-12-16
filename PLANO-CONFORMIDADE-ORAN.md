@@ -254,3 +254,27 @@ interfaces nos xApps e por isso vem depois.
 - **Latência:** com o WP7, todo controle passa pelo CM. Medir contra o ciclo do xApp.
 - **Evolução da RICAPI:** uma versão futura pode definir as mensagens de Guidance e
   exigir a troca do `.proto` proprietário.
+
+---
+
+## 6. Situação da implementação (16/12/2026)
+
+Código no submódulo `ric-plt-conflictmgr-iacm`; detalhes, configuração e
+limitações em `ric-plt-conflictmgr-iacm/docs/conformidade/README.md`; matriz
+gerada em `ric-plt-conflictmgr-iacm/docs/conformidade/MATRIZ.md`
+(`IACM_CLUSTER_CHECK=1 conformance/run.sh`): 22 itens de TS atendem com teste
+aprovado e 7 ficam como não conformidade conhecida.
+
+| WP | Situação | Pendências |
+|---|---|---|
+| WP0 | feito: `conformance/` (catálogo TS/TR, testes pela API com mTLS e gRPC, `run.sh`, gerador da matriz) | rodar no CI; a VM não tem Go no PATH |
+| WP1 | feito: modos off/permissive/enforce, TLS 1.3 com `VerifyClientCertIfGiven`, xApp ID em `urn:uuid`, autorização por operação/célula/parâmetro/E2 Node, vínculo `source` ↔ certificado, OAuth 2.0 com token ligado ao certificado, faixa e taxa, eventos de segurança | PKI pronta; MRO, MLB, ML e Focused migrados (`CM_TRANSPORT`, `run_experiment.sh --cm-transport`); `nori-cmf` (`--cmTls*`, exige `libssl-dev`) e `run_experiment.sh` (`--cm-pki`) com mTLS; `enforce` validado no cluster (`deploy/pki/values-enforce.yaml`) |
+| WP6 | feito, atrás de `controls.cmf.groupDetection` | — |
+| WP7 | feito: `E2_Control_API` gRPC com o `.proto` da RICAPI, E2SM-RC/E2AP APER validados contra o pycrate dos xApps, avaliação atômica, Reject `CONTROL_CONFLICT`, Failure com revogação, envio RMR 12040; com `awaitAck`, Success só depois do RIC Control Acknowledge do E2 Node (casado pelo RICrequestID; rotas exatas no rtmgr; e2sim corrigido por `patches/e2sim`); ciclo verificado com o ns-3 (16/12); caminho direto fechado pelo `iacm-e2term-guard` (verificado no cluster) | campanha com o Attacker medindo o bloqueio do caminho direto; o Acknowledge do e2sim não diz se o ns-3 aplicou o controle |
+| WP2 | feito: Guidance sem efeito colateral, com recomendação; Guidance Modification por callback | obrigatoriedade na subscrição (Sol#11) não implementada: exige alterar o submgr |
+| WP3 | feito: registro de suporte, Information/Processing, negociação indireta com M ofertas, acordo registrado, `docs/conformidade/mapeamento-ricarch.md` | negociação direta; o motor ainda não consulta os acordos |
+| WP4 | parcial: métricas Prometheus, log de segurança persistido com rotação por tamanho e em intervalos regulares, retenção configurável e registro das mudanças da rotação (SLM-TESS-10/-11/-12) | O1 (FM/provisionamento), envio central de logs |
+| WP5 | não iniciado (opcional) | — |
+
+A configuração padrão reproduz os vereditos anteriores: `cmf.TestVerdictsMatchGolden`
+compara 1500 passos com um *golden* gerado pelo código anterior às mudanças.

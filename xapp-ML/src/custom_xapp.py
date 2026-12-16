@@ -1,6 +1,16 @@
 # Imports das bibliotecas locais (definições ASN.1 geradas com pycrate)
 from .asn1_defs.e2sm_kpm_rc import E2SM_KPM_RC
 from .asn1_defs.e2ap_2_3 import E2AP_PDU_Descriptions
+from .cm_client import (
+    CM_TRANSPORT,
+    TRANSPORT_E2CONTROL,
+    E2ControlClient,
+    E2NodeId,
+    encode_control_header,
+    encode_control_message,
+    http_tls_kwargs,
+    node_id_from_rnib,
+)
 
 # Imports das bibliotecas do O-RAN SC (xapp-frame Python, logger MDC)
 from ricxappframe.xapp_frame import RMRXapp, rmr
@@ -122,6 +132,17 @@ class XappMl:
         self.subscription_responses: Dict[str, Dict] = {}
         self.sub_id_to_node: Dict[str, str] = {}
 
+        # Transporte até o CM (cm_client.py): "http" (avaliação + rmr_rts, o
+        # comportamento das campanhas) ou "e2control" (E2_Control_API gRPC: o
+        # CM avalia e envia o RIC Control).
+        self._e2_nodes: Dict[str, E2NodeId] = {}  # MEID -> Global E2 Node ID (R-NIB)
+        self._cm_e2control: Optional[E2ControlClient] = None
+        if CM_TRANSPORT == TRANSPORT_E2CONTROL:
+            self._cm_e2control = E2ControlClient(source=CMF_SOURCE_NAME)
+            self.logger.info("Controls go through the CM E2 Control API (gRPC).")
+        elif CM_TRANSPORT != "http":
+            raise ValueError(f"CM_TRANSPORT={CM_TRANSPORT!r}: use http or e2control")
+
         self._rmrxapp = RMRXapp(
             default_handler=self.default_rmr_handler,
             config_handler=self.config_change_handler,
@@ -202,6 +223,8 @@ class XappMl:
         self.logger.info("Calling framework termination to unregister the xApp from AppMgr.")
         self._rmrxapp.stop()
         self.http_server.stop()
+        if self._cm_e2control is not None:
+            self._cm_e2control.close()
 
     # ------------------ FUNÇÕES INTERNAS DO RMRXAPP
 
@@ -326,7 +349,7 @@ class XappMl:
             except Exception as exc:  # noqa: BLE001
                 self.logger.warning(f"Failed to write to InfluxDB: {exc}")
 
-        self.run_ml_step(ric_indication_data, rmrxapp, sbuf)
+        self.run_ml_step(ric_indication_data, rmrxapp, sbuf, summary.get(rmr.RMR_MS_MEID))
         rmrxapp.rmr_free(sbuf)
 
     # ------------------ LAÇO DE DECISÃO DO ML
@@ -358,7 +381,7 @@ class XappMl:
             self.logger.warning(f"SDL read failed for cell {cell_id}: {exc}")
         return fallback_load
 
-    def run_ml_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf):
+    def run_ml_step(self, ric_indication_data: dict, rmrxapp: RMRXapp, sbuf, meid=None):
         cell_object_id, pm = self._extract_cell_pm(ric_indication_data)
         if not pm:
             return
@@ -396,6 +419,9 @@ class XappMl:
         if not decisions:
             return
 
+        if self._cm_e2control is not None:
+            self._control_through_cm(meid, cell_object_id, decisions)
+            return
         approved = self._filter_through_cmf(cell_id, decisions)
         if not approved:
             return
@@ -427,6 +453,7 @@ class XappMl:
                     CMF_EVALUATE_URL,
                     json=cmf_control_message(CMF_SOURCE_NAME, cell_id, parameter_id, value),
                     timeout=CMF_TIMEOUT_S,
+                    **http_tls_kwargs(),
                 )
                 payload = resp.json() if resp.status_code == 200 else {}
                 allowed = isinstance(payload, dict) and payload.get("allowed") is True
@@ -442,37 +469,50 @@ class XappMl:
                 approved.append((parameter_id, value))
         return approved
 
-    def build_ric_control_pdu(self, decisions: List[Tuple[int, float]]) -> bytes:
-        asn1_control_header = E2SM_KPM_RC.E2SM_RC_ControlHeader
-        control_header = (
-            "controlHeader-Format1",
-            {
-                "ueId": b"\x00\x00",
-                "ric-ControlStyle-Type": 1,
-                "ric-ControlAction-ID": 1,
-            },
-        )
-        asn1_control_header.set_val(control_header)
-        coded_control_header = asn1_control_header.to_aper()
+    def _e2_node(self, meid) -> Optional[E2NodeId]:
+        """Global E2 Node ID do E2 Node com este MEID, lido do R-NIB (com
+        cache; a lista é relida quando o nó não está nela)."""
+        if isinstance(meid, (bytes, bytearray)):  # rmr_get_meid devolve bytes
+            meid = meid.decode(errors="replace")
+        if not meid:
+            return None
+        if meid not in self._e2_nodes:
+            for nb in self._rmrxapp.GetListNodebIds():
+                try:
+                    self._e2_nodes[nb.inventory_name] = node_id_from_rnib(
+                        nb.global_nb_id.plmn_id, nb.global_nb_id.nb_id
+                    )
+                except ValueError as exc:
+                    self.logger.warning(f"E2 node {nb.inventory_name}: {exc}")
+        return self._e2_nodes.get(meid)
 
-        ran_parameters = [
-            {
-                "ranParameterItem-ID": param_id,
-                "ranParameterItem-valueType": (
-                    "ranParameter-Element",
-                    {
-                        "keyFlag": False,
-                        "ranParameter-Value": ("valueInt", int(round(value * 1000.0))),
-                    },
-                ),
-            }
-            for param_id, value in decisions
-        ]
-        asn1_control_message = E2SM_KPM_RC.E2SM_RC_ControlMessage
-        asn1_control_message.set_val(
-            ("controlMessage-Format1", {"ranParameters-List": ran_parameters})
-        )
-        coded_control_message = asn1_control_message.to_aper()
+    def _control_through_cm(self, meid, cell_object_id: str, decisions: List[Tuple[int, float]]):
+        """Envia cada decisão num E2 CONTROL da E2_Control_API do CM. O CM
+        avalia, envia o RIC Control ao E2 Node e responde; nada sai pelo RMR.
+        Falha ou recusa só é registrada: a decisão é refeita na próxima
+        indicação, como no caminho HTTP."""
+        node = self._e2_node(meid)
+        if node is None:
+            self.logger.warning(f"Cell {cell_object_id}: E2 node {meid!r} not in R-NIB, control dropped")
+            return
+        header = encode_control_header()
+        for parameter_id, value in decisions:
+            outcome = self._cm_e2control.control(node, header, encode_control_message([(parameter_id, value)]))
+            if outcome.applied:
+                self.logger.info(f"Cell {cell_object_id}: parameter {parameter_id}={value} applied by the CM")
+            elif outcome.kind == "error":
+                # Sem resposta do CM: a mesma frase do caminho HTTP, que o
+                # run_experiment.sh conta (cmfVerdictUnavailable).
+                self.logger.warning(f"CMF verdict unavailable ({outcome.detail}), blocking control")
+            else:
+                self.logger.info(
+                    f"Cell {cell_object_id}: CM {outcome.kind} for parameter {parameter_id}={value} ({outcome.detail})"
+                )
+
+    def build_ric_control_pdu(self, decisions: List[Tuple[int, float]]) -> bytes:
+        # Header e mensagem E2SM-RC: os mesmos do transporte e2control (cm_client).
+        coded_control_header = encode_control_header()
+        coded_control_message = encode_control_message(decisions)
 
         asn1_pdu = E2AP_PDU_Descriptions.E2AP_PDU
         ric_request_msg = (

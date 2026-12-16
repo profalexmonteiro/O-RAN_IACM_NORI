@@ -1,0 +1,315 @@
+diff --git a/e2sim/src/encoding/encode_e2apv1.cpp b/e2sim/src/encoding/encode_e2apv1.cpp
+index 49ef995..f9e7aa3 100644
+--- a/e2sim/src/encoding/encode_e2apv1.cpp
++++ b/e2sim/src/encoding/encode_e2apv1.cpp
+@@ -44,6 +44,12 @@ extern "C" {
+ #include "asn_application.h"
+ #include "GNB-ID-Choice.h"
+ #include "ProtocolIE-Field.h"
++#include "InitiatingMessage.h"
++#include "SuccessfulOutcome.h"
++#include "UnsuccessfulOutcome.h"
++#include "RICcontrolFailure.h"
++#include "RICcontrolAcknowledge.h"
++#include "RICcontrolRequest.h"
+ #include "E2setupRequest.h"
+ #include "RICaction-ToBeSetup-Item.h"
+ #include "RICactions-ToBeSetup-List.h"
+@@ -97,14 +103,11 @@ long encoding::get_function_id_from_subscription(E2AP_PDU_t *e2ap_pdu) {
+ 
+ 
+ long encoding::get_function_id_from_control_request(E2AP_PDU_t *pdu) {
+-    auto *orig_req = (RICcontrolRequest_t *) &pdu->choice.initiatingMessage->value.choice.RICcontrolRequest;
+-    for (RICcontrolRequest_IEs_t *ie = *orig_req->protocolIEs.list.array;
+-         ie != nullptr; ie++) {
+-        if (ie->value.present == RICcontrolRequest_IEs__value_PR_RANfunctionID) {
+-            return ie->value.choice.RANfunctionID;
+-        }
++    ric_control_request_ids ids;
++    if (!parse_ric_control_request(pdu, ids)) {
++        return -1;
+     }
+-    return -1;
++    return ids.ranFunctionId;
+ }
+ 
+ void encoding::generate_e2apv1_service_update(E2AP_PDU_t *e2ap_pdu, std::vector<encoding::ran_func_info> all_funcs) {
+@@ -283,58 +286,110 @@ void encoding::generate_e2apv1_setup_request_parameterized(E2AP_PDU_t *e2ap_pdu,
+     e2ap_pdu->choice.initiatingMessage = initmsg;
+ }
+ 
+-// For the moment it has just the mandatory fields, check documentation
+-void encoding::generate_e2apv1_ric_control_acknowledge(E2AP_PDU_t *control_resp_pdu) {
+-
+-    auto *req_id_ie = (RICcontrolAcknowledge_IEs *) calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
+-
+-    auto *ricRequestId = (RICrequestID_t *) calloc(1, sizeof(RICrequestID_t));
+-    // TODO fill
+-    //    ricRequestId->ricRequestorID;
+-    //    ricRequestId->ricInstanceID;
++bool encoding::parse_ric_control_request(E2AP_PDU_t *pdu, ric_control_request_ids &ids) {
++    ids.requestorId = -1;
++    ids.instanceId = -1;
++    ids.ranFunctionId = -1;
++    ids.ackRequest = -1;
++    if (pdu == nullptr || pdu->present != E2AP_PDU_PR_initiatingMessage ||
++        pdu->choice.initiatingMessage == nullptr ||
++        pdu->choice.initiatingMessage->value.present != InitiatingMessage__value_PR_RICcontrolRequest) {
++        return false;
++    }
++    RICcontrolRequest_t *req = &pdu->choice.initiatingMessage->value.choice.RICcontrolRequest;
++    bool haveReqId = false, haveFunc = false;
++    for (int i = 0; i < req->protocolIEs.list.count; i++) {
++        RICcontrolRequest_IEs_t *ie = req->protocolIEs.list.array[i];
++        if (ie == nullptr) {
++            continue;
++        }
++        switch (ie->value.present) {
++            case RICcontrolRequest_IEs__value_PR_RICrequestID:
++                ids.requestorId = ie->value.choice.RICrequestID.ricRequestorID;
++                ids.instanceId = ie->value.choice.RICrequestID.ricInstanceID;
++                haveReqId = true;
++                break;
++            case RICcontrolRequest_IEs__value_PR_RANfunctionID:
++                ids.ranFunctionId = ie->value.choice.RANfunctionID;
++                haveFunc = true;
++                break;
++            case RICcontrolRequest_IEs__value_PR_RICcontrolAckRequest:
++                ids.ackRequest = ie->value.choice.RICcontrolAckRequest;
++                break;
++            default:
++                break;
++        }
++    }
++    return haveReqId && haveFunc;
++}
+ 
++// RIC CONTROL ACKNOWLEDGE (E2AP §9.1.1.8): RICrequestID e RANfunctionID do
++// pedido; os IEs opcionais (RICcallProcessID, RICcontrolOutcome) não são
++// enviados.
++void encoding::generate_e2apv1_ric_control_acknowledge(E2AP_PDU_t *control_resp_pdu,
++                                                       const ric_control_request_ids &ids) {
++    auto *req_id_ie = (RICcontrolAcknowledge_IEs_t *) calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
+     req_id_ie->id = ProtocolIE_ID_id_RICrequestID;
+     req_id_ie->criticality = Criticality_reject;
+     req_id_ie->value.present = RICcontrolAcknowledge_IEs__value_PR_RICrequestID;
+-    req_id_ie->value.choice.RICrequestID = *ricRequestId;
+-
+-    auto *ran_func_id_ie = (RICcontrolAcknowledge_IEs *) calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
+-
+-    auto *ranFunctionId = (RANfunctionID_t *) calloc(1, sizeof(RANfunctionID_t));
+-    // TODO fill
+-//        ranFunctionId
++    req_id_ie->value.choice.RICrequestID.ricRequestorID = ids.requestorId;
++    req_id_ie->value.choice.RICrequestID.ricInstanceID = ids.instanceId;
+ 
++    auto *ran_func_id_ie = (RICcontrolAcknowledge_IEs_t *) calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
+     ran_func_id_ie->id = ProtocolIE_ID_id_RANfunctionID;
+     ran_func_id_ie->criticality = Criticality_reject;
+     ran_func_id_ie->value.present = RICcontrolAcknowledge_IEs__value_PR_RANfunctionID;
+-    ran_func_id_ie->value.choice.RANfunctionID = *ranFunctionId;
+-
+-    auto *ric_control_status_ie = (RICcontrolAcknowledge_IEs *) calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
+-
+-    auto *ricControlStatus = (RICcontrolOutcome_t *) calloc(1, sizeof(RICcontrolOutcome_t));
+-    // TODO fill
+-//        ricControlStatus
+-
+-    ric_control_status_ie->id = ProtocolIE_ID_id_RICcontrolStatus;
+-    ric_control_status_ie->criticality = Criticality_reject;
+-    ric_control_status_ie->value.present = RICcontrolAcknowledge_IEs__value_PR_RICcontrolOutcome;
+-    ric_control_status_ie->value.choice.RICcontrolOutcome = *ricControlStatus;
+-
+-    auto *riCcontrolAcknowledge = (RICcontrolAcknowledge_t *) calloc(1, sizeof(RICcontrolAcknowledge_t));
+-    ASN_SEQUENCE_ADD(&riCcontrolAcknowledge->protocolIEs.list, req_id_ie);
+-    ASN_SEQUENCE_ADD(&riCcontrolAcknowledge->protocolIEs.list, ran_func_id_ie);
+-    ASN_SEQUENCE_ADD(&riCcontrolAcknowledge->protocolIEs.list, ric_control_status_ie);
++    ran_func_id_ie->value.choice.RANfunctionID = ids.ranFunctionId;
+ 
+     auto *successOutcome = (SuccessfulOutcome_t *) calloc(1, sizeof(SuccessfulOutcome_t));
+     successOutcome->procedureCode = ProcedureCode_id_RICcontrol;
+     successOutcome->criticality = Criticality_reject;
+     successOutcome->value.present = SuccessfulOutcome__value_PR_RICcontrolAcknowledge;
+-    successOutcome->value.choice.RICcontrolAcknowledge = *riCcontrolAcknowledge;
++    RICcontrolAcknowledge_t *ack = &successOutcome->value.choice.RICcontrolAcknowledge;
++    ASN_SEQUENCE_ADD(&ack->protocolIEs.list, req_id_ie);
++    ASN_SEQUENCE_ADD(&ack->protocolIEs.list, ran_func_id_ie);
+ 
+     control_resp_pdu->present = E2AP_PDU_PR_successfulOutcome;
+     control_resp_pdu->choice.successfulOutcome = successOutcome;
+ }
+ 
++// RIC CONTROL FAILURE (E2AP §9.1.1.9): RICrequestID, RANfunctionID e Cause.
++void encoding::generate_e2apv1_ric_control_failure(E2AP_PDU_t *control_resp_pdu,
++                                                   const ric_control_request_ids &ids,
++                                                   long causeRic) {
++    auto *req_id_ie = (RICcontrolFailure_IEs_t *) calloc(1, sizeof(RICcontrolFailure_IEs_t));
++    req_id_ie->id = ProtocolIE_ID_id_RICrequestID;
++    req_id_ie->criticality = Criticality_reject;
++    req_id_ie->value.present = RICcontrolFailure_IEs__value_PR_RICrequestID;
++    req_id_ie->value.choice.RICrequestID.ricRequestorID = ids.requestorId;
++    req_id_ie->value.choice.RICrequestID.ricInstanceID = ids.instanceId;
++
++    auto *ran_func_id_ie = (RICcontrolFailure_IEs_t *) calloc(1, sizeof(RICcontrolFailure_IEs_t));
++    ran_func_id_ie->id = ProtocolIE_ID_id_RANfunctionID;
++    ran_func_id_ie->criticality = Criticality_reject;
++    ran_func_id_ie->value.present = RICcontrolFailure_IEs__value_PR_RANfunctionID;
++    ran_func_id_ie->value.choice.RANfunctionID = ids.ranFunctionId;
++
++    auto *cause_ie = (RICcontrolFailure_IEs_t *) calloc(1, sizeof(RICcontrolFailure_IEs_t));
++    cause_ie->id = ProtocolIE_ID_id_Cause;
++    cause_ie->criticality = Criticality_ignore;
++    cause_ie->value.present = RICcontrolFailure_IEs__value_PR_Cause;
++    cause_ie->value.choice.Cause.present = Cause_PR_ricRequest;
++    cause_ie->value.choice.Cause.choice.ricRequest = causeRic;
++
++    auto *unsuccessOutcome = (UnsuccessfulOutcome_t *) calloc(1, sizeof(UnsuccessfulOutcome_t));
++    unsuccessOutcome->procedureCode = ProcedureCode_id_RICcontrol;
++    unsuccessOutcome->criticality = Criticality_reject;
++    unsuccessOutcome->value.present = UnsuccessfulOutcome__value_PR_RICcontrolFailure;
++    RICcontrolFailure_t *fail = &unsuccessOutcome->value.choice.RICcontrolFailure;
++    ASN_SEQUENCE_ADD(&fail->protocolIEs.list, req_id_ie);
++    ASN_SEQUENCE_ADD(&fail->protocolIEs.list, ran_func_id_ie);
++    ASN_SEQUENCE_ADD(&fail->protocolIEs.list, cause_ie);
++
++    control_resp_pdu->present = E2AP_PDU_PR_unsuccessfulOutcome;
++    control_resp_pdu->choice.unsuccessfulOutcome = unsuccessOutcome;
++}
++
+ void encoding::generate_e2apv1_setup_response(E2AP_PDU_t *e2ap_pdu) {
+ 
+     auto *resp_ies1 = (E2setupResponseIEs_t *) calloc(1, sizeof(E2setupResponseIEs_t));
+diff --git a/e2sim/src/encoding/encode_e2apv1.hpp b/e2sim/src/encoding/encode_e2apv1.hpp
+index 26ff4fb..da1d601 100644
+--- a/e2sim/src/encoding/encode_e2apv1.hpp
++++ b/e2sim/src/encoding/encode_e2apv1.hpp
+@@ -52,7 +52,29 @@ namespace encoding {
+   
+   void generate_e2apv1_subscription_request(E2AP_PDU_t *sub_req_pdu);
+ 
+-  void generate_e2apv1_ric_control_acknowledge(E2AP_PDU_t *control_resp_pdu);
++  // Campos de um RIC CONTROL REQUEST usados na resposta (E2AP §8.2.4).
++  // ackRequest: -1 se o IE RIC Control Ack Request não veio; senão o valor
++  // (RICcontrolAckRequest_noAck = 0, _ack = 1).
++  struct ric_control_request_ids {
++    long requestorId;
++    long instanceId;
++    long ranFunctionId;
++    long ackRequest;
++  };
++
++  // Lê RICrequestID, RANfunctionID e RIC Control Ack Request. Devolve false
++  // se o PDU não for um RIC CONTROL REQUEST ou faltar um IE obrigatório.
++  bool parse_ric_control_request(E2AP_PDU_t *pdu, ric_control_request_ids &ids);
++
++  // RIC CONTROL ACKNOWLEDGE com o RICrequestID e o RANfunctionID do pedido.
++  void generate_e2apv1_ric_control_acknowledge(E2AP_PDU_t *control_resp_pdu,
++                                               const ric_control_request_ids &ids);
++
++  // RIC CONTROL FAILURE com o RICrequestID e o RANfunctionID do pedido e a
++  // causa ricRequest (CauseRICrequest_*).
++  void generate_e2apv1_ric_control_failure(E2AP_PDU_t *control_resp_pdu,
++                                           const ric_control_request_ids &ids,
++                                           long causeRic);
+ 
+   void generate_e2apv1_subscription_response(E2AP_PDU_t *sub_resp_pdu, E2AP_PDU_t *sub_req_pdu);
+   
+diff --git a/e2sim/src/messagerouting/e2ap_message_handler.cpp b/e2sim/src/messagerouting/e2ap_message_handler.cpp
+index 85868ab..c05d176 100644
+--- a/e2sim/src/messagerouting/e2ap_message_handler.cpp
++++ b/e2sim/src/messagerouting/e2ap_message_handler.cpp
+@@ -28,6 +28,9 @@
+ 
+ #include <unistd.h>
+ #include <ProtocolIE-Field.h>
++#include <cstring>
++#include <CauseRICrequest.h>
++#include <RICcontrolAckRequest.h>
+ 
+ 
+ void e2ap_handle_sctp_data(int &socket_fd, sctp_buffer_t &data, E2Sim *e2sim) {
+@@ -224,49 +227,67 @@ void e2ap_handle_sctp_data(int &socket_fd, sctp_buffer_t &data, E2Sim *e2sim) {
+     }
+ }
+ 
++// RIC CONTROL REQUEST (E2AP §8.2.4): entrega o pedido ao callback da RAN
++// Function indicada no próprio pedido e responde em APER, ecoando o
++// RICrequestID e o RANfunctionID:
++//  - RAN Function sem callback: RIC CONTROL FAILURE (ran-function-id-invalid);
++//  - RIC Control Ack Request = noAck: nenhuma resposta;
++//  - ack, ou IE ausente: RIC CONTROL ACKNOWLEDGE.
++// O callback não informa se o controle foi aplicado: o Acknowledge diz que o
++// E2 Node recebeu e entregou o pedido à RAN Function.
+ void e2ap_handle_RICControlRequest(E2AP_PDU_t *pdu, int &socket_fd, E2Sim *e2sim) {
+-    long func_id = 300;
+-    SmCallback cb;
++    encoding::ric_control_request_ids ids;
++    // Lido antes do callback, que pode liberar o PDU.
++    if (!encoding::parse_ric_control_request(pdu, ids)) {
++        LOG_E("[E2AP] RIC-CONTROL-REQUEST without RICrequestID or RANfunctionID, ignored");
++        return;
++    }
+ 
++    SmCallback cb;
+     bool func_exists = true;
+     try {
+-        cb = e2sim->get_sm_callback(func_id);
++        cb = e2sim->get_sm_callback(ids.ranFunctionId);
+     } catch (const std::out_of_range &e) {
+         func_exists = false;
+     }
+ 
++    auto *res_pdu = (E2AP_PDU_t *) calloc(1, sizeof(E2AP_PDU_t));
+     if (func_exists) {
+         LOG_D("Calling callback function");
+         cb(pdu);
++        if (ids.ackRequest == RICcontrolAckRequest_noAck) {
++            LOG_D("[E2AP] RIC Control Ack Request = noAck: no response");
++            ASN_STRUCT_FREE(asn_DEF_E2AP_PDU, res_pdu);
++            return;
++        }
++        encoding::generate_e2apv1_ric_control_acknowledge(res_pdu, ids);
+     } else {
+-        LOG_E("Error: No RAN Function with this ID exists");
++        LOG_E("Error: No RAN Function with ID %ld exists", ids.ranFunctionId);
++        encoding::generate_e2apv1_ric_control_failure(res_pdu, ids, CauseRICrequest_ran_function_id_invalid);
+     }
+ 
+-    auto* res_pdu = (E2AP_PDU_t*)calloc(1, sizeof(E2AP_PDU));
+-    encoding::generate_e2apv1_ric_control_acknowledge(res_pdu);
+-
+-    LOG_D("[E2AP] Created E2-RIC-CONTROL-ACKNOWLEDGE");
+-
+     e2ap_asn1c_print_pdu(res_pdu);
+ 
+     auto buffer_size = MAX_SCTP_BUFFER;
+     unsigned char buffer[MAX_SCTP_BUFFER];
++    auto er = asn_encode_to_buffer(nullptr, ATS_ALIGNED_BASIC_PER, &asn_DEF_E2AP_PDU, res_pdu, buffer, buffer_size);
++    const char *name = func_exists ? "E2-RIC-CONTROL-ACKNOWLEDGE" : "E2-RIC-CONTROL-FAILURE";
++    ASN_STRUCT_FREE(asn_DEF_E2AP_PDU, res_pdu);
++    if (er.encoded < 0) {
++        LOG_E("[E2AP] Unable to encode %s", name);
++        return;
++    }
+ 
+     sctp_buffer_t data;
+-    auto er = asn_encode_to_buffer(nullptr, ATS_BASIC_XER, &asn_DEF_E2AP_PDU, res_pdu, buffer, buffer_size);
+-
+-    LOG_D("er encoded is %zd\n", er.encoded);
+     data.len = (int) er.encoded;
+-
+     memcpy(data.buffer, buffer, er.encoded);
+ 
+-    //send response data over sctp
+     if (sctp_send_data(socket_fd, data) > 0) {
+-        LOG_I("[SCTP] Sent E2-SERVICE-UPDATE");
++        LOG_I("[SCTP] Sent %s (requestor %ld, instance %ld, function %ld)", name,
++              ids.requestorId, ids.instanceId, ids.ranFunctionId);
+     } else {
+-        LOG_E("[SCTP] Unable to send E2-SERVICE-UPDATE to peer");
++        LOG_E("[SCTP] Unable to send %s to peer", name);
+     }
+-
+ }
+ 
+ void e2ap_handle_E2SeviceRequest(E2AP_PDU_t* pdu, int &socket_fd, E2Sim *e2sim) {

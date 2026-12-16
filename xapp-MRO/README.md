@@ -52,6 +52,39 @@ Cada decisão é submetida ao componente CM como a **mensagem de controle de RAN
 | `CMF_EVALUATE_URL` | `http://service-ricplt-conflictmgr-http.ricplt:8080/ric/v1/cmf/evaluate` | endpoint do componente CM (Service da plataforma no namespace `ricplt`, instalado por `ric-plt-conflictmgr/deploy/deploy.sh`) |
 | `CMF_CONTROL_TIMESPAN_MS` | `500` | `controlTimespan`: por quanto tempo a decisão é considerada em vigor pelo CMF (500 ms, como nos templates do artigo) |
 
+### Transporte até o CM: HTTP ou E2 Control API
+
+O código fica em `src/cm_client.py`. `CM_TRANSPORT` escolhe o caminho:
+
+- **`http`** (padrão): o caminho descrito acima, das campanhas já executadas. Com `CM_TLS_*`, a chamada a `/evaluate` usa mTLS. Nesse caso, aponte `CMF_EVALUATE_URL` para `https://service-ricplt-conflictmgr-http.ricplt:8445/...`.
+- **`e2control`**: a `E2_Control_API` da RICAPI R005 v03.00 (gRPC, §6.2.3.1). O xApp entrega ao CM o Control Header e a Control Message E2SM-RC, os mesmos bytes de antes. O CM avalia, envia o RIC Control ao E2 Node e responde Success, Reject (`CONTROL_CONFLICT`) ou Failure. **O xApp não envia mais `rmr_rts` 12040.**
+  - Cada parâmetro vai num pedido próprio. Um pedido com vários parâmetros seria avaliado de forma atômica, e o caminho HTTP sempre avaliou um parâmetro por vez.
+  - O Global E2 Node ID vem do R-NIB, a partir do MEID da indicação. No CM, `controls.cmf.e2control.nodes` precisa da mesma lista; gere-a com `ric-plt-conflictmgr-iacm/deploy/e2nodes.py` com a simulação conectada.
+
+| Variável | Padrão | Significado |
+|---|---|---|
+| `CM_TRANSPORT` | `http` | `http` ou `e2control` |
+| `CM_E2CONTROL_ADDR` | `service-ricplt-conflictmgr-http.ricplt:50051` | endereço gRPC da E2 Control API |
+| `CM_E2CONTROL_TIMEOUT_S` | `2` | prazo da chamada gRPC; esgotado, a decisão não é aplicada (*fail-closed*) |
+| `CM_E2CONTROL_TIMER_MS` | `1000` | `e2_control_timer`: prazo do CM para entregar o RIC Control ao E2 Termination |
+| `CM_TLS_CERT`, `CM_TLS_KEY`, `CM_TLS_CA` | vazio | certificado do xApp, sua chave e a CA do CM (mTLS). Sem certificado, o xApp se identifica pelo metadado `x-iacm-source`, que o CM só aceita nos modos `off` e `permissive` |
+| `CM_TLS_SERVER_NAME` | vazio | nome esperado no certificado do CM, se o endereço não for um dos SANs |
+
+Certificados e ligação no cluster:
+
+```bash
+ric-plt-conflictmgr-iacm/deploy/pki/gen-pki.sh --apply MRO MLB   # CA, certificados e Secrets
+ric-plt-conflictmgr-iacm/deploy/pki/attach-xapp.sh xappmro e2control
+```
+
+Um `dms_cli install` novo desfaz o `attach-xapp.sh`; o `run_experiment.sh` ainda não o reaplica.
+
+Testes (`src/test_cm_client.py`): os de unidade rodam sempre. Os de integração usam o servidor de bancada `ric-plt-conflictmgr-iacm/conformance/cmd/e2control-stub`:
+
+```bash
+IACM_E2CONTROL_STUB=/caminho/e2control-stub IACM_PKI=/caminho/pki python3 -m unittest src.test_cm_client
+```
+
 ## Formato de mensagem (wire format)
 
 Não existe um payload E2SM-RC padronizado para parâmetros de limite de handover, então este xApp usa a mesma convenção que o `RicControlCallback()` do `nori-cmf.cc` decodifica:
