@@ -1,5 +1,5 @@
 diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
-index 8e93188..95b372a 100644
+index 8e93188..9603796 100644
 --- a/examples/CMakeLists.txt
 +++ b/examples/CMakeLists.txt
 @@ -3,6 +3,7 @@ set(base_examples
@@ -10,12 +10,23 @@ index 8e93188..95b372a 100644
  )
  
  foreach(
+@@ -18,3 +19,10 @@ build_lib_example(
+                       ${liblte}
+   )
+ endforeach()
++
++# nori-cmf --cmUrl=https://...: mTLS até o Conflict Manager do IACM. Só com
++# OpenSSL (libssl-dev); sem ele, o nori-cmf compila como antes e recusa https.
++find_package(OpenSSL QUIET)
++if(OPENSSL_FOUND AND TARGET nori-cmf)
++  target_link_libraries(nori-cmf ${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY})
++endif()
 diff --git a/examples/nori-cmf.cc b/examples/nori-cmf.cc
 new file mode 100644
-index 0000000..fde667d
+index 0000000..f778f98
 --- /dev/null
 +++ b/examples/nori-cmf.cc
-@@ -0,0 +1,2249 @@
+@@ -0,0 +1,2453 @@
 +/* -*-  Mode: C++; c-file-style: "gnu"; indent-tabs-mode:nil; -*- */
 +
 +// SPDX-License-Identifier: GPL-2.0-only
@@ -77,6 +88,12 @@ index 0000000..fde667d
 + * Uso:
 + *   ./ns3 run "nori-cmf -- --ipE2TermRic=10.244.0.108"
 + *   ./ns3 run "nori-cmf -- --ipE2TermRic=10.244.0.108 --emulateXapps=0 --cmUrl=http://10.96.0.10:8080"
++ *
++ * Com o CM do IACM em modo enforce (mTLS obrigatório), use a porta mTLS e o
++ * certificado do cliente (ric-plt-conflictmgr-iacm/deploy/pki/gen-pki.sh):
++ *   --cmUrl=https://10.96.0.10:8445 --cmTlsCert=ns3.crt --cmTlsKey=ns3.key
++ *   --cmTlsCa=ca.crt --cmTlsServerName=service-ricplt-conflictmgr-http.ricplt
++ * (exige OpenSSL na compilação: libssl-dev)
 + *   ./ns3 run "nori-cmf -- --useE2=0 --simTime=1000"
 + */
 +
@@ -111,6 +128,17 @@ index 0000000..fde667d
 +#include <string>
 +#include <thread>
 +#include <vector>
++
++// HTTPS com mTLS até o Conflict Manager (--cmUrl=https://...): compilado só
++// quando há OpenSSL (libssl-dev); o CMakeLists liga a biblioteca nesse caso.
++#if __has_include(<openssl/ssl.h>)
++#define NORI_CM_TLS 1
++#include <openssl/err.h>
++#include <openssl/ssl.h>
++#include <openssl/x509v3.h>
++#else
++#define NORI_CM_TLS 0
++#endif
 +
 +using namespace ns3;
 +
@@ -254,6 +282,10 @@ index 0000000..fde667d
 +
 +    // --- Conflict Manager (ric-plt-conflictmgr) ---
 +    std::string cmUrl;  //!< p.ex. http://10.96.0.10:8080; vazio: sem relatórios
++    std::string cmTlsCert;       //!< https: certificado do cliente (PEM)
++    std::string cmTlsKey;        //!< https: chave do cliente (PEM)
++    std::string cmTlsCa;         //!< https: CA do certificado do CM (PEM)
++    std::string cmTlsServerName; //!< https: nome no certificado do CM (padrão: host)
 +    bool cmPmData{true}; //!< também envia ao CM os dados de PM por célula (ImCD1)
 +};
 +
@@ -428,24 +460,51 @@ index 0000000..fde667d
 +// Relatórios ao Conflict Manager
 +// ===========================================================================
 +
++/// Credenciais do cliente para --cmUrl=https://... (mTLS com o CM do IACM:
++/// a identidade do cliente é o SAN URI urn:uuid do certificado).
++struct CmTlsConfig
++{
++    std::string cert;       //!< certificado do cliente (PEM)
++    std::string key;        //!< chave do cliente (PEM)
++    std::string ca;         //!< CA que assinou o certificado do CM (PEM)
++    std::string serverName; //!< nome no certificado do CM; vazio: o host da URL
++};
++
 +/// Envia documentos JSON (POST) à interface REST do Conflict Manager
 +/// (ric-plt-conflictmgr). As requisições são enfileiradas e enviadas em ordem
 +/// por uma thread de trabalho, para que a rede nunca bloqueie o simulador de
 +/// tempo real.
++///
++/// http://host:port envia em claro, como antes. https://host:port exige TLS
++/// 1.3 com certificado de cliente (CmTlsConfig) e verifica o certificado do
++/// CM contra a CA e o nome do servidor.
 +class CmReporter
 +{
 +  public:
 +    ~CmReporter()
 +    {
 +        Stop();
++#if NORI_CM_TLS
++        if (m_ctx != nullptr)
++        {
++            SSL_CTX_free(m_ctx);
++        }
++#endif
 +    }
 +
-+    /// Interpreta http://host:port[/] e inicia a thread de trabalho.
-+    bool Start(const std::string& url)
++    /// Interpreta http[s]://host:port[/] e inicia a thread de trabalho. Em
++    /// caso de erro, error explica o motivo.
++    bool Start(const std::string& url, const CmTlsConfig& tls, std::string& error)
 +    {
-+        const std::string scheme = "http://";
-+        if (url.compare(0, scheme.size(), scheme) != 0)
++        std::string scheme = "http://";
++        if (url.compare(0, 8, "https://") == 0)
 +        {
++            scheme = "https://";
++            m_tls = true;
++        }
++        else if (url.compare(0, scheme.size(), scheme) != 0)
++        {
++            error = "expected http://host:port or https://host:port";
 +            return false;
 +        }
 +        std::string hostPort = url.substr(scheme.size());
@@ -459,8 +518,13 @@ index 0000000..fde667d
 +        }
 +        const size_t colon = hostPort.rfind(':');
 +        m_host = (colon == std::string::npos) ? hostPort : hostPort.substr(0, colon);
-+        m_port = (colon == std::string::npos) ? "80" : hostPort.substr(colon + 1);
++        m_port = (colon == std::string::npos) ? (m_tls ? "443" : "80") : hostPort.substr(colon + 1);
 +        if (m_host.empty() || m_port.empty())
++        {
++            error = "expected http://host:port or https://host:port";
++            return false;
++        }
++        if (m_tls && !InitTls(tls, error))
 +        {
 +            return false;
 +        }
@@ -562,6 +626,58 @@ index 0000000..fde667d
 +        }
 +    }
 +
++#if NORI_CM_TLS
++    static std::string TlsError(const std::string& what)
++    {
++        char buf[256] = "";
++        const unsigned long e = ERR_get_error();
++        if (e != 0)
++        {
++            ERR_error_string_n(e, buf, sizeof(buf));
++        }
++        ERR_clear_error();
++        return what + (e != 0 ? std::string(": ") + buf : std::string());
++    }
++#endif
++
++    /// Prepara o contexto TLS 1.3 com o certificado do cliente e a CA do CM.
++    bool InitTls(const CmTlsConfig& tls, std::string& error)
++    {
++#if NORI_CM_TLS
++        if (tls.cert.empty() || tls.key.empty() || tls.ca.empty())
++        {
++            error = "https requires --cmTlsCert, --cmTlsKey and --cmTlsCa";
++            return false;
++        }
++        m_serverName = tls.serverName.empty() ? m_host : tls.serverName;
++        m_ctx = SSL_CTX_new(TLS_client_method());
++        if (m_ctx == nullptr)
++        {
++            error = TlsError("SSL_CTX_new");
++            return false;
++        }
++        SSL_CTX_set_min_proto_version(m_ctx, TLS1_3_VERSION);
++        if (SSL_CTX_load_verify_locations(m_ctx, tls.ca.c_str(), nullptr) != 1)
++        {
++            error = TlsError("cannot load the CA " + tls.ca);
++            return false;
++        }
++        if (SSL_CTX_use_certificate_chain_file(m_ctx, tls.cert.c_str()) != 1 ||
++            SSL_CTX_use_PrivateKey_file(m_ctx, tls.key.c_str(), SSL_FILETYPE_PEM) != 1 ||
++            SSL_CTX_check_private_key(m_ctx) != 1)
++        {
++            error = TlsError("cannot load the client certificate " + tls.cert);
++            return false;
++        }
++        SSL_CTX_set_verify(m_ctx, SSL_VERIFY_PEER, nullptr);
++        return true;
++#else
++        (void)tls;
++        error = "https needs OpenSSL: install libssl-dev and rebuild nori-cmf";
++        return false;
++#endif
++    }
++
 +    /// Um POST HTTP/1.1; preenche o código de status (0 quando não há resposta).
 +    bool Send(const std::string& path, const std::string& body, int& status, std::string& error)
 +    {
@@ -599,6 +715,55 @@ index 0000000..fde667d
 +            return false;
 +        }
 +
++#if NORI_CM_TLS
++        SSL* ssl = nullptr;
++        if (m_tls)
++        {
++            ssl = SSL_new(m_ctx);
++            if (ssl == nullptr || SSL_set_fd(ssl, fd) != 1 ||
++                SSL_set_tlsext_host_name(ssl, m_serverName.c_str()) != 1 ||
++                SSL_set1_host(ssl, m_serverName.c_str()) != 1 || SSL_connect(ssl) != 1)
++            {
++                error = TlsError("TLS handshake with " + m_host + ":" + m_port + " (" +
++                                 m_serverName + ")");
++                if (ssl != nullptr)
++                {
++                    SSL_free(ssl);
++                }
++                close(fd);
++                return false;
++            }
++        }
++        auto write = [&](const char* p, size_t n) -> ssize_t {
++            if (ssl != nullptr)
++            {
++                return SSL_write(ssl, p, static_cast<int>(n));
++            }
++            return send(fd, p, n, MSG_NOSIGNAL);
++        };
++        auto read = [&](char* p, size_t n) -> ssize_t {
++            if (ssl != nullptr)
++            {
++                return SSL_read(ssl, p, static_cast<int>(n));
++            }
++            return recv(fd, p, n, 0);
++        };
++        auto finish = [&]() {
++            if (ssl != nullptr)
++            {
++                SSL_shutdown(ssl);
++                SSL_free(ssl);
++            }
++            close(fd);
++        };
++#else
++        auto write = [&](const char* p, size_t n) -> ssize_t {
++            return send(fd, p, n, MSG_NOSIGNAL);
++        };
++        auto read = [&](char* p, size_t n) -> ssize_t { return recv(fd, p, n, 0); };
++        auto finish = [&]() { close(fd); };
++#endif
++
 +        std::ostringstream req;
 +        req << "POST " << path << " HTTP/1.1\r\n"
 +            << "Host: " << m_host << ":" << m_port << "\r\n"
@@ -610,10 +775,10 @@ index 0000000..fde667d
 +        size_t off = 0;
 +        while (off < data.size())
 +        {
-+            const ssize_t n = send(fd, data.data() + off, data.size() - off, MSG_NOSIGNAL);
++            const ssize_t n = write(data.data() + off, data.size() - off);
 +            if (n <= 0)
 +            {
-+                close(fd);
++                finish();
 +                error = "send failed";
 +                return false;
 +            }
@@ -623,11 +788,11 @@ index 0000000..fde667d
 +        std::string resp;
 +        char buf[2048];
 +        ssize_t n;
-+        while ((n = recv(fd, buf, sizeof(buf), 0)) > 0 && resp.size() < 65536)
++        while ((n = read(buf, sizeof(buf))) > 0 && resp.size() < 65536)
 +        {
 +            resp.append(buf, static_cast<size_t>(n));
 +        }
-+        close(fd);
++        finish();
 +        // "HTTP/1.1 200 OK"
 +        if (resp.size() < 12 || resp.compare(0, 5, "HTTP/") != 0)
 +        {
@@ -642,6 +807,11 @@ index 0000000..fde667d
 +
 +    std::string m_host;
 +    std::string m_port;
++    bool m_tls{false};
++    std::string m_serverName;
++#if NORI_CM_TLS
++    SSL_CTX* m_ctx{nullptr};
++#endif
 +    std::thread m_worker;
 +    std::mutex m_mutex;
 +    std::condition_variable m_cv;
@@ -718,7 +888,11 @@ index 0000000..fde667d
 +    // Estado E2.
 +    Ptr<E2Termination> e2Term;
 +    bool e2Subscribed{false};
-+    E2Termination::RicSubscriptionRequest_rval_s e2SubParams{};
++    /// KPM subscriptions of the cell, one per RIC Action ID: every xApp subscribes
++    /// with its own Action ID, so that the submgr does not merge the subscriptions
++    /// (its merge path hangs on the Near-RT RIC of the VM). A new subscription with
++    /// the Action ID of an earlier one (resubscription of the same xApp) replaces it.
++    std::map<uint8_t, E2Termination::RicSubscriptionRequest_rval_s> e2Subs;
 +    /// Parâmetros que hoje pertencem a um xApp real na RIC; a emulação MRO/MLB
 +    /// embutida deixa de escrevê-los.
 +    std::set<RanParameter> ricOwned;
@@ -867,6 +1041,7 @@ index 0000000..fde667d
 +    /// Monta e envia a indicação KPM da célula (PRBs, UEs ativos, contadores de
 +    /// HO/ping-pong/RLF, parâmetros atuais e satisfação) e reagenda a próxima.
 +    void SendKpmIndication(uint32_t bsIdx);
++    void AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params);
 +    /// Marca o parâmetro como controlado por um xApp real (a emulação deixa de
 +    /// escrevê-lo) e aplica a decisão.
 +    void ApplyRicDecision(ControlDecision d);
@@ -1176,8 +1351,10 @@ index 0000000..fde667d
 +
 +    if (!m_cfg.cmUrl.empty())
 +    {
-+        NS_ABORT_MSG_IF(!m_cm.Start(m_cfg.cmUrl),
-+                        "Invalid --cmUrl " << m_cfg.cmUrl << " (expected http://host:port)");
++        std::string error;
++        const CmTlsConfig tls{m_cfg.cmTlsCert, m_cfg.cmTlsKey, m_cfg.cmTlsCa, m_cfg.cmTlsServerName};
++        NS_ABORT_MSG_IF(!m_cm.Start(m_cfg.cmUrl, tls, error),
++                        "Invalid --cmUrl " << m_cfg.cmUrl << ": " << error);
 +        std::cout << "Reporting events, KPI samples"
 +                  << (m_cfg.cmPmData ? " and PM data" : "") << " to the Conflict Manager at "
 +                  << m_cfg.cmUrl << std::endl;
@@ -2001,10 +2178,27 @@ index 0000000..fde667d
 +CmfSimulation::KpmSubscriptionCallback(uint32_t bsIdx, E2AP_PDU_t* pdu)
 +{
 +    NS_LOG_INFO("RIC Subscription Request received for cell " << m_bs[bsIdx].id);
-+    m_bs[bsIdx].e2SubParams = m_bs[bsIdx].e2Term->ProcessRicSubscriptionRequest(pdu);
-+    m_bs[bsIdx].e2Subscribed = true;
++    E2Termination::RicSubscriptionRequest_rval_s params =
++        m_bs[bsIdx].e2Term->ProcessRicSubscriptionRequest(pdu);
 +    // O callback roda na thread do e2sim; volta para a thread do simulador.
-+    Simulator::ScheduleWithContext(1, Seconds(0), &CmfSimulation::SendKpmIndication, this, bsIdx);
++    Simulator::ScheduleWithContext(1, Seconds(0), &CmfSimulation::AddKpmSubscription, this, bsIdx, params);
++}
++
++void
++CmfSimulation::AddKpmSubscription(uint32_t bsIdx, E2Termination::RicSubscriptionRequest_rval_s params)
++{
++    BaseStation& bs = m_bs[bsIdx];
++    bs.e2Subs[params.actionId] = params;
++    NS_LOG_INFO("Cell " << bs.id << ": KPM subscription for RIC Action ID "
++                        << static_cast<int>(params.actionId) << " (" << bs.e2Subs.size()
++                        << " subscription(s))");
++    // A single periodic chain per cell, started by its first subscription: the
++    // indication timing does not depend on how many xApps subscribe.
++    if (!bs.e2Subscribed)
++    {
++        bs.e2Subscribed = true;
++        SendKpmIndication(bsIdx);
++    }
 +}
 +
 +void
@@ -2084,19 +2278,24 @@ index 0000000..fde667d
 +    msgValues.m_cellMeasurementItems = cellItems;
 +    auto message = Create<KpmIndicationMessage>(msgValues);
 +
-+    auto* pdu = new E2AP_PDU;
-+    encoding::generate_e2apv1_indication_request_parameterized(pdu,
-+                                                              bs.e2SubParams.requestorId,
-+                                                              bs.e2SubParams.instanceId,
-+                                                              bs.e2SubParams.ranFuncionId,
-+                                                              bs.e2SubParams.actionId,
-+                                                              1,
-+                                                              (uint8_t*)header->m_buffer,
-+                                                              header->m_size,
-+                                                              (uint8_t*)message->m_buffer,
-+                                                              message->m_size);
-+    bs.e2Term->SendE2Message(pdu);
-+    delete pdu;
++    // The same indication (same header and message, built once) to every
++    // subscription of the cell: each xApp receives the same data at the same time.
++    for (const auto& [actionId, sp] : bs.e2Subs)
++    {
++        auto* pdu = new E2AP_PDU;
++        encoding::generate_e2apv1_indication_request_parameterized(pdu,
++                                                                  sp.requestorId,
++                                                                  sp.instanceId,
++                                                                  sp.ranFuncionId,
++                                                                  sp.actionId,
++                                                                  1,
++                                                                  (uint8_t*)header->m_buffer,
++                                                                  header->m_size,
++                                                                  (uint8_t*)message->m_buffer,
++                                                                  message->m_size);
++        bs.e2Term->SendE2Message(pdu);
++        delete pdu;
++    }
 +
 +    if (now + m_cfg.e2Periodicity <= m_cfg.simTime + 1e-9)
 +    {
@@ -2201,6 +2400,12 @@ index 0000000..fde667d
 +int
 +main(int argc, char* argv[])
 +{
++    // The e2sim library logs with printf from one thread per cell. Redirected to a
++    // file, stdout is block buffered and the last E2 setup lines stay in the buffer:
++    // run_experiment.sh, which counts them in ns3.log, would see fewer than 19 cells.
++    setvbuf(stdout, nullptr, _IOLBF, 0);
++    std::cout << std::unitbuf;
++
 +    CmfConfig cfg;
 +
 +    CommandLine cmd(__FILE__);
@@ -2232,9 +2437,19 @@ index 0000000..fde667d
 +                 "(disable it in the experiment with the real xApps)",
 +                 cfg.emulateXapps);
 +    cmd.AddValue("cmUrl",
-+                 "REST address of the Conflict Manager (http://host:port) receiving the RAN "
-+                 "events, KPI samples and PM data; empty: no reporting",
++                 "REST address of the Conflict Manager (http://host:port, or https://host:port "
++                 "with --cmTls*) receiving the RAN events, KPI samples and PM data; empty: no "
++                 "reporting",
 +                 cfg.cmUrl);
++    cmd.AddValue("cmTlsCert", "https --cmUrl: client certificate (PEM, SAN urn:uuid:<id>)",
++                 cfg.cmTlsCert);
++    cmd.AddValue("cmTlsKey", "https --cmUrl: client private key (PEM)", cfg.cmTlsKey);
++    cmd.AddValue("cmTlsCa", "https --cmUrl: CA of the Conflict Manager certificate (PEM)",
++                 cfg.cmTlsCa);
++    cmd.AddValue("cmTlsServerName",
++                 "https --cmUrl: name in the Conflict Manager certificate (default: URL host), "
++                 "e.g. service-ricplt-conflictmgr-http.ricplt when the URL uses the ClusterIP",
++                 cfg.cmTlsServerName);
 +    cmd.AddValue("cmPmData", "Also send per-cell PM data (ImCD1) to the Conflict Manager",
 +                 cfg.cmPmData);
 +    cmd.Parse(argc, argv);

@@ -379,6 +379,17 @@ Com `--cmUrl=http://<IP do Service do CM>:8080` a simulação envia ao CM, pela 
 
 Os ping-pongs não são enviados: o CM os deriva dos handovers com a mesma regra (volta à BS anterior em até `pingPongPeriod`). As requisições saem por uma thread própria, em ordem, para não atrasar o simulador em tempo real; falhas são repetidas até 3 vezes e o resumo final mostra quantas foram enviadas/perdidas (`Requests to the CM sent/lost`). Testado contra o CM: os eventos e a satisfação gravados pelo CM coincidem valor a valor com os CSVs do próprio ns-3; avail/lb diferem no último bit, porque o CM soma na ordem do script do autor (numpy).
 
+**HTTPS com mTLS.** Com o CM em `security.mode: enforce`, a porta 8080 responde 401: use a porta mTLS (8445) com o certificado do cliente `NS3` gerado por `ric-plt-conflictmgr-iacm/deploy/pki/gen-pki.sh` (operações `pm.report` e `results.write`). A conexão usa TLS 1.3 e confere o certificado do CM pela CA e pelo nome. O endereço pode ser o ClusterIP; o nome conferido vem de `--cmTlsServerName`:
+
+```bash
+P=ric-plt-conflictmgr-iacm/deploy/pki/out
+./ns3 run "nori-cmf --useE2=1 --emulateXapps=0 --cmUrl=https://<IP do Service do CM>:8445 \
+    --cmTlsServerName=service-ricplt-conflictmgr-http.ricplt --cmTlsCa=$P/ca.crt \
+    --cmTlsCert=$P/xapps/NS3/NS3.crt --cmTlsKey=$P/xapps/NS3/NS3.key ..."
+```
+
+O `run_experiment.sh --cm-pki` monta essas opções sozinho. O HTTPS exige a OpenSSL na compilação: sem a `libssl-dev`, o `nori-cmf` compila só com `http://` e aborta se receber `https://`. Depois de instalar a `libssl-dev`, recompile com `./ns3 configure --enable-examples && touch contrib/nori/examples/nori-cmf.cc && ./ns3 build nori-cmf` (o `touch` é necessário: a troca de biblioteca não força a recompilação do arquivo).
+
 > **Nota de verificação**: o laço fim-a-fim contra um Near-RT RIC real com os xApps MRO e MLB deste projeto foi exercitado e validado em sessões posteriores (ver os READMEs de [`xapp-MRO`](../../../xapp-MRO/README.md) e [`xapp-MLB`](../../../xapp-MLB/README.md)); o caminho offline (`--useE2=0`) foi validado numericamente contra os CSVs de referência (seção 15).
 
 ---
@@ -432,7 +443,10 @@ Todos os parâmetros abaixo são definidos em `CmfConfig` (linha ~111) e exposto
 | `--e2Periodicity` | 1 | Período das indicações KPM, em segundos. |
 | `--e2StartSpacing` | 500 | Intervalo, em ms de tempo real, entre as conexões E2 de células consecutivas (as 19 conexões levam ~9 s antes do início da simulação). O `e2term` do O-RAN SC aceita só uma associação SCTP por evento do epoll: com as 19 conexões no mesmo instante, só algumas recebiam resposta ao E2 setup. |
 | `--emulateXapps` | `true` | Emulação interna de MRO/MLB para os parâmetros que nenhum xApp real controla; use `0` no experimento com os xApps reais. |
-| `--cmUrl` | (vazio) | Endereço REST do Conflict Manager (`http://host:porta`) que recebe eventos, amostras e PM data; vazio: sem reporte. |
+| `--cmUrl` | (vazio) | Endereço REST do Conflict Manager (`http://host:porta`, ou `https://host:porta` com mTLS) que recebe eventos, amostras e PM data; vazio: sem reporte. |
+| `--cmTlsCert`, `--cmTlsKey` | (vazio) | Certificado e chave do cliente (PEM) para o `https://`. |
+| `--cmTlsCa` | (vazio) | CA que valida o certificado do CM. |
+| `--cmTlsServerName` | host da URL | Nome conferido no certificado do CM e enviado no SNI (útil quando a URL usa o ClusterIP). |
 | `--cmPmData` | `true` | Envia também PM data por célula (ImCD1) ao CM. |
 
 Parâmetros adicionais existem em `CmfConfig` mas não são expostos por linha de comando (por exemplo, os parâmetros de rádio do link budget, as probabilidades de perfil de tráfego, ou os limiares do CMF) — para alterá-los é necessário editar os valores padrão da struct diretamente no código.
