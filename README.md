@@ -344,6 +344,20 @@ Cada execução leva o tempo simulado mais ~3 min de instalação; a matriz comp
 
 Opções: `--sim-time 300 --warmup-time 50` (teste curto), `--seeds 1-30` ou `--seeds "1 4 7"` (`--rng-run N` equivale a `--seeds N`), `--results-dir <dir>`, `--ns3-dir <dir>`, `--force`; veja `./run_experiment.sh --help`.
 
+**Modelo de RAN.** `--ns3-program` escolhe o programa do ns-3:
+
+| Programa | Modelo | UEs (padrão) | Velocidade |
+|---|---|---|---|
+| `nori-cmf` (padrão) | analítico, calibrado contra os CSVs do artigo | 380 | tempo real |
+| `nori-cmf-5gLena` | pilha completa do 5G-LENA (PHY, MAC, RLC, PDCP, RRC, X2) | 38 | 0,04× a 0,08× o tempo real |
+
+`--n-ue N` muda o número de UEs. Com o `nori-cmf-5gLena`, `--sim-time` é tempo simulado: `--sim-time 120` leva de 25 a 50 min por execução, e o acompanhamento usa o tempo simulado que o programa imprime. Ele não tem controle de admissão, então não há bloqueio de chamada (`Number of CBs` sai zero). Veja a seção 18 de `nori-cmf/docs/nori-cmf.md`.
+
+```bash
+./run_experiment.sh --skip-build --ns3-program nori-cmf-5gLena --n-ue 19 \
+    --scenarios iacm_nominal --sim-time 120 --warmup-time 20 --results-dir results-5glena
+```
+
 ### Interromper e retomar
 
 Se a campanha parar no meio (queda de energia, travamento da VM, Ctrl-C), rode o mesmo comando de novo. O script mostra o que já foi feito e pergunta se deve continuar (`c`), começar do zero (`z`) ou sair (`q`).
@@ -355,11 +369,11 @@ Se a campanha parar no meio (queda de energia, travamento da VM, Ctrl-C), rode o
 
 Ao continuar, o que está concluído e válido é mantido, e o que foi interrompido recomeça do início. O estado fica em `results/campaign.json`. Uma execução é válida quando:
 
-- o `run.json` está completo e tem a mesma semente, `--sim-time` e `--warmup-time`;
+- o `run.json` está completo e tem a mesma semente, `--sim-time`, `--warmup-time` e modelo de RAN (`--ns3-program`, `--n-ue`);
 - o ns-3 perdeu no máximo 1 % das requisições ao CM (`--max-cm-loss`);
 - as células receberam exatamente 19 inscrições E2 por xApp (`Received RIC-SUBSCRIPTION-REQUEST` no `ns3.log`).
 
-Se `--sim-time` ou `--warmup-time` mudaram, só é possível começar do zero ou usar outro `--results-dir`. `--force` refaz também as execuções já concluídas. Use-o com `--no-auto-recover`: com a recuperação automática, cada retomada recomeçaria a lista inteira.
+Se `--sim-time`, `--warmup-time` ou o modelo de RAN mudaram, só é possível começar do zero ou usar outro `--results-dir`. `--force` refaz também as execuções já concluídas. Use-o com `--no-auto-recover`: com a recuperação automática, cada retomada recomeçaria a lista inteira.
 
 Para a campanha sobreviver ao fechamento do terminal, rode-a no `tmux`:
 

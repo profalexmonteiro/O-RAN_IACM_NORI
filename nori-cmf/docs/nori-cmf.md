@@ -656,6 +656,9 @@ o padrão TDD padrão (6 slots DL em 10), ela satura perto de 60 %, e não de
 100 %. Os limiares do MLB, calibrados no modelo analítico, devem ser lidos
 com isso em mente.
 
+**Na campanha.** O `run_experiment.sh` roda este programa com
+`--ns3-program nori-cmf-5gLena` (e `--n-ue N`); ver o `README.md` da raiz.
+
 **Uso:**
 
 ```bash

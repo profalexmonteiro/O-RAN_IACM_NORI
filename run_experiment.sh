@@ -14,7 +14,7 @@
 # For every seed and every scenario:
 #   1. clears the CMF tables in SDL, (re)installs the SDL Observer and the CM;
 #   2. reinstalls the scenario xApps (fresh state), configures the attacker;
-#   3. runs ns-3 with E2 (real time), --emulateXapps=0 and --cmUrl;
+#   3. runs ns-3 with E2 (real time) and --cmUrl (nori-cmf: --emulateXapps=0);
 #   4. asks the xApps to subscribe to the 19 new E2 nodes;
 #   5. copies the CSV files of the CM (network KPIs + audit trail of verdicts
 #      and signals) to results/seed-<n>/<scenario>/ and writes run.json.
@@ -33,6 +33,7 @@
 #   ./run_experiment.sh                                   # intent_aware_origin_cmf, seed 1
 #   ./run_experiment.sh --scenarios matrix --seeds 1-10   # full matrix, 10 paired seeds
 #   ./run_experiment.sh --scenarios "iacm_nominal iacm_flood" --sim-time 300 --warmup-time 50
+#   ./run_experiment.sh --ns3-program nori-cmf-5gLena --n-ue 19 --sim-time 120 --warmup-time 20
 #
 # Scenarios (all iacm_* run MRO + MLB + ML behind the SDL Observer, so that
 # every attack is compared with iacm_nominal on the same infrastructure):
@@ -54,6 +55,14 @@
 #   --sim-time 1000 --warmup-time 150       simulated seconds / ignored seconds
 #   --results-dir <dir>                     default: results/ next to this script
 #   --ns3-dir <dir>                         default: ~/ns-3-dev
+#   --ns3-program nori-cmf|nori-cmf-5gLena  RAN model (default nori-cmf):
+#                                           nori-cmf         analytical model, 380 UEs, keeps up with
+#                                                            real time (the experiment of the paper)
+#                                           nori-cmf-5gLena  full 5G-LENA stack (PHY/MAC/RLC/PDCP/RRC/X2),
+#                                                            38 UEs; runs at ~0.04-0.08x real time, so
+#                                                            --sim-time 120 takes 25-50 min per run;
+#                                                            no admission control (no call blockades)
+#   --n-ue N                                UEs of the ns-3 program (default: the program's, 380 / 38)
 #   --skip-build                            do not build/push the images
 #   --resume | --restart                    earlier campaign: continue / start from zero, without asking
 #                                           (without a terminal and without these: continue)
@@ -100,6 +109,8 @@ CM_VALUES=()
 CM_TRANSPORT_MAP=""
 E2TERM_GUARD=0
 CM_PKI=""
+NS3_PROGRAM=nori-cmf
+N_UE=""
 REGISTRY=127.0.0.1:5001
 # Imagens do IACM: <nome>-iacm:1.0.0. O O-RAN_CMF_NORI publica conflictmgr e
 # xapp* no mesmo registro: nomes próprios evitam que um projeto troque a imagem
@@ -118,6 +129,8 @@ while [[ $# -gt 0 ]]; do
         --warmup-time) WARMUP="$2"; shift 2 ;;
         --results-dir) RESULTS="$2"; shift 2 ;;
         --ns3-dir) NS3_DIR="$2"; shift 2 ;;
+        --ns3-program) NS3_PROGRAM="$2"; shift 2 ;;
+        --n-ue) N_UE="$2"; shift 2 ;;
         --skip-build) BUILD=0; shift ;;
         --force) FORCE=1; shift ;;
         --resume) ON_PREVIOUS=resume; shift ;;
@@ -133,6 +146,10 @@ while [[ $# -gt 0 ]]; do
         *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
 done
+
+# ns-3 process of either program (pgrep/pkill pattern) and its binary.
+NS3_PROC_RE="nori-cmf(-5gLena)?-default"
+ns3_binary() { ls "$NS3_DIR"/build/contrib/nori/examples/ns3.*-"$NS3_PROGRAM"-default 2>/dev/null | head -1; }
 
 # With pipefail, a reader that stops early (awk exit, grep -q, head) makes the writer
 # die of SIGPIPE and the pipeline fail: under set -e that ends the script without a
@@ -166,10 +183,11 @@ if [[ -n $CM_PKI ]]; then
     for f in ca.crt xapps/NS3/NS3.crt xapps/NS3/NS3.key xapps/Campaign/Campaign.crt xapps/Campaign/Campaign.key; do
         [[ -f $CM_PKI/$f ]] || fatal "--cm-pki: $CM_PKI/$f missing (deploy/pki/gen-pki.sh NS3=... Campaign=...)"
     done
-    # nori-cmf only speaks https when built with OpenSSL (libssl-dev).
-    ns3_bin=$(ls "$NS3_DIR"/build/contrib/nori/examples/ns3.*-nori-cmf-* 2>/dev/null | head -1)
-    if [[ -z $ns3_bin ]] || [[ $(strings "$ns3_bin" | grep -c "https needs OpenSSL") -gt 0 ]]; then
-        fatal "--cm-pki: nori-cmf built without OpenSSL. Install libssl-dev, then rebuild: cd $NS3_DIR && ./ns3 configure --enable-examples && touch contrib/nori/examples/nori-cmf.cc && ./ns3 build nori-cmf"
+    # The ns-3 programs only speak https when built with OpenSSL (libssl-dev).
+    # A missing binary is built below and checked after the build.
+    ns3_bin=$(ns3_binary)
+    if [[ -n $ns3_bin ]] && [[ $(strings "$ns3_bin" | grep -c "https needs OpenSSL") -gt 0 ]]; then
+        fatal "--cm-pki: $NS3_PROGRAM built without OpenSSL. Install libssl-dev, then rebuild: cd $NS3_DIR && ./ns3 configure --enable-examples && touch contrib/nori/examples/$NS3_PROGRAM.cc && ./ns3 build $NS3_PROGRAM"
     fi
 fi
 # enforce: every client of the CM needs a certificate. The Attacker is left out
@@ -192,6 +210,13 @@ CM_SVC_NAME="service-$PLT_NAMESPACE-conflictmgr-http.$PLT_NAMESPACE"
 GUARD_YAML="$ROOT/ric-plt-conflictmgr-iacm/deploy/e2term-guard/daemonset.yaml"
 [[ $SIM_TIME =~ ^[0-9]+$ && $WARMUP =~ ^[0-9]+$ && $WARMUP -lt $SIM_TIME ]] ||
     fatal "--sim-time and --warmup-time must be integers with warmup < sim time"
+[[ $NS3_PROGRAM == nori-cmf || $NS3_PROGRAM == nori-cmf-5gLena ]] ||
+    fatal "--ns3-program must be nori-cmf or nori-cmf-5gLena"
+[[ -z $N_UE || $N_UE =~ ^[1-9][0-9]*$ ]] || fatal "--n-ue must be a positive integer"
+# RAN of the campaign, recorded like the security settings: runs of different
+# RAN models (or UE counts) are never mixed in one campaign. "nori-cmf" alone is
+# also what campaigns from before this option recorded (nothing).
+RAN_PROFILE="$NS3_PROGRAM${N_UE:+ nUe=$N_UE}"
 [[ $MAX_CM_LOSS =~ ^[0-9]+$ ]] || fatal "--max-cm-loss must be an integer (percent)"
 [[ $MAX_RECOVERIES =~ ^[0-9]+$ ]] || fatal "--max-recoveries must be an integer"
 
@@ -392,7 +417,7 @@ subscribe_xapps() { # xapps: subscribe them one at a time and check each in the 
 stop_ns3() {
     [[ -n "$NS3_PID" ]] || return 0
     kill "$NS3_PID" 2>/dev/null || true
-    pkill -f "nori-cmf-default" 2>/dev/null || true
+    pkill -f "$NS3_PROC_RE" 2>/dev/null || true
     NS3_PID=""
 }
 
@@ -459,8 +484,9 @@ run_subs_ok() { # seed scenario
 run_valid() { # seed scenario: run.json complete, same parameters, few requests to the CM lost, all subscriptions delivered
     python3 -c 'import json, sys
 r = json.load(open(sys.argv[1]))
-sys.exit(0 if [r.get("seed"), r.get("simTime"), r.get("warmupTime")] == [int(a) for a in sys.argv[2:]] else 1)' \
-        "$(run_out "$1" "$2")/run.json" "$1" "$SIM_TIME" "$WARMUP" 2>/dev/null &&
+sys.exit(0 if [r.get("seed"), r.get("simTime"), r.get("warmupTime"), r.get("ran", "nori-cmf")]
+         == [int(a) for a in sys.argv[2:5]] + [sys.argv[5]] else 1)' \
+        "$(run_out "$1" "$2")/run.json" "$1" "$SIM_TIME" "$WARMUP" "$RAN_PROFILE" 2>/dev/null &&
         cm_loss_ok "$(run_ns3 "$1" "$2")/ns3.log" && run_subs_ok "$1" "$2"
 }
 prev_params() { # "simTime warmupTime" of the earlier campaign (campaign.json, else a run.json)
@@ -477,9 +503,9 @@ campaign_start() {
     # (ns-3 is started without it, so an orphan ns-3 does not keep it).
     exec 9>"$LOCK"
     flock -n 9 || fatal "another run_experiment.sh (of this or of the other O-RAN_*_NORI project) is running"
-    if pgrep -f nori-cmf-default >/dev/null; then
+    if pgrep -f "$NS3_PROC_RE" >/dev/null; then
         log "Stopping an ns-3 left running by an interrupted campaign"
-        pkill -f nori-cmf-default || true
+        pkill -f "$NS3_PROC_RE" || true
         sleep 2
     fi
 
@@ -503,11 +529,16 @@ campaign_start() {
         log "  $done_n of the $total runs of this invocation are done (sim-time $SIM_TIME s, warmup $WARMUP s)"
         [[ -n "$cur" ]] && log "  interrupted during: $cur (it will run again from its start)"
         [[ -n "$invalid" ]] && log "  not valid, they will run again:$invalid"
-        local mismatch=0 prev_sec
+        local mismatch=0 prev_sec prev_ran
         [[ -z "$prev" || "$prev" == "$SIM_TIME $WARMUP" ]] || mismatch=1
         prev_sec=$(state_get security)
         if [[ "${prev_sec:-off}" != "$SECURITY_PROFILE" ]]; then
             log "  security settings changed: earlier '${prev_sec:-off}', now '$SECURITY_PROFILE'"
+            mismatch=1
+        fi
+        prev_ran=$(state_get ran)
+        if [[ -f "$STATE" && "${prev_ran:-nori-cmf}" != "$RAN_PROFILE" ]]; then
+            log "  RAN changed: earlier '${prev_ran:-nori-cmf}', now '$RAN_PROFILE'"
             mismatch=1
         fi
         [[ $mismatch -eq 0 ]] || log "  the parameters changed: continuing is not possible, only starting from zero"
@@ -544,7 +575,7 @@ campaign_start() {
     fi
     [[ -f "$STATE" ]] || state_set "project=$(json_str "$(basename "$ROOT")")" \
         "started=$(json_str "$(date '+%F %T')")" "simTime=$SIM_TIME" "warmupTime=$WARMUP" \
-        "security=$(json_str "$SECURITY_PROFILE")"
+        "security=$(json_str "$SECURITY_PROFILE")" "ran=$(json_str "$RAN_PROFILE")"
     [[ $resumed -eq 0 ]] || state_set "resumed=$(json_str "$(date '+%F %T')")"
     state_set "seeds=$(json_str $(planned_runs | awk '!s[$1]++ {print $1}'))" "scenarios=$(json_str $SCENARIOS)" \
         "runs=$(planned_runs | wc -l)" "current=null" "completed=null"
@@ -757,7 +788,7 @@ for f in "$ROOT"/*.sh "$ROOT"/*/deploy/deploy.sh; do
         die "$f has CRLF line endings (copied from Windows?): run ./install.sh, it lists the files to convert"
 done
 [[ -x "$NS3_DIR/ns3" ]] || fatal "ns-3 not found in $NS3_DIR (--ns3-dir)"
-[[ -f "$NS3_DIR/contrib/nori/examples/nori-cmf.cc" ]] || fatal "nori-cmf not installed in $NS3_DIR/contrib/nori (run ./install.sh)"
+[[ -f "$NS3_DIR/contrib/nori/examples/$NS3_PROGRAM.cc" ]] || fatal "$NS3_PROGRAM not installed in $NS3_DIR/contrib/nori (run ./install.sh)"
 grep -q "e2StartSpacing" "$NS3_DIR/contrib/nori/examples/nori-cmf.cc" ||
     fatal "$NS3_DIR/contrib/nori/examples/nori-cmf.cc is older than nori-cmf/examples/nori-cmf.cc: run ./install.sh"
 kubectl get pods -n ricplt --no-headers | grep e2term-alpha >/dev/null || die "e2term pod not found in ricplt"
@@ -770,10 +801,19 @@ cluster_guard
 n_runs=$(( $(echo $SEEDS | wc -w) * $(echo $SCENARIOS | wc -w) ))
 log "Seeds: $SEEDS"
 log "Scenarios: $SCENARIOS"
-log "$n_runs runs of ${SIM_TIME} s (first ${WARMUP} s ignored), ~$(( n_runs * (SIM_TIME + 180) / 3600 )) h; results in $RESULTS"
+log "RAN: $RAN_PROFILE"
+if [[ $NS3_PROGRAM == nori-cmf ]]; then
+    log "$n_runs runs of ${SIM_TIME} s (first ${WARMUP} s ignored), ~$(( n_runs * (SIM_TIME + 180) / 3600 )) h; results in $RESULTS"
+else
+    # The full stack runs at ~0.04-0.08x real time (19-38 UEs): ~12-25 s per simulated second.
+    log "$n_runs runs of ${SIM_TIME} s simulated (first ${WARMUP} s ignored), ~$(( n_runs * (SIM_TIME * 12 + 180) / 3600 ))-$(( n_runs * (SIM_TIME * 25 + 180) / 3600 )) h at 19-38 UEs; results in $RESULTS"
+fi
 
-log "Building nori-cmf"
-(cd "$NS3_DIR" && ./ns3 build nori-cmf >/dev/null) || die "ns-3 build failed"
+log "Building $NS3_PROGRAM"
+(cd "$NS3_DIR" && ./ns3 build "$NS3_PROGRAM" >/dev/null) || die "ns-3 build failed"
+if [[ -n $CM_PKI ]] && [[ $(strings "$(ns3_binary)" | grep -c "https needs OpenSSL") -gt 0 ]]; then
+    fatal "--cm-pki: $NS3_PROGRAM built without OpenSSL (install libssl-dev, touch contrib/nori/examples/$NS3_PROGRAM.cc, rebuild)"
+fi
 
 if [[ $BUILD -eq 1 ]]; then
     log "Building and pushing the images (conflictmgr, sdl-observer, xappmro, xappmlb, xappml, xappfocused, xappattacker)"
@@ -897,8 +937,17 @@ run_scenario() { # seed scenario
         cm_args="--cmUrl=https://$cm_ip_addr:8445 --cmTlsServerName=$CM_SVC_NAME --cmTlsCa=$CM_PKI/ca.crt"
         cm_args+=" --cmTlsCert=$CM_PKI/xapps/NS3/NS3.crt --cmTlsKey=$CM_PKI/xapps/NS3/NS3.key"
     fi
-    log "Starting ns-3 (seed $seed, ${SIM_TIME} s in real time, e2term $e2), log $ns3_out/ns3.log"
-    (cd "$NS3_DIR" && exec ./ns3 run "nori-cmf --useE2=1 --ipE2TermRic=$e2 --emulateXapps=0 \
+    # Options of each program: nori-cmf also runs a built-in MRO/MLB emulation,
+    # off here (the real xApps decide); nori-cmf-5gLena has no emulation and
+    # prints its simulated time every --progressEvery seconds (sim_now below).
+    local ran_args="--emulateXapps=0"
+    [[ $NS3_PROGRAM == nori-cmf ]] || ran_args="--progressEvery=10"
+    [[ -z $N_UE ]] || ran_args+=" --nUe=$N_UE"
+    log "Starting ns-3 $RAN_PROFILE (seed $seed, ${SIM_TIME} s simulated, e2term $e2), log $ns3_out/ns3.log"
+    # stdbuf -oL: e2sim prints with printf; written by blocks, the line of the last
+    # RIC Subscription Request would stay in memory until the next output, which in
+    # nori-cmf-5gLena can take minutes, and the subscription check would miss it.
+    (cd "$NS3_DIR" && exec stdbuf -oL ./ns3 run "$NS3_PROGRAM --useE2=1 --ipE2TermRic=$e2 $ran_args \
         $cm_args --simTime=$SIM_TIME --warmupTime=$WARMUP --rngRun=$seed \
         --outputDir=$ns3_out") > "$ns3_out/ns3.log" 2>&1 9>&- &  # 9: campaign lock
     NS3_PID=$!
@@ -937,21 +986,43 @@ run_scenario() { # seed scenario
     fi
     log "the cells received the $want_subs RIC Subscription Requests"
 
-    local checked=0 unreachable=0 start elapsed rows dir
+    # Simulated time reached (simt): nori-cmf keeps up with the clock, so it is
+    # the elapsed time; nori-cmf-5gLena runs behind the clock and prints
+    # "t=<s> s simulados" every 10 simulated seconds.
+    local checked=0 unreachable=0 start elapsed rows dir simt last_simt=-1 last_adv stalled
     start=$(date +%s)
+    last_adv=$start
     while kill -0 $NS3_PID 2>/dev/null; do
         sleep 30
         elapsed=$(( $(date +%s) - start ))
+        if [[ $NS3_PROGRAM == nori-cmf ]]; then
+            simt=$elapsed
+        else
+            simt=$(sed -n 's/^t=\([0-9]*\).* s simulados.*/\1/p' "$ns3_out/ns3.log" | tail -n 1)
+            simt=${simt:-0}
+        fi
+        if [[ $simt -gt $last_simt ]]; then last_simt=$simt; last_adv=$(date +%s); fi
+        stalled=$(( $(date +%s) - last_adv ))
         rows=$(cm_curl -sf "$cm/results" | cm_info_field rows 2>/dev/null || echo "?")
-        log "seed $seed, $sc: ${elapsed} s elapsed, ${rows} CSV rows written by the CM"
+        if [[ $NS3_PROGRAM == nori-cmf ]]; then
+            log "seed $seed, $sc: ${elapsed} s elapsed, ${rows} CSV rows written by the CM"
+        else
+            log "seed $seed, $sc: ${elapsed} s elapsed, t=${simt} of ${SIM_TIME} s simulated, ${rows} CSV rows written by the CM"
+        fi
         # Watchdog: after a VM freeze the cluster can lose the CM (service without
         # endpoints) and ns-3 then crawls through request timeouts for hours.
+        # nori-cmf must finish in about SIM_TIME of real time; nori-cmf-5gLena is
+        # slow by design, so for it the sign is a simulated time that stops
+        # advancing (15 min without a new progress line: 10 simulated seconds
+        # take at most ~5 min at 38 UEs).
         if [[ $rows == "?" ]]; then unreachable=$((unreachable + 1)); else unreachable=0; fi
-        if [[ $unreachable -ge 6 || $elapsed -gt $((SIM_TIME * 3 / 2 + 300)) ]]; then
+        if [[ $unreachable -ge 6 ]] ||
+            [[ $NS3_PROGRAM == nori-cmf && $elapsed -gt $((SIM_TIME * 3 / 2 + 300)) ]] ||
+            [[ $NS3_PROGRAM != nori-cmf && $stalled -gt 900 ]]; then
             stop_ns3
-            die "seed $seed, $sc: run stopped, the CM did not answer for 3 min or ns-3 ran ${elapsed} s for ${SIM_TIME} s simulated (cluster broken after a VM freeze?)"
+            die "seed $seed, $sc: run stopped, the CM did not answer for 3 min or ns-3 stopped advancing (${elapsed} s elapsed, t=${simt} of ${SIM_TIME} s simulated; cluster broken after a VM freeze?)"
         fi
-        if [[ $checked -eq 0 && $elapsed -ge $((WARMUP + 30)) ]]; then
+        if [[ $checked -eq 0 && $simt -ge $((WARMUP + 30)) ]]; then
             checked=1
             info=$(cm_curl -sf "$cm/results" || echo '{"directory":"","files":[]}')
             dir=$(echo "$info" | cm_info_field directory)
@@ -1036,9 +1107,9 @@ PY
 
     # run.json marks the run as finished and records what compute_results.py
     # needs as ground truth (who is the attacker, which xApps were present).
-    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" "${sl:-}" "$SECURITY_PROFILE" <<'PY'
+    python3 - "$out/run.json" "$seed" "$sc" "$xapps" "$attacker_env" "$SIM_TIME" "$WARMUP" "{$unavailable}" "${sl:-}" "$SECURITY_PROFILE" "$RAN_PROFILE" <<'PY'
 import json, os, sys, time
-path, seed, sc, xapps, env, sim, warm, unavailable, loss, security = sys.argv[1:]
+path, seed, sc, xapps, env, sim, warm, unavailable, loss, security, ran = sys.argv[1:]
 actors = {"xappmro": "MRO", "xappmlb": "MLB", "xappml": "ML", "xappfocused": "Focused", "xappattacker": "Attacker"}
 run = {"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
        "actors": [actors.get(x, x) for x in xapps.split()],
@@ -1047,6 +1118,7 @@ run = {"seed": int(seed), "scenario": sc, "xapps": xapps.split(),
        "cmfVerdictUnavailable": json.loads(unavailable),
        "cmRequests": dict(zip(("sent", "lost"), map(int, loss.split()))) if loss else None,
        "security": security,
+       "ran": ran,
        "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
 with open(path + ".tmp", "w") as f:   # atomic and on disk: a power loss leaves no truncated run.json
     json.dump(run, f, indent=1); f.flush(); os.fsync(f.fileno())
