@@ -191,12 +191,20 @@ cd ~/O-RAN_IACM_NORI
 4. constrói e publica as imagens `conflictmgr`, `sdl-observer`, `xappmro`, `xappmlb`, `xappml`, `xappfocused` e `xappattacker` (o build do CM roda os testes Go) e registra os charts dos xApps com `dms_cli onboard`;
 5. instala o SDL Observer (gera os certificados mTLS de evidência) e o Conflict Manager em `ricplt` (Helm, `r4-conflictmgr`) e testa a API REST.
 
-Pode ser rodado de novo sem risco; cada passo verifica o que já está feito. Opções: `--ns3-dir <dir>`, `--skip-test`, `--skip-images`, `--skip-cm`. Os xApps não são instalados aqui: o `run_experiment.sh` os reinstala a cada cenário. Depois da instalação:
+Pode ser rodado de novo sem risco; cada passo verifica o que já está feito. Opções: `--ns3-dir <dir>`, `--skip-test`, `--skip-images`, `--skip-cm`, `--secure`. Com uma campanha do `run_experiment.sh` em andamento, o script se recusa a rodar. Os xApps não são instalados aqui: o `run_experiment.sh` os reinstala a cada cenário. Depois da instalação:
 
 ```bash
 ./run_experiment.sh --skip-build --scenarios "iacm_nominal iacm_flood" --sim-time 300 --warmup-time 50   # teste curto, ~15 min
 ./run_experiment.sh --skip-build --scenarios matrix --seeds 1-6                                      # matriz completa, ~22-28 h
 ```
+
+**Campanhas com a segurança do CM** (mTLS, E2 Control API, `e2term-guard`): rode `./install.sh --secure`, que também
+
+- aplica o patch do e2sim ([`patches/e2sim`](patches/e2sim/README.md), pede a senha do `sudo`), sem o qual o CM não recebe a confirmação dos RIC Control. **Afeta também o O-RAN_CMF_NORI**, que usa o mesmo e2sim;
+- gera os certificados e os Secrets do CM e dos clientes (`gen-pki.sh --apply`);
+- gera o `deploy/pki/out/values-security.yaml` com as 19 células (`tools/gen-security-values.py`).
+
+No fim, o script mostra o comando da campanha em modo `enforce`.
 
 As seções seguintes descrevem os mesmos passos à mão.
 

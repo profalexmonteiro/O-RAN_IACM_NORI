@@ -14,6 +14,12 @@
 #      onboards the xApp charts with dms_cli;
 #   5. installs the Conflict Manager in ricplt (Helm release r4-conflictmgr)
 #      and checks its REST API.
+# With --secure, also what run_experiment.sh needs for the campaigns with the CM
+# security (--cm-values, --cm-pki, --cm-transport, --e2term-guard):
+#   - patches/e2sim, so that the E2 nodes acknowledge the RIC Control (sudo);
+#     it also changes the e2sim used by O-RAN_CMF_NORI;
+#   - certificates of the CM and of its clients, and their Secrets (gen-pki.sh);
+#   - deploy/pki/out/values-security.yaml (tools/gen-security-values.py).
 # The xApps are installed by run_experiment.sh, fresh for every scenario.
 # Running it again is safe: every step checks what is already done.
 #
@@ -28,6 +34,7 @@
 #   --skip-test           do not run the offline ns-3 test
 #   --skip-images         do not build/push the images
 #   --skip-cm             do not install the Conflict Manager
+#   --secure              prepare the campaigns with the CM security (see above)
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -40,6 +47,7 @@ REGISTRY=127.0.0.1:5001
 TEST=1
 IMAGES=1
 CM=1
+SECURE=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -48,7 +56,8 @@ while [[ $# -gt 0 ]]; do
         --skip-test) TEST=0; shift ;;
         --skip-images) IMAGES=0; shift ;;
         --skip-cm) CM=0; shift ;;
-        -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+        --secure) SECURE=1; shift ;;
+        -h|--help) sed -n '2,/^set /{/^#/p}' "$0"; exit 0 ;;
         *) echo "unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -57,6 +66,15 @@ STEP=0
 step() { STEP=$((STEP + 1)); echo; echo "[$(date +%H:%M:%S)] ===== $STEP. $* ====="; }
 ok() { echo "  ok: $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
+# Pede a senha do sudo no terminal; sem terminal, falha em vez de travar.
+need_sudo() { # comando sugerido na mensagem de erro
+    [[ $EUID -eq 0 ]] || sudo -n true 2>/dev/null || { [[ -t 0 ]] && sudo -v; } ||
+        die "sudo needs a password, run in a terminal: $1"
+}
+# O mesmo lock do run_experiment.sh: este script recompila o ns-3 e reinstala o
+# CM, o que estragaria uma campanha em andamento.
+exec 8>/tmp/nori-run-experiment.lock
+flock -n 8 || die "run_experiment.sh (of this or of the other O-RAN_*_NORI project) is running: wait for it to finish"
 LOGDIR=$(mktemp -d -t cmf-install-XXXXXX)
 echo "Logs: $LOGDIR"
 
@@ -74,9 +92,7 @@ if ! has_libssl_dev; then
     [[ $EUID -eq 0 ]] && SUDO="" || SUDO="sudo"
     if [[ -n $SUDO ]]; then
         echo "  installing libssl-dev (sudo)"
-        # sudo -v pede a senha no terminal; sem terminal, falha em vez de travar.
-        sudo -n true 2>/dev/null || { [[ -t 0 ]] && sudo -v; } ||
-            die "libssl-dev missing and sudo needs a password: sudo apt-get install -y libssl-dev"
+        need_sudo "sudo apt-get install -y libssl-dev"
     fi
     # Índice do apt velho ou vazio: atualiza e tenta de novo.
     $SUDO apt-get install -y libssl-dev > "$LOGDIR/apt-libssl-dev.log" 2>&1 ||
@@ -91,6 +107,20 @@ if [[ ! -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]]; then
         die "ric-plt-conflictmgr-iacm is empty: run git submodule update --init, or copy the directory (see $LOGDIR/submodule.log)"
 fi
 ok "ric-plt-conflictmgr-iacm present"
+# Um git pull não atualiza o submódulo: o CM ficaria numa versão antiga. Só
+# avisa, porque a diferença pode ser trabalho local.
+want=$(git -C "$ROOT" ls-tree HEAD ric-plt-conflictmgr-iacm 2>/dev/null | awk '{print $3}')
+have=$(git -C "$ROOT/ric-plt-conflictmgr-iacm" rev-parse HEAD 2>/dev/null || true)
+if [[ -n $want && -n $have && $want != "$have" ]]; then
+    echo "  WARNING: ric-plt-conflictmgr-iacm is at ${have:0:7}, this repository expects ${want:0:7}: git submodule update ric-plt-conflictmgr-iacm"
+fi
+if [[ $SECURE -eq 1 ]]; then
+    for f in deploy/pki/gen-pki.sh deploy/pki/values-enforce.yaml deploy/e2term-guard/Dockerfile; do
+        [[ -f "$ROOT/ric-plt-conflictmgr-iacm/$f" ]] ||
+            die "--secure: ric-plt-conflictmgr-iacm/$f not found (old submodule commit? git submodule update ric-plt-conflictmgr-iacm)"
+    done
+    [[ -d "${E2SIM_SRC:-$HOME/e2sim}/e2sim" ]] || die "--secure: e2sim source not found in ${E2SIM_SRC:-$HOME/e2sim} (E2SIM_SRC=<dir>)"
+fi
 # Files copied from Windows keep CRLF: bash scripts fail with $'\r' and the NORI
 # patch does not apply to the LF sources of NORI.
 crlf_files() { # dir: text files that run on Linux and contain CR
@@ -203,6 +233,19 @@ if no_https; then
 fi
 ok "nori-cmf with HTTPS to the CM (OpenSSL)"
 
+if [[ $SECURE -eq 1 ]]; then
+    step "e2sim: acknowledge of the RIC Control (patches/e2sim)"
+    # O ns-3 liga o e2sim de forma estática: o texto só existe na versão com patch.
+    if [[ $(strings build/lib/libns3*-nori-*.so | grep -cF "Sent %s (requestor %ld, instance %ld, function %ld)") -gt 0 ]]; then
+        ok "ns-3 already linked with the patched e2sim"
+    else
+        need_sudo "$ROOT/patches/e2sim/install.sh"
+        NS3_DIR="$NS3_DIR" "$ROOT/patches/e2sim/install.sh" > "$LOGDIR/e2sim.log" 2>&1 ||
+            { tail -20 "$LOGDIR/e2sim.log"; die "patches/e2sim/install.sh failed, see $LOGDIR/e2sim.log"; }
+        ok "patched e2sim installed and ns-3 relinked (undo: patches/e2sim/install.sh --revert)"
+    fi
+fi
+
 if [[ $TEST -eq 1 ]]; then
     step "Offline test (30 s, no RIC)"
     ./ns3 run "nori-cmf --useE2=0 --simTime=30 --outputDir=$LOGDIR/ns3-offline" > "$LOGDIR/ns3-offline.log" 2>&1 ||
@@ -232,6 +275,14 @@ if [[ $IMAGES -eq 1 ]]; then
         docker push -q $REGISTRY/$n-iacm:1.0.0 >/dev/null || die "push $n"
         ok "$REGISTRY/$n-iacm:1.0.0"
     done
+    # run_experiment.sh --e2term-guard --skip-build usa esta imagem.
+    if [[ -f "$ROOT/ric-plt-conflictmgr-iacm/deploy/e2term-guard/Dockerfile" ]]; then
+        (cd "$ROOT/ric-plt-conflictmgr-iacm/deploy/e2term-guard" && docker build . -t $REGISTRY/iacm-e2term-guard:1.0.0 --network host) \
+            > "$LOGDIR/docker-e2term-guard.log" 2>&1 ||
+            { tail -30 "$LOGDIR/docker-e2term-guard.log"; die "iacm-e2term-guard image build failed"; }
+        docker push -q $REGISTRY/iacm-e2term-guard:1.0.0 >/dev/null || die "push iacm-e2term-guard"
+        ok "$REGISTRY/iacm-e2term-guard:1.0.0"
+    fi
 fi
 
 step "xApp charts (dms_cli onboard)"
@@ -240,6 +291,17 @@ for x in MRO MLB ML Focused Attacker; do
         { cat "$LOGDIR/onboard-$x.log"; die "dms_cli onboard xapp$x failed"; }
     ok "xapp$(echo $x | tr A-Z a-z)"
 done
+
+# ---------------------------------------------------------------------------
+if [[ $SECURE -eq 1 ]]; then
+    step "Certificates and security values of the Conflict Manager"
+    "$ROOT/ric-plt-conflictmgr-iacm/deploy/pki/gen-pki.sh" --apply > "$LOGDIR/gen-pki.log" 2>&1 ||
+        { tail -20 "$LOGDIR/gen-pki.log"; die "gen-pki.sh failed"; }
+    ok "certificates in ric-plt-conflictmgr-iacm/deploy/pki/out (private keys: keep them out of git), Secrets in ricplt and ricxapp"
+    "$ROOT/tools/gen-security-values.py" > "$LOGDIR/security-values.log" 2>&1 ||
+        { cat "$LOGDIR/security-values.log"; die "gen-security-values.py failed"; }
+    ok "$(tail -1 "$LOGDIR/security-values.log")"
+fi
 
 # ---------------------------------------------------------------------------
 if [[ $CM -eq 1 ]]; then
@@ -261,3 +323,12 @@ echo "Installation complete. Next:"
 echo "  cd $ROOT"
 echo "  ./run_experiment.sh --skip-build --scenarios \"iacm_nominal iacm_flood\" --sim-time 300 --warmup-time 50   # short test, ~15 min"
 echo "  ./run_experiment.sh --skip-build --scenarios matrix --seeds 1-6                                      # 11 scenarios x 6 seeds x 1000 s, ~22-28 h"
+if [[ $SECURE -eq 1 ]]; then
+    cat <<'EOT'
+With the CM security in enforce mode (add --results-dir <new dir>: campaigns with and without security do not mix):
+  P=$PWD/ric-plt-conflictmgr-iacm/deploy/pki
+  ./run_experiment.sh --skip-build --scenarios matrix --seeds 1-6 --results-dir results-enforce \
+    --cm-values $P/out/values-security.yaml --cm-values $P/values-enforce.yaml --cm-pki $P/out \
+    --cm-transport "xappmro=e2control xappmlb=e2control xappml=e2control xappfocused=e2control" --e2term-guard
+EOT
+fi
