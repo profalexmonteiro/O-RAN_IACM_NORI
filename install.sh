@@ -3,7 +3,8 @@
 # experiment (ric-plt-conflictmgr-iacm) with run_experiment.sh:
 #
 #   1. checks the environment (tools, Near-RT RIC in ricplt, local registry,
-#      ric-plt-conflictmgr-iacm submodule, LF line endings);
+#      ric-plt-conflictmgr-iacm submodule, LF line endings) and installs
+#      libssl-dev with apt if missing (asks for the sudo password);
 #   2. installs nori-cmf in the ns-3 NORI module: clones contrib/nori if missing
 #      and applies nori-cmf/nori-cmf-examples-model.patch (skipped when already
 #      applied), copies the documentation and run_nori_cmf.sh;
@@ -65,6 +66,25 @@ for c in git kubectl helm dms_cli docker curl python3 openssl; do
     command -v $c >/dev/null || die "$c not found in PATH"
 done
 ok "git kubectl helm dms_cli docker curl python3 openssl"
+# O nori-cmf só fala HTTPS/mTLS com o CM (run_experiment.sh --cm-pki) se for
+# compilado com a OpenSSL: instala a libssl-dev antes do build do ns-3.
+has_libssl_dev() { dpkg-query -W -f='${Status}' libssl-dev 2>/dev/null | grep -q "install ok installed"; }
+if ! has_libssl_dev; then
+    command -v apt-get >/dev/null || die "libssl-dev not installed and apt-get not found: install the OpenSSL headers"
+    [[ $EUID -eq 0 ]] && SUDO="" || SUDO="sudo"
+    if [[ -n $SUDO ]]; then
+        echo "  installing libssl-dev (sudo)"
+        # sudo -v pede a senha no terminal; sem terminal, falha em vez de travar.
+        sudo -n true 2>/dev/null || { [[ -t 0 ]] && sudo -v; } ||
+            die "libssl-dev missing and sudo needs a password: sudo apt-get install -y libssl-dev"
+    fi
+    # Índice do apt velho ou vazio: atualiza e tenta de novo.
+    $SUDO apt-get install -y libssl-dev > "$LOGDIR/apt-libssl-dev.log" 2>&1 ||
+        { $SUDO apt-get update && $SUDO apt-get install -y libssl-dev; } >> "$LOGDIR/apt-libssl-dev.log" 2>&1 ||
+        { tail -20 "$LOGDIR/apt-libssl-dev.log"; die "apt-get install libssl-dev failed"; }
+    has_libssl_dev || die "libssl-dev still missing after apt-get, see $LOGDIR/apt-libssl-dev.log"
+fi
+ok "libssl-dev"
 if [[ ! -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]]; then
     git -C "$ROOT" submodule update --init ric-plt-conflictmgr-iacm > "$LOGDIR/submodule.log" 2>&1 || true
     [[ -f "$ROOT/ric-plt-conflictmgr-iacm/go.mod" ]] ||
@@ -74,7 +94,8 @@ ok "ric-plt-conflictmgr-iacm present"
 # Files copied from Windows keep CRLF: bash scripts fail with $'\r' and the NORI
 # patch does not apply to the LF sources of NORI.
 crlf_files() { # dir: text files that run on Linux and contain CR
-    find "$1" -name .git -prune -o -type f \( -name '*.sh' -o -name '*.patch' -o -name '*.cc' -o -name '*.py' \
+    # patches/e2sim fica de fora: o patch tem CR porque a fonte do e2sim tem.
+    find "$1" \( -name .git -o -path '*/patches/e2sim' \) -prune -o -type f \( -name '*.sh' -o -name '*.patch' -o -name '*.cc' -o -name '*.py' \
         -o -name Dockerfile \) -print | while IFS= read -r f; do
         [[ $(tr -dc '\r' < "$f" | head -c 1 | wc -c) -eq 0 ]] || echo "$f"
     done
@@ -164,11 +185,23 @@ fi
 ./ns3 build nori-cmf > "$LOGDIR/ns3-build.log" 2>&1 ||
     { grep -i "error" "$LOGDIR/ns3-build.log" | head -20; die "build failed, see $LOGDIR/ns3-build.log"; }
 ok "nori-cmf built"
-nori_bin=$(ls build/contrib/nori/examples/ns3.*-nori-cmf-* 2>/dev/null | head -1)
-if [[ -n $nori_bin && $(strings "$nori_bin" | grep -c "https needs OpenSSL") -gt 0 ]]; then
-    # Only the CM security campaigns need it (run_experiment.sh --cm-pki).
-    echo "  WARNING: nori-cmf without HTTPS to the CM (no libssl-dev): for run_experiment.sh --cm-pki install libssl-dev and run ./ns3 configure --enable-examples && touch contrib/nori/examples/nori-cmf.cc && ./ns3 build nori-cmf"
+# Binário de antes da libssl-dev: nem o CMake nem o make percebem a biblioteca
+# nova sozinhos, por isso reconfigura e força a recompilação dos exemplos.
+no_https() {
+    local bin
+    bin=$(ls build/contrib/nori/examples/ns3.*-nori-cmf-* 2>/dev/null | grep -v 5gLena | head -1)
+    [[ -n $bin && $(strings "$bin" | grep -c "https needs OpenSSL") -gt 0 ]]
+}
+if no_https; then
+    echo "  nori-cmf built without OpenSSL: reconfiguring and rebuilding"
+    ./ns3 configure --enable-examples > "$LOGDIR/ns3-configure-openssl.log" 2>&1 ||
+        { tail -20 "$LOGDIR/ns3-configure-openssl.log"; die "ns3 configure failed"; }
+    touch contrib/nori/examples/nori-cmf.cc contrib/nori/examples/nori-cmf-5gLena.cc
+    ./ns3 build nori-cmf > "$LOGDIR/ns3-build-openssl.log" 2>&1 ||
+        { grep -i "error" "$LOGDIR/ns3-build-openssl.log" | head -20; die "build failed, see $LOGDIR/ns3-build-openssl.log"; }
+    ! no_https || die "nori-cmf still without HTTPS after the rebuild, see $LOGDIR/ns3-build-openssl.log"
 fi
+ok "nori-cmf with HTTPS to the CM (OpenSSL)"
 
 if [[ $TEST -eq 1 ]]; then
     step "Offline test (30 s, no RIC)"

@@ -171,6 +171,7 @@ Os `.patch` aplicam com `patch -p1` (ou `git apply`) sobre um clone limpo do pro
 - Um registry Docker local acessível em `127.0.0.1:5001` (já vem provisionado no blueprint);
 - `git apply` (ou `patch`) disponível no `$PATH` — ambos já vêm no blueprint;
 - o ns-3 com o módulo `nori` em `~/ns-3-dev` (passo 1);
+- `libssl-dev`, para o `nori-cmf` falar HTTPS com o CM (`run_experiment.sh --cm-pki`); o `install.sh` instala se faltar e pede a senha do `sudo`;
 - acesso à internet para construir as imagens (Go modules, RMR, imagem base da O-RAN SC). O Go não precisa estar instalado na VM: o build do CM roda dentro do Docker.
 
 Todos os comandos abaixo assumem que você está no `$HOME` da VM (`~`, ou seja, `/home/openran-br` no ambiente de referência).
@@ -184,9 +185,9 @@ cd ~/O-RAN_IACM_NORI
 ./install.sh
 ```
 
-1. confere o ambiente: as ferramentas, o submódulo `ric-plt-conflictmgr-iacm` (roda `git submodule update --init` se estiver vazio), os finais de linha LF (arquivos copiados do Windows com CRLF quebram o bash e o patch do NORI), a RIC saudável em `ricplt`, o configmap do dbaas e o registry `127.0.0.1:5001`;
+1. confere o ambiente: as ferramentas, a `libssl-dev` (instala com `apt` se faltar), o submódulo `ric-plt-conflictmgr-iacm` (roda `git submodule update --init` se estiver vazio), os finais de linha LF (arquivos copiados do Windows com CRLF quebram o bash e o patch do NORI), a RIC saudável em `ricplt`, o configmap do dbaas e o registry `127.0.0.1:5001`;
 2. instala o `nori-cmf` no ns-3: clona `contrib/nori` se não existir (`--nori-repo <url>` para outro endereço), aplica `nori-cmf-examples-model.patch` (pula se já estiver aplicado) e copia a documentação e o `run_nori_cmf.sh`;
-3. compila o `nori-cmf` (roda `./ns3 configure --enable-examples` se o ns-3 ainda não estiver configurado) e faz um teste offline de 30 s;
+3. compila o `nori-cmf` (roda `./ns3 configure --enable-examples` se o ns-3 ainda não estiver configurado, ou de novo se o binário tiver sido compilado sem a OpenSSL) e faz um teste offline de 30 s;
 4. constrói e publica as imagens `conflictmgr`, `sdl-observer`, `xappmro`, `xappmlb`, `xappml`, `xappfocused` e `xappattacker` (o build do CM roda os testes Go) e registra os charts dos xApps com `dms_cli onboard`;
 5. instala o SDL Observer (gera os certificados mTLS de evidência) e o Conflict Manager em `ricplt` (Helm, `r4-conflictmgr`) e testa a API REST.
 
